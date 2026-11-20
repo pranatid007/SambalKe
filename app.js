@@ -70,7 +70,7 @@ function getCustomConfigImage(silhouette, motif) {
 // Bespoke Configurator State
 let customConfig = {
   silhouette: 'Crescent Hobo',
-  price: 3499,
+  price: 2490,
   motif: 'Passapalli Red Velvet',
   color: '#965559',
   strap: 'Matching Handloom Bandha Strap',
@@ -223,6 +223,7 @@ function showToast(message) {
 // DOM Content Loaded Initializer
 document.addEventListener('DOMContentLoaded', () => {
   loadSavedState(); // Restore from browser cache & cookies first!
+  initLuluShowcase(); // Lululemon-style interactive bag studio
   initReels();
   initProducts();
   setupFilterTabs();
@@ -235,6 +236,176 @@ document.addEventListener('DOMContentLoaded', () => {
   updateWishlistUI();
   updateCartUI();
 });
+
+// ==========================================================================
+// Lululemon-Style Interactive Bag Studio
+// ==========================================================================
+let activeLuluPrint = (typeof PRINTS_DATA !== 'undefined' && PRINTS_DATA.length > 0) ? PRINTS_DATA[0] : null;
+let activeLuluFilterTier = 'all';
+
+function initLuluShowcase() {
+  const container = document.getElementById('luluSwatchContainer');
+  const addToCartBtn = document.getElementById('luluAddToCartBtn');
+  const wishBtn = document.getElementById('luluWishBtn');
+
+  if (!container || typeof PRINTS_DATA === 'undefined') return;
+
+  if (!activeLuluPrint) {
+    activeLuluPrint = PRINTS_DATA[0];
+  }
+
+  // Render swatches filtered by activeLuluFilterTier
+  const filteredPrints = PRINTS_DATA.filter(p => {
+    if (activeLuluFilterTier === 'all') return true;
+    return p.tier === activeLuluFilterTier;
+  });
+
+  container.innerHTML = filteredPrints.map(p => {
+    const isActive = p.id === activeLuluPrint.id;
+    const tierLabel = p.tier === 'luxe' ? 'Luxe • ' + formatPrice(p.price) : 'Premium • ' + formatPrice(p.price);
+    return `
+      <button class="swatch-circle ${isActive ? 'active' : ''}" 
+              style="background-image: url('${p.swatch}')" 
+              title="${p.name} (${tierLabel})"
+              onclick="selectLuluPrint('${p.id}')"
+              data-id="${p.id}"
+              aria-label="${p.name}">
+      </button>
+    `;
+  }).join('');
+
+  updateLuluUI();
+
+  // Tier filter chips handler
+  const chips = document.querySelectorAll('#luluTierFilterChips .lulu-chip');
+  chips.forEach(chip => {
+    chip.onclick = () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeLuluFilterTier = chip.dataset.tier;
+      initLuluShowcase();
+    };
+  });
+
+  // Add to cart click
+  if (addToCartBtn) {
+    addToCartBtn.onclick = () => {
+      const customBag = {
+        id: `crescent-${activeLuluPrint.id}`,
+        name: `Everyday Crescent Hobo (${activeLuluPrint.name})`,
+        price: activeLuluPrint.price,
+        originalPrice: activeLuluPrint.originalPrice,
+        image: activeLuluPrint.image,
+        motif: activeLuluPrint.name,
+        tier: activeLuluPrint.tier,
+        tag: activeLuluPrint.tier === 'luxe' ? 'Luxe Edition' : 'Premium Edition'
+      };
+      cart.push(customBag);
+      persistCart();
+      updateCartUI();
+      openCartDrawer();
+      showToast(`Added "${customBag.name}" to Bag 👜`);
+    };
+  }
+
+  // Wishlist click
+  if (wishBtn) {
+    wishBtn.onclick = () => {
+      const bagId = `crescent-${activeLuluPrint.id}`;
+      toggleWishlist(bagId);
+      updateLuluUI();
+    };
+  }
+}
+
+function selectLuluPrint(printId) {
+  const print = PRINTS_DATA.find(p => p.id === printId);
+  if (!print) return;
+
+  activeLuluPrint = print;
+  
+  const imgEl = document.getElementById('luluActiveBagImg');
+  if (imgEl) {
+    imgEl.classList.add('switching');
+    setTimeout(() => {
+      imgEl.src = print.image;
+      imgEl.classList.remove('switching');
+    }, 100);
+  }
+
+  // Update active swatch class
+  document.querySelectorAll('#luluSwatchContainer .swatch-circle').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.id === printId);
+  });
+
+  updateLuluUI();
+}
+
+function updateLuluUI() {
+  const titleEl = document.getElementById('luluColorName');
+  const tierBadge = document.getElementById('luluActiveTierBadge');
+  const tierIndicator = document.getElementById('luluTierIndicator');
+  const priceDisplay = document.getElementById('luluActivePriceDisplay');
+  const origPriceDisplay = document.getElementById('luluActiveOrigPriceDisplay');
+  const addPriceBtn = document.getElementById('luluAddPriceBtn');
+  const tierNote = document.getElementById('luluTierNote');
+  const wishBtn = document.getElementById('luluWishBtn');
+  const waBtn = document.getElementById('luluWhatsAppBtn');
+
+  if (!activeLuluPrint) return;
+
+  const isLuxe = activeLuluPrint.tier === 'luxe';
+  const priceFormatted = formatPrice(activeLuluPrint.price);
+  const origPriceFormatted = formatPrice(activeLuluPrint.originalPrice);
+
+  if (titleEl) titleEl.textContent = activeLuluPrint.name;
+
+  if (tierBadge) {
+    tierBadge.textContent = isLuxe ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier';
+    tierBadge.className = `lulu-tier-badge ${isLuxe ? 'luxe' : 'premium'}`;
+  }
+
+  if (tierIndicator) {
+    tierIndicator.textContent = isLuxe ? 'Luxe Tier' : 'Premium Tier';
+    tierIndicator.className = `lulu-tier-indicator ${isLuxe ? 'luxe' : 'premium'}`;
+  }
+
+  if (tierNote) {
+    tierNote.textContent = isLuxe ? 'Luxe Edition • 20% Rich Ikat Weave' : 'Premium Handloom Collection';
+    tierNote.className = `lulu-tier-note ${isLuxe ? 'luxe' : 'premium'}`;
+  }
+
+  if (priceDisplay) priceDisplay.textContent = priceFormatted;
+  if (origPriceDisplay) origPriceDisplay.textContent = origPriceFormatted;
+  if (addPriceBtn) addPriceBtn.textContent = priceFormatted;
+
+  if (wishBtn) {
+    const isWish = wishlist.has(`crescent-${activeLuluPrint.id}`);
+    wishBtn.classList.toggle('active', isWish);
+    const svg = wishBtn.querySelector('svg');
+    if (svg) svg.setAttribute('fill', isWish ? 'var(--primary-accent)' : 'none');
+  }
+
+  if (waBtn) {
+    const tierName = isLuxe ? 'Luxe Tier (₹2,988)' : 'Premium Tier (₹2,490)';
+    const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${tierName} - ${priceFormatted}). Could you confirm availability?`;
+    waBtn.href = `https://wa.me/918971188019?text=${msg}`;
+  }
+}
+
+function changeCardSwatch(prodId, swatchId) {
+  const prod = PRODUCTS_DATA.find(p => p.id === prodId);
+  const swatch = PRINTS_DATA.find(s => s.id === swatchId);
+  if (!prod || !swatch) return;
+
+  prod.image = swatch.image;
+  prod.price = swatch.price;
+  prod.originalPrice = swatch.originalPrice;
+  prod.motif = `${swatch.name} (${swatch.tier === 'luxe' ? 'Luxe Tier' : 'Premium Tier'})`;
+  prod.tag = swatch.tier === 'luxe' ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier';
+
+  initProducts();
+}
 
 // ==========================================================================
 // 1. Trending Reels Section
@@ -350,6 +521,18 @@ function initProducts() {
           <span class="product-quick-view">Quick View</span>
         </div>
 
+        ${prod.swatches ? `
+          <div class="card-swatches-row">
+            ${prod.swatches.slice(0, 7).map(sw => `
+              <span class="card-swatch-circle ${sw.image === prod.image ? 'active' : ''}" 
+                    style="background-image: url('${sw.swatch}')" 
+                    title="${sw.name} (${sw.tier === 'luxe' ? 'Luxe • ' + formatPrice(sw.price) : 'Premium • ' + formatPrice(sw.price)})" 
+                    onclick="event.stopPropagation(); changeCardSwatch('${prod.id}', '${sw.id}')"></span>
+            `).join('')}
+            <span class="card-swatch-more" onclick="event.stopPropagation(); openProductModal('${prod.id}')">+${prod.swatches.length - 7} more</span>
+          </div>
+        ` : ''}
+
         <div class="product-info">
           <div class="product-meta-row">
             <span class="product-origin">${prod.origin.split(',')[0]}</span>
@@ -457,6 +640,7 @@ function setupCurrency() {
       currentCurrency = e.target.value;
       saveState(STORAGE_KEYS.CURRENCY, currentCurrency);
       initProducts();
+      updateLuluUI();
       updateConfigSummary();
       updateCartUI();
       updateWishlistUI();
@@ -887,6 +1071,27 @@ function openProductModal(prodId) {
         ${prod.highlights.map(h => `<li>${h}</li>`).join('')}
       </ul>
 
+      ${prod.swatches ? `
+        <div class="modal-swatch-box" style="margin: 1.1rem 0; padding: 0.85rem; background: #FCFBF9; border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">
+              Choose Print / Weave: <strong>${prod.motif.split('(')[0].trim()}</strong>
+            </label>
+            <span style="font-size: 0.75rem; font-weight: 700; color: ${prod.tier === 'luxe' ? '#8C6203' : '#2F5A35'}; background: ${prod.tier === 'luxe' ? '#FAF2DA' : '#EBF3EB'}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
+              ${prod.tier === 'luxe' ? 'Luxe (+20%)' : 'Premium'}
+            </span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; max-height: 120px; overflow-y: auto; padding: 0.25rem;">
+            ${prod.swatches.map(sw => `
+              <span class="swatch-circle ${sw.image === prod.image ? 'active' : ''}" 
+                    style="width: 30px; height: 30px; background-image: url('${sw.swatch}');"
+                    title="${sw.name} (${sw.tier === 'luxe' ? 'Luxe • ' + formatPrice(sw.price) : 'Premium • ' + formatPrice(sw.price)})"
+                    onclick="selectModalSwatch('${prod.id}', '${sw.id}')"></span>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
       <div class="modal-actions">
         <button class="btn btn-primary" style="flex: 1;" onclick="addToCart('${prod.id}'); closeProductModal();">
           Add to Bag
@@ -928,6 +1133,23 @@ function updateModalFavBtn(prodId) {
   } else {
     btn.className = 'btn btn-outline';
   }
+}
+
+function selectModalSwatch(prodId, swatchId) {
+  const prod = PRODUCTS_DATA.find(p => p.id === prodId);
+  const swatch = PRINTS_DATA.find(s => s.id === swatchId);
+  if (!prod || !swatch) return;
+
+  prod.image = swatch.image;
+  prod.price = swatch.price;
+  prod.originalPrice = swatch.originalPrice;
+  prod.motif = `${swatch.name} (${swatch.tier === 'luxe' ? 'Luxe Tier' : 'Premium Tier'})`;
+  prod.tag = swatch.tier === 'luxe' ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier';
+  prod.tier = swatch.tier;
+
+  // Re-open modal with new swatch active
+  openProductModal(prodId);
+  initProducts();
 }
 
 function closeProductModal() {

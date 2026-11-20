@@ -185,6 +185,82 @@
         </div>
       </div>
 
+      <!-- Lululemon-Style Interactive Bag Studio Feature -->
+      <div class="lulu-showcase-card" id="luluFeatureShowcase">
+        <div class="lulu-showcase-grid">
+          <!-- Main Bag Preview Frame -->
+          <div class="lulu-preview-col">
+            <div class="lulu-image-wrap">
+              <img id="luluActiveBagImg" src="images/products/luxe_chilika_migration.jpg" alt="SambalKe Crescent Hobo" loading="eager">
+              <span class="lulu-tier-badge luxe" id="luluActiveTierBadge">✨ Luxe Tier (+20%)</span>
+              <button class="lulu-wish-btn" id="luluWishBtn" aria-label="Save to Wishlist">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="lulu-preview-footer">
+              <span class="lulu-pill-tip">💡 Click any circular print below to preview on bag</span>
+            </div>
+          </div>
+
+          <!-- Product Details & Swatch Matrix -->
+          <div class="lulu-details-col">
+            <div class="lulu-tag-row">
+              <span class="product-badge" style="position: static;">Signature Silhouette</span>
+              <span class="product-origin">Handwoven in Western Odisha</span>
+            </div>
+
+            <h3 class="lulu-title">Everyday Crescent Hobo</h3>
+            <p class="lulu-tagline">Our iconic ergonomic crescent curve in 35 authentic Sambalpuri Bandha Ikat weaves. Select any print circle to switch colors and view pricing.</p>
+
+            <!-- Dynamic Price -->
+            <div class="lulu-pricing-row">
+              <span class="lulu-price" id="luluActivePriceDisplay">₹2,988</span>
+              <span class="lulu-original-price" id="luluActiveOrigPriceDisplay">₹3,590</span>
+              <span class="discount-badge" id="luluDiscountBadge">17% OFF</span>
+              <span class="lulu-tier-note luxe" id="luluTierNote">Luxe Edition • 20% Rich Ikat Weave</span>
+            </div>
+
+            <!-- Active Selected Color Title -->
+            <div class="lulu-active-color-row">
+              <span class="lulu-color-label">Color / Print:</span>
+              <strong class="lulu-color-name" id="luluColorName">Chilika Migration</strong>
+              <span class="lulu-tier-indicator luxe" id="luluTierIndicator">Luxe Tier</span>
+            </div>
+
+            <!-- Tier Filter Chips (All, Luxe, Premium) -->
+            <div class="lulu-tier-filter-chips" id="luluTierFilterChips">
+              <button class="lulu-chip active" data-tier="all">All 35 Prints</button>
+              <button class="lulu-chip" data-tier="luxe">✨ Luxe Edition (15) • ₹2,988</button>
+              <button class="lulu-chip" data-tier="premium">🌿 Premium Edition (20) • ₹2,490</button>
+            </div>
+
+            <!-- Lululemon Circular Swatch Grid -->
+            <div class="lulu-swatch-container" id="luluSwatchContainer">
+              <!-- Swatches injected dynamically via JavaScript -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="lulu-action-buttons">
+              <button class="btn btn-primary" id="luluAddToCartBtn" style="flex: 1.2;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Add to Bag (<span id="luluAddPriceBtn">₹2,988</span>)
+              </button>
+              <a id="luluWhatsAppBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" style="flex: 1;">
+                Order on WhatsApp
+              </a>
+            </div>
+
+            <div class="lulu-perks-row">
+              <span>📦 Delivery Across India & Worldwide</span>
+              <span>🌿 Pure Handloom Cotton-Silk</span>
+              <span>✨ 100% Fair-Wage Weaver Support</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Active Filter Banner & Product Count -->
       <div class="catalog-status-bar">
         <span id="productResultsCount">Showing 9 handcrafted pieces</span>
@@ -227,9 +303,9 @@
                 <span class="step-num">1</span> Select Bag Silhouette
               </label>
               <div class="option-chips" id="silhouetteOptions">
-                <button class="chip active" data-val="Crescent Hobo" data-price="3499">
+                <button class="chip active" data-val="Crescent Hobo" data-price="2490">
                   <strong>Crescent Hobo</strong>
-                  <span>Everyday ergonomic curve</span>
+                  <span>Everyday ergonomic curve (From ₹2,490)</span>
                 </button>
                 <button class="chip" data-val="Konark Work Tote" data-price="4499">
                   <strong>Konark Work Tote</strong>
