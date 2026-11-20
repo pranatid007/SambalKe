@@ -892,12 +892,16 @@ button {
   padding-bottom: 2.5rem;
 }
 
+.section-header {
+  margin-bottom: 2.75rem;
+}
+
 .section-header-split {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 2rem;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
   flex-wrap: wrap;
 }
 
