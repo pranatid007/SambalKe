@@ -709,7 +709,7 @@ button {
 .section-desc {
   font-size: 1.05rem;
   color: var(--text-secondary);
-  max-width: 650px;
+  max-width: 860px;
   line-height: 1.65;
 }
 
@@ -719,6 +719,7 @@ button {
 
 .text-center .section-desc {
   margin: 0 auto;
+  max-width: 860px;
 }
 
 /* ==========================================================================
@@ -2699,21 +2700,6 @@ button {
   fill: var(--primary-accent);
 }
 
-.lulu-preview-footer {
-  text-align: center;
-}
-
-.lulu-pill-tip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  background: var(--bg-primary);
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-light);
-}
 
 .lulu-details-col {
   display: flex;
@@ -2948,14 +2934,35 @@ button {
 
 .lulu-perks-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  flex-direction: column;
+  gap: 0.55rem;
   border-top: 1px solid var(--border-light);
-  padding-top: 0.85rem;
-  flex-wrap: wrap;
+  padding-top: 1rem;
+  margin-top: 0.5rem;
+}
+
+.lulu-perk-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.lulu-perk-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.lulu-perk-text {
+  flex: 1;
 }
 
 @media (max-width: 900px) {
