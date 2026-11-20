@@ -103,6 +103,7 @@ const PRICING_TIERS = {
 };
 
 const PRINTS_DATA = [
+  // 15 LUXE TIER WEAVES (₹2,990)
   {
     "id": "luxe-chilika-migration",
     "name": "Chilika Migration",
@@ -112,7 +113,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_chilika_migration.jpg",
     "swatch": "images/swatches/swatch_luxe_chilika_migration.jpg",
     "desc": "Migratory waterbird & geometric bandha motifs in deep indigo",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-crimson-passapalli",
@@ -123,7 +124,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_crimson_passapalli.jpg",
     "swatch": "images/swatches/swatch_luxe_crimson_passapalli.jpg",
     "desc": "Classic heritage checkered royal red and ivory weave",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-espresso-passapalli",
@@ -134,7 +135,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_espresso_passapalli.jpg",
     "swatch": "images/swatches/swatch_luxe_espresso_passapalli.jpg",
     "desc": "Decadent deep coffee and cream checkered weave",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-fern-tara",
@@ -145,7 +146,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_fern_tara.jpg",
     "swatch": "images/swatches/swatch_luxe_fern_tara.jpg",
     "desc": "Forest canopy fern fronds and celestial star lattice",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-marigold-magic",
@@ -156,7 +157,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_marigold_magic.jpg",
     "swatch": "images/swatches/swatch_luxe_marigold_magic.jpg",
     "desc": "Festive golden marigold floral Ikat on saffron orange",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-neel-chakra",
@@ -167,7 +168,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_neel_chakra.jpg",
     "swatch": "images/swatches/swatch_luxe_neel_chakra.jpg",
     "desc": "Sacred Konark chakra wheels on midnight indigo weave",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-ocean-motif",
@@ -178,7 +179,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_ocean_motif.jpg",
     "swatch": "images/swatches/swatch_luxe_ocean_motif.jpg",
     "desc": "Rippling coastal wave patterns of the Bay of Bengal",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-pink-tribe",
@@ -189,7 +190,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_pink_tribe.jpg",
     "swatch": "images/swatches/swatch_luxe_pink_tribe.jpg",
     "desc": "Tribal ethnic geometric ikat in vibrant fuchsia pink",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-rose-checkers",
@@ -200,7 +201,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_rose_checkers.jpg",
     "swatch": "images/swatches/swatch_luxe_rose_checkers.jpg",
     "desc": "Subtle blush rose and terracotta checkboard bandha",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-sage-tara",
@@ -211,7 +212,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_sage_tara.jpg",
     "swatch": "images/swatches/swatch_luxe_sage_tara.jpg",
     "desc": "Serene sage green celestial stars on muted charcoal",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-sambalpuri-galaxy",
@@ -222,7 +223,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_sambalpuri_galaxy.jpg",
     "swatch": "images/swatches/swatch_luxe_sambalpuri_galaxy.jpg",
     "desc": "Cosmic starry night Ikat weave in deep obsidian navy",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-scarlet-panel",
@@ -233,7 +234,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_scarlet_panel.jpg",
     "swatch": "images/swatches/swatch_luxe_scarlet_panel.jpg",
     "desc": "Bold architectural scarlet temple panels with zari finish",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-shishu-bhalu",
@@ -244,7 +245,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_shishu_bhalu.jpg",
     "swatch": "images/swatches/swatch_luxe_shishu_bhalu.jpg",
     "desc": "Whimsical bear cub tribal motifs in organic cotton-silk",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-smokey-padma",
@@ -255,7 +256,7 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_smokey_padma.jpg",
     "swatch": "images/swatches/swatch_luxe_smokey_padma.jpg",
     "desc": "Sacred lotus pond motifs on smokey slate grey weave",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
   {
     "id": "luxe-swarna-jhoti",
@@ -266,8 +267,10 @@ const PRINTS_DATA = [
     "image": "images/products/luxe_swarna_jhoti.jpg",
     "swatch": "images/swatches/swatch_luxe_swarna_jhoti.jpg",
     "desc": "Traditional Odia jhoti chita folk art woven in zari threads",
-    "badge": "Luxe Tier"
+    "badge": "Luxe Edition"
   },
+
+  // 6 PREMIUM TIER WEAVES (₹2,490)
   {
     "id": "prem-blueberry-lattice",
     "name": "Blueberry Lattice",
@@ -333,170 +336,15 @@ const PRINTS_DATA = [
     "swatch": "images/swatches/swatch_prem_strawberry_zari.jpg",
     "desc": "Fuchsia strawberry weave punctuated by metallic gold zari",
     "badge": "Winter Sweet"
-  },
-  {
-    "id": "prem-blush-tara",
-    "name": "Blush Tara",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_blush_tara.jpg",
-    "swatch": "images/swatches/swatch_prem_blush_tara.jpg",
-    "desc": "Delicate blush pink stars on artisan cotton weave",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-classic-pasapalli",
-    "name": "Classic Pasapalli",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_classic_pasapalli.jpg",
-    "swatch": "images/swatches/swatch_prem_classic_pasapalli.jpg",
-    "desc": "Traditional monochrome temple chessboard bandha",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-crimson-jaal",
-    "name": "Crimson Jaal",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_crimson_jaal.jpg",
-    "swatch": "images/swatches/swatch_prem_crimson_jaal.jpg",
-    "desc": "Intricate floral jaal trellis in crimson red silk-cotton",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-floral-duet",
-    "name": "Floral Duet",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_floral_duet.jpg",
-    "swatch": "images/swatches/swatch_prem_floral_duet.jpg",
-    "desc": "Harmonious two-tone botanical ikat weave",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-grameen-crescent",
-    "name": "Grameen Crescent",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_grameen_crescent.jpg",
-    "swatch": "images/swatches/swatch_prem_grameen_crescent.jpg",
-    "desc": "Rustic pastoral motifs from Bargarh weaver villages",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-hirak-arc",
-    "name": "Hirak Arc",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_hirak_arc.jpg",
-    "swatch": "images/swatches/swatch_prem_hirak_arc.jpg",
-    "desc": "Architectural diamond-lattice bandha weave",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-indiered-checks",
-    "name": "IndieRed Checks",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_indiered_checks.jpg",
-    "swatch": "images/swatches/swatch_prem_indiered_checks.jpg",
-    "desc": "Vibrant scarlet checks on handloom cotton",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-konark-chakra",
-    "name": "Konark Chakra",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_konark_chakra.jpg",
-    "swatch": "images/swatches/swatch_prem_konark_chakra.jpg",
-    "desc": "Ancient Konark Sun Temple chariot wheel motif",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-kuteer-crescent",
-    "name": "Kuteer Crescent",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_kuteer_crescent.jpg",
-    "swatch": "images/swatches/swatch_prem_kuteer_crescent.jpg",
-    "desc": "Artisan cottage weave in warm earthy terracotta",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-neel-tara",
-    "name": "Neel Tara",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_neel_tara.jpg",
-    "swatch": "images/swatches/swatch_prem_neel_tara.jpg",
-    "desc": "Brilliant azure blue celestial star ikat",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-regal-bloom",
-    "name": "Regal Bloom",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_regal_bloom.jpg",
-    "swatch": "images/swatches/swatch_prem_regal_bloom.jpg",
-    "desc": "Opulent floral blossom motifs on festive magenta",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-rekha-bandha",
-    "name": "Rekha Bandha",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_rekha_bandha.jpg",
-    "swatch": "images/swatches/swatch_prem_rekha_bandha.jpg",
-    "desc": "Minimalist linear ikat stripes in contrast tones",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-tribal-tale",
-    "name": "Tribal Tale",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_tribal_tale.jpg",
-    "swatch": "images/swatches/swatch_prem_tribal_tale.jpg",
-    "desc": "Folk storytelling motifs of Western Odisha artisans",
-    "badge": "Heritage"
-  },
-  {
-    "id": "prem-van-katha",
-    "name": "Van Katha",
-    "tier": "premium",
-    "price": 2490,
-    "originalPrice": 2990,
-    "image": "images/products/prem_van_katha.jpg",
-    "swatch": "images/swatches/swatch_prem_van_katha.jpg",
-    "desc": "Forest lore botanical weave in earthy forest green",
-    "badge": "Heritage"
   }
 ];
-
 
 const PRODUCTS_DATA = [
   {
     id: "prod-crescent",
-    name: "Signature Crescent Hobo",
+    name: "Signature Crescent Hobo - Chilika Migration",
     collection: "crescent",
-    tag: "Lululemon-Style Custom Weaves",
+    tag: "Luxe Bestseller",
     tier: "luxe",
     price: 2990,
     originalPrice: 3590,
@@ -504,193 +352,292 @@ const PRODUCTS_DATA = [
     swatch: "images/swatches/swatch_luxe_chilika_migration.jpg",
     rating: 5.0,
     reviewsCount: 142,
-    motif: "Chilika Migration (35 Weaves Available)",
-    fabric: "Authentic Sambalpuri Bandha Ikat",
+    motif: "Chilika Migration Waterbird Weave",
+    fabric: "Authentic Sambalpuri Bandha Ikat (Cotton-Silk)",
     origin: "Handwoven in Bargarh, Western Odisha",
     dimensions: "12in W x 8.5in H x 3.5in D",
-    description: "Our iconic ergonomic crescent silhouette in 35 authentic Sambalpuri Bandha Ikat weaves. Features an ultra-comfortable shoulder drop, premium hardware, and your choice of curated Luxe Edition weaves (+20%) or timeless Premium Collection handlooms.",
+    description: "Our iconic ergonomic crescent silhouette in deep indigo waterbird bandha weave. Features an ultra-comfortable shoulder drop, premium hardware, and smooth interior slip pockets.",
     swatches: PRINTS_DATA,
     highlights: [
-      "Available in 35 authentic Sambalpuri handloom weaves",
-      "Interactive Lululemon-style print swatches with instant image & price swap",
-      "Premium Collection at ₹2,490 and Luxe Tier (+20%) at ₹2,990",
+      "Available in 21 authentic studio-shot Sambalpuri weaves",
+      "Interactive Lululemon-style circular swatches on every card",
+      "Signature curved ergonomic silhouette designed for daily carrying",
       "Reinforced leather strap, interior phone slip & brass zip"
     ]
   },
   {
-    id: "prod-2",
-    name: "Matcha Passapalli",
+    id: "prod-crimson-passapalli",
+    name: "Signature Crescent Hobo - Crimson Passapalli",
     collection: "crescent",
-    tag: "New Arrival",
-    price: 3499,
-    originalPrice: 4200,
-    image: "images/prod_matcha.jpg",
+    tag: "Artisan Bestseller",
+    tier: "luxe",
+    price: 2990,
+    originalPrice: 3590,
+    image: "images/products/luxe_crimson_passapalli.jpg",
+    swatch: "images/swatches/swatch_luxe_crimson_passapalli.jpg",
     rating: 5.0,
-    reviewsCount: 24,
-    motif: "Forest Canopy & Geometric Stars",
+    reviewsCount: 96,
+    motif: "Royal Passapalli Chessboard",
+    fabric: "Authentic Cotton-Silk Sambalpuri Ikat",
+    origin: "Bargarh Weavers Guild, Odisha",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "The timeless royal chessboard motif of Western Odisha in rich crimson red and ivory. Woven with double-ikat precision that never bleeds or fades.",
+    swatches: PRINTS_DATA,
+    highlights: [
+      "Ancient temple chessboard passapalli bandha",
+      "Featherlight everyday comfort with structured curved base",
+      "Gold-tone brass swivel hardware and zipper pull",
+      "100% fair-wage weaver guild craftsmanship"
+    ]
+  },
+  {
+    id: "prod-blueberry-lattice",
+    name: "Signature Crescent Hobo - Blueberry Lattice",
+    collection: "crescent",
+    tag: "Winter Sweet Edition",
+    tier: "premium",
+    price: 2490,
+    originalPrice: 2990,
+    image: "images/products/prem_blueberrylattice.jpg",
+    swatch: "images/swatches/swatch_prem_blueberrylattice.jpg",
+    rating: 4.9,
+    reviewsCount: 58,
+    motif: "Electric Blueberry Geometric Lattice",
     fabric: "Pure Organic Sambalpuri Cotton",
-    origin: "Handcrafted by Bargarh Artisans",
-    dimensions: "12\" W x 8.5\" H x 3.5\" D",
-    description: "Earthy yet vibrantly modern, the Matcha Passapalli is a celebration of contrasting colors. A harmonious blend of moss green, muted slate grey, and warm terracotta blocks punctuated by traditional geometric star motifs.",
-    highlights: [
-      "Natural plant-inspired dye palette",
-      "Lightweight yet remarkably durable handloom weave",
-      "Comfort-fit shoulder drop",
-      "Zero fast-fashion guilt: 100% biodegradable artisan fabric"
-    ]
-  },
-  {
-    id: "prod-3",
-    name: "Konark Chakra Work Tote",
-    collection: "work",
-    tag: "Power Dresser",
-    price: 4499,
-    originalPrice: 5500,
-    image: "images/prod_konark_tote.jpg",
-    rating: 4.9,
-    reviewsCount: 52,
-    motif: "Sun Temple Wheel & Geometric Bandha",
-    fabric: "Reinforced Sambalpuri Handloom Canvas",
-    origin: "Artisanal Weavers of Western Odisha",
-    dimensions: "15.5\" W x 11.5\" H x 4.5\" D (Fits up to 14\" Laptop)",
-    description: "Corporate girlies, your work bag just got a cultural upgrade! Power dressing meets Sambalpuri tradition. Designed for the modern woman who walks into boardroom meetings with confidence and pride.",
-    highlights: [
-      "Padded laptop sleeve (fits MacBook Pro 13\" / 14\")",
-      "Key leash, pen slots & zipped safety partition",
-      "Sturdy structured base with protective brass studs",
-      "Elevates formal shirts, blazers & Indian formals"
-    ]
-  },
-  {
-    id: "prod-4",
-    name: "Hirak Arc Luxury Bag",
-    collection: "bestseller",
-    tag: "All-Time Bestseller",
-    price: 3899,
-    originalPrice: 4800,
-    image: "images/prod_hirak_arc.jpg",
-    rating: 5.0,
-    reviewsCount: 79,
-    motif: "Hirakud Ripple & Traditional Bandha",
-    fabric: "High-Count Sambalpuri Ikat Cotton",
     origin: "Handcrafted in Western Odisha",
-    dimensions: "11\" W x 9\" H x 3\" D",
-    description: "Our undisputed bestseller. The Hirak Arc represents handloom luxury at its zenith, featuring a sculptured architectural silhouette that transitions seamlessly from brunch dates to gala evenings.",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Vibrant royal blueberry blue with clean white geometric lattice ikat. A modern showstopper that pairs effortlessly with denim, linen dresses, or Indian formals.",
+    swatches: PRINTS_DATA,
     highlights: [
-      "Sculpted architectural crescent profile",
-      "Signature brass hardware engraved with SambalKe insignia",
-      "Dual convertible strap (shoulder & crossbody)",
-      "Praised by over 100+ Instagram community members"
+      "Crisp contemporary geometric ikat grid",
+      "Breathable, lightweight, durable handloom construction",
+      "Water-resistant interior cotton lining",
+      "Fair-wage verified artisan weaving"
     ]
   },
   {
-    id: "prod-5",
-    name: "Regal Bloom Statement",
-    collection: "festive",
-    tag: "Trending on Reels",
-    price: 3699,
-    originalPrice: 4500,
-    image: "images/prod_regal_bloom.jpg",
-    rating: 4.8,
-    reviewsCount: 31,
-    motif: "Sambalpuri Floral Phool Jaal",
-    fabric: "Vibrant Fuchsia & Gold Silk-Blend Bandha",
-    origin: "Weft-tied by Master Craftsmen",
-    dimensions: "11.5\" W x 8\" H x 3.5\" D",
-    description: "'Dress bhi gulabi, bag bhi gulabi... Regal Bloom hai haath mein, toh nazrein toh rukengi hi!' A head-turning statement piece made for celebrations, date nights, and whenever you want the spotlight.",
-    highlights: [
-      "Intricate floral Bandha weave rarely found in modern accessories",
-      "Vibrant festive magenta and shimmering accents",
-      "Smooth glide metallic zipper",
-      "Pairs impeccably with sarees, lehengas & western eveningwear"
-    ]
-  },
-  {
-    id: "prod-6",
-    name: "Crimson Jaal Crescent",
+    id: "prod-marigold-magic",
+    name: "Signature Crescent Hobo - Marigold Magic",
     collection: "crescent",
-    tag: "Artisan Classic",
-    price: 3299,
-    originalPrice: 3999,
-    image: "images/prod_crimson_jaal.jpg",
+    tag: "Festive Saffron",
+    tier: "luxe",
+    price: 2990,
+    originalPrice: 3590,
+    image: "images/products/luxe_marigold_magic.jpg",
+    swatch: "images/swatches/swatch_luxe_marigold_magic.jpg",
     rating: 4.9,
-    reviewsCount: 43,
-    motif: "Traditional Jaal Lattice & Temple Border",
-    fabric: "Pure Odisha Handloom Cotton",
+    reviewsCount: 64,
+    motif: "Festive Genda Phool (Marigold) Floral Ikat",
+    fabric: "Pure Cotton-Silk Bandha",
+    origin: "Bargarh, Odisha",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Warm golden saffron and festive marigold blooms woven in intricate floral bandha. Brings the celebratory warmth of Odisha festivals everywhere you go.",
+    swatches: PRINTS_DATA,
+    highlights: [
+      "Vibrant turmeric saffron & ivory floral motifs",
+      "Rich silk-blend sheen for celebrations & weddings",
+      "Comfort shoulder strap drop of 9.5 inches",
+      "Reinforced base seams for lasting durability"
+    ]
+  },
+  {
+    id: "prod-forest-fire",
+    name: "Signature Crescent Hobo - Forest & Fire",
+    collection: "crescent",
+    tag: "Winter Sweet Edition",
+    tier: "premium",
+    price: 2490,
+    originalPrice: 2990,
+    image: "images/products/prem_forest_and_fire.jpg",
+    swatch: "images/swatches/swatch_prem_forest_and_fire.jpg",
+    rating: 4.9,
+    reviewsCount: 37,
+    motif: "Emerald Moss & Blazing Vermilion Ikat",
+    fabric: "High-Count Handloom Cotton",
     origin: "Bargarh District, Odisha",
-    dimensions: "12\" W x 8.5\" H x 3.5\" D",
-    description: "The Crimson Jaal embodies the legendary check patterns of Sambalpuri handloom. By carrying this bag, you directly contribute towards fulfilling an Odisha weaver's and artisan's dream.",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Dramatic contrast of earthy moss green and bold vermilion fire. Inspired by the dense sal forests of Similipal and tribal hearth lore.",
+    swatches: PRINTS_DATA,
     highlights: [
-      "Iconic Sambalpuri check lattice motif",
-      "Feather-light weight for effortless everyday carrying",
-      "Lined with water-resistant cotton twill",
-      "Handmade with love and ethical fair-wage trade"
+      "Striking dual-tone organic dye palette",
+      "Featherlight everyday hobo silhouette",
+      "Smooth glide brass metallic zipper",
+      "100% biodegradable sustainable cotton"
     ]
   },
   {
-    id: "prod-7",
-    name: "Festive Bandha Potli",
-    collection: "festive",
-    tag: "Festive Magic",
-    price: 2199,
-    originalPrice: 2800,
-    image: "images/prod_festive_potli.jpg",
-    rating: 4.9,
-    reviewsCount: 29,
-    motif: "Traditional Bandha & Zari Tassels",
-    fabric: "Sambalpuri Silk Ikat with Artisan Latkan",
-    origin: "Handcrafted in Odisha",
-    dimensions: "8.5\" W x 9.5\" H",
-    description: "A little potli, a lot of festive magic! Handcrafted specifically for Navratri garba nights, weddings, and cultural celebrations. Features rich handmade thread tassels and drawstring closure.",
-    highlights: [
-      "Handcrafted embellished drawstring tassels (latkans)",
-      "Generous capacity fits iPhone Pro Max, makeup & keys",
-      "Exquisite conversation-starter at weddings and festivals",
-      "Limited batch artisan production"
-    ]
-  },
-  {
-    id: "prod-8",
-    name: "Kuteer Crescent Hobo",
+    id: "prod-neel-chakra",
+    name: "Signature Crescent Hobo - Neel Chakra",
     collection: "crescent",
-    tag: "Everyday Soul",
-    price: 3199,
-    originalPrice: 3800,
-    image: "images/prod_kuteer.jpg",
+    tag: "Heritage Wheel",
+    tier: "luxe",
+    price: 2990,
+    originalPrice: 3590,
+    image: "images/products/luxe_neel_chakra.jpg",
+    swatch: "images/swatches/swatch_luxe_neel_chakra.jpg",
     rating: 5.0,
-    reviewsCount: 19,
-    motif: "Rural Odisha Hearth & Folk Geometry",
-    fabric: "Rustic Earthy Sambalpuri Cotton",
-    origin: "Handcrafted by Village Weaving Clusters",
-    dimensions: "12\" W x 8.5\" H x 3.5\" D",
-    description: "Some stories don't need to be loud. The simplicity of Sambalpuri textiles speaks for itself. Kuteer Crescent brings the grounded beauty of Odisha villages into effortless everyday style.",
+    reviewsCount: 81,
+    motif: "Konark Sun Temple Chariot Wheel",
+    fabric: "Midnight Indigo Cotton-Silk Ikat",
+    origin: "Handcrafted in Western Odisha",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Honoring the iconic 24-spoke architectural wheel of Konark Sun Temple. Precision hand-tied warp threads create sacred wheels on obsidian indigo.",
+    swatches: PRINTS_DATA,
     highlights: [
-      "Warm earthy terracotta and sand colorway",
-      "Soft unstructured slouch that molds comfortably to your body",
-      "Breathable, natural, and sustainable materials",
-      "A timeless companion for denim, linen dresses & kurtas"
+      "Sacred Konark chariot wheel bandha motif",
+      "Deep indigo textile with subtle natural lustre",
+      "Polished gold-tone brass clasps and rivets",
+      "Holds daily essentials with dedicated phone slip"
     ]
   },
   {
-    id: "prod-9",
-    name: "Blueberry Lattice Hobo",
+    id: "prod-licorice-zari",
+    name: "Signature Crescent Hobo - Licorice Zari",
     collection: "crescent",
-    tag: "Classic Indigo",
-    price: 3499,
-    originalPrice: 4200,
-    image: "images/prod_blueberry.jpg",
+    tag: "Winter Sweet Edition",
+    tier: "premium",
+    price: 2490,
+    originalPrice: 2990,
+    image: "images/products/prem_licorice_zari.jpg",
+    swatch: "images/swatches/swatch_prem_licorice_zari.jpg",
     rating: 4.8,
-    reviewsCount: 22,
-    motif: "Temple Wheel & Coastal Indigo Weave",
-    fabric: "Hand-dyed Sambalpuri Ikat Cotton",
-    origin: "Bargarh Weaving Guild, Odisha",
-    dimensions: "12\" W x 8.5\" H x 3.5\" D",
-    description: "Serene as clear coastal skies over Odisha, the Blueberry Lattice merges crisp geometry with deep royal indigo hues. Reflecting sacred temple motifs with modern clean lines.",
+    reviewsCount: 45,
+    motif: "Jet Black Bandha with Gold Zari Accents",
+    fabric: "Organic Handloom Cotton with Metallic Zari",
+    origin: "Western Odisha Artisan Guild",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Understated luxury at its finest. Rich midnight black handloom bandha punctuated by fine golden zari horizontal stripes and temple borders.",
+    swatches: PRINTS_DATA,
     highlights: [
-      "Royal indigo blue and ivory crisp contrast",
-      "Precision tie-and-dye bandha patterning",
-      "Durable double-stitched stress points",
-      "Perfect day-to-night versatility"
+      "Subtle metallic gold zari thread accents",
+      "Monochrome black base for effortless styling",
+      "Padded leather shoulder strap",
+      "Artisan-crafted in limited seasonal batches"
+    ]
+  },
+  {
+    id: "prod-fern-tara",
+    name: "Signature Crescent Hobo - Fern Tara",
+    collection: "crescent",
+    tag: "Celestial Motif",
+    tier: "luxe",
+    price: 2990,
+    originalPrice: 3590,
+    image: "images/products/luxe_fern_tara.jpg",
+    swatch: "images/swatches/swatch_luxe_fern_tara.jpg",
+    rating: 5.0,
+    reviewsCount: 52,
+    motif: "Forest Fern Fronds & Star Lattice",
+    fabric: "Premium Cotton-Silk Bandha",
+    origin: "Bargarh, Western Odisha",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Botanical elegance inspired by forest canopies and twinkling stars over rural Odisha. Woven on traditional wooden pit looms with precision knotting.",
+    swatches: PRINTS_DATA,
+    highlights: [
+      "Intricate celestial star (Tara) ikat patterning",
+      "Rich olive and ivory botanical motifs",
+      "Antique gold finish hardware",
+      "Celebrated across customer reviews for comfort"
+    ]
+  },
+  {
+    id: "prod-red-velvet",
+    name: "Signature Crescent Hobo - Red Velvet Lattice",
+    collection: "crescent",
+    tag: "Winter Sweet Edition",
+    tier: "premium",
+    price: 2490,
+    originalPrice: 2990,
+    image: "images/products/prem_red_velvet_lattice.jpg",
+    swatch: "images/swatches/swatch_prem_red_velvet_lattice.jpg",
+    rating: 4.9,
+    reviewsCount: 68,
+    motif: "Crimson Velvet Checkered Lattice",
+    fabric: "100% Pure Handloom Cotton",
+    origin: "Odisha Weaver Guilds",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Sweet, bold, and unapologetically vibrant. Deep crimson red with ivory checkboard lattices, creating an irresistible modern classic.",
+    swatches: PRINTS_DATA,
+    highlights: [
+      "High-contrast crimson and bone white weave",
+      "Structured curved bottom that stays upright",
+      "Spacious main compartment with zip security",
+      "Ethical, fair-trade handloom production"
+    ]
+  },
+  {
+    id: "prod-ocean-motif",
+    name: "Signature Crescent Hobo - Ocean Motif",
+    collection: "crescent",
+    tag: "Coastal Wave",
+    tier: "luxe",
+    price: 2990,
+    originalPrice: 3590,
+    image: "images/products/luxe_ocean_motif.jpg",
+    swatch: "images/swatches/swatch_luxe_ocean_motif.jpg",
+    rating: 4.9,
+    reviewsCount: 39,
+    motif: "Bay of Bengal Coastal Wave Bandha",
+    fabric: "Soft Lustre Cotton-Silk",
+    origin: "Handcrafted in Western Odisha",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Rippling wave bands reflecting the tides of Puri and Gopalpur coastlines. Cool marine blues and subtle grey undertones woven seamlessly together.",
+    swatches: PRINTS_DATA,
+    highlights: [
+      "Organic coastal wave ikat geometry",
+      "Soothing marine blue color palette",
+      "Sleek black shoulder drop with gold swivel clips",
+      "A versatile companion for travel and work"
+    ]
+  },
+  {
+    id: "prod-strawberry-zari",
+    name: "Signature Crescent Hobo - Strawberry Zari",
+    collection: "crescent",
+    tag: "Winter Sweet Edition",
+    tier: "premium",
+    price: 2490,
+    originalPrice: 2990,
+    image: "images/products/prem_strawberry_zari.jpg",
+    swatch: "images/swatches/swatch_prem_strawberry_zari.jpg",
+    rating: 4.8,
+    reviewsCount: 41,
+    motif: "Fuchsia Strawberry with Zari Highlights",
+    fabric: "Festive Cotton Handloom with Metallic Zari",
+    origin: "Bargarh Artisans, Odisha",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Joyful berry pink ikat woven with fine metallic zari borders. A youthful, chic handbag that adds a pop of color to any outfit.",
+    swatches: PRINTS_DATA,
+    highlights: [
+      "Festive fuchsia strawberry pink base",
+      "Gleaming metallic gold zari highlights",
+      "Ergonomic curved body that fits under the arm",
+      "Direct artisan trade supporting women weavers"
+    ]
+  },
+  {
+    id: "prod-galaxy",
+    name: "Signature Crescent Hobo - Sambalpuri Galaxy",
+    collection: "crescent",
+    tag: "Luxe Night Sky",
+    tier: "luxe",
+    price: 2990,
+    originalPrice: 3590,
+    image: "images/products/luxe_sambalpuri_galaxy.jpg",
+    swatch: "images/swatches/swatch_luxe_sambalpuri_galaxy.jpg",
+    rating: 5.0,
+    reviewsCount: 77,
+    motif: "Night Sky Cosmic Galaxy Ikat",
+    fabric: "Deep Obsidian Navy Silk-Cotton",
+    origin: "Master Weavers of Bargarh, Odisha",
+    dimensions: "12in W x 8.5in H x 3.5in D",
+    description: "Like gazing up at a star-studded sky over rural Western Odisha. Midnight obsidian blue speckled with intricate hand-tied celestial ikat constellations.",
+    swatches: PRINTS_DATA,
+    highlights: [
+      "Breathtaking celestial galaxy bandha weave",
+      "Deep obsidian midnight palette with ivory stars",
+      "Gold-tone luxury metal accents and zip closure",
+      "Most favorited piece by community members"
     ]
   }
 ];

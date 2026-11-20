@@ -153,6 +153,84 @@ function loadState(key) {
   return val;
 }
 
+// ==========================================================================
+// Universal Item Resolver: looks up full product metadata whether it's from
+// PRODUCTS_DATA, a customized crescent-hobo from PRINTS_DATA, or a direct print ID.
+// ==========================================================================
+function resolveItemById(id) {
+  if (!id) return null;
+  if (typeof id === 'object' && id.name && id.price) return id;
+
+  // 1. Direct match in PRODUCTS_DATA
+  if (typeof PRODUCTS_DATA !== 'undefined') {
+    const p = PRODUCTS_DATA.find(item => item.id === id);
+    if (p) return p;
+  }
+
+  // 2. Check if crescent-${printId} from Lululemon-style showcase
+  if (typeof id === 'string' && id.startsWith('crescent-')) {
+    const printId = id.replace('crescent-', '');
+    if (typeof PRINTS_DATA !== 'undefined') {
+      const print = PRINTS_DATA.find(item => item.id === printId);
+      if (print) {
+        return {
+          id: id,
+          name: `Everyday Crescent Hobo (${print.name})`,
+          price: print.price,
+          originalPrice: print.originalPrice,
+          image: print.image,
+          motif: print.name,
+          fabric: 'Authentic Sambalpuri Handloom Ikat Weave',
+          tier: print.tier,
+          tag: print.tier === 'luxe' ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier',
+          origin: 'Bargarh, Odisha, India',
+          rating: 4.9,
+          reviewsCount: 38,
+          dimensions: '12in W x 8.5in H x 3.5in D',
+          description: `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${print.tier === 'luxe' ? 'Luxe' : 'Premium'} edition.`,
+          highlights: [
+            'Authentic Sambalpuri Handloom Ikat Weave',
+            'Supple vegan black leather shoulder strap',
+            'Interior zip compartment with phone sleeve',
+            'Direct artisan support in Western Odisha'
+          ]
+        };
+      }
+    }
+  }
+
+  // 3. Direct match in PRINTS_DATA
+  if (typeof PRINTS_DATA !== 'undefined') {
+    const print = PRINTS_DATA.find(item => item.id === id);
+    if (print) {
+      return {
+        id: id,
+        name: `Everyday Crescent Hobo (${print.name})`,
+        price: print.price,
+        originalPrice: print.originalPrice,
+        image: print.image,
+        motif: print.name,
+        fabric: 'Authentic Sambalpuri Handloom Ikat Weave',
+        tier: print.tier,
+        tag: print.tier === 'luxe' ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier',
+        origin: 'Bargarh, Odisha, India',
+        rating: 4.9,
+        reviewsCount: 24,
+        dimensions: '12in W x 8.5in H x 3.5in D',
+        description: `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${print.tier === 'luxe' ? 'Luxe' : 'Premium'} edition.`,
+        highlights: [
+          'Authentic Sambalpuri Handloom Ikat Weave',
+          'Supple vegan black leather shoulder strap',
+          'Interior zip compartment with phone sleeve',
+          'Direct artisan support in Western Odisha'
+        ]
+      };
+    }
+  }
+
+  return null;
+}
+
 function loadSavedState() {
   // 1. Restore Wishlist / Favorites from localStorage and Cookie
   try {
@@ -172,9 +250,9 @@ function loadSavedState() {
     const savedCart = loadState(STORAGE_KEYS.CART);
     if (savedCart) {
       const parsedIds = JSON.parse(savedCart);
-      if (Array.isArray(parsedIds) && typeof PRODUCTS_DATA !== 'undefined') {
+      if (Array.isArray(parsedIds)) {
         cart = parsedIds
-          .map(id => PRODUCTS_DATA.find(p => p.id === id))
+          .map(resolveItemById)
           .filter(Boolean);
       }
     }
@@ -290,21 +368,8 @@ function initLuluShowcase() {
   // Add to cart click
   if (addToCartBtn) {
     addToCartBtn.onclick = () => {
-      const customBag = {
-        id: `crescent-${activeLuluPrint.id}`,
-        name: `Everyday Crescent Hobo (${activeLuluPrint.name})`,
-        price: activeLuluPrint.price,
-        originalPrice: activeLuluPrint.originalPrice,
-        image: activeLuluPrint.image,
-        motif: activeLuluPrint.name,
-        tier: activeLuluPrint.tier,
-        tag: activeLuluPrint.tier === 'luxe' ? 'Luxe Edition' : 'Premium Edition'
-      };
-      cart.push(customBag);
-      persistCart();
-      updateCartUI();
-      openCartDrawer();
-      showToast(`Added "${customBag.name}" to Bag 👜`);
+      const bagId = `crescent-${activeLuluPrint.id}`;
+      addToCart(bagId);
     };
   }
 
@@ -313,7 +378,6 @@ function initLuluShowcase() {
     wishBtn.onclick = () => {
       const bagId = `crescent-${activeLuluPrint.id}`;
       toggleWishlist(bagId);
-      updateLuluUI();
     };
   }
 }
@@ -380,7 +444,7 @@ function updateLuluUI() {
   if (addPriceBtn) addPriceBtn.textContent = priceFormatted;
 
   if (wishBtn) {
-    const isWish = wishlist.has(`crescent-${activeLuluPrint.id}`);
+    const isWish = wishlist.has(`crescent-${activeLuluPrint.id}`) || wishlist.has(activeLuluPrint.id);
     wishBtn.classList.toggle('active', isWish);
     const svg = wishBtn.querySelector('svg');
     if (svg) svg.setAttribute('fill', isWish ? 'var(--primary-accent)' : 'none');
@@ -449,9 +513,14 @@ function initReels() {
 function getFilteredProducts() {
   let list = PRODUCTS_DATA.slice();
 
-  // Category Filter
+  // Category / Tier Filter
   if (activeCategory !== 'all') {
-    list = list.filter(p => p.collection === activeCategory);
+    list = list.filter(p => {
+      if (activeCategory === 'luxe') return p.tier === 'luxe';
+      if (activeCategory === 'premium') return p.tier === 'premium';
+      if (activeCategory === 'bestseller') return (p.tag && p.tag.toLowerCase().includes('bestseller')) || (p.collection === 'bestseller') || p.rating >= 4.9;
+      return p.collection === activeCategory || p.tier === activeCategory;
+    });
   }
 
   // Search Filter
@@ -459,9 +528,9 @@ function getFilteredProducts() {
     const q = searchQuery.toLowerCase();
     list = list.filter(p => 
       p.name.toLowerCase().includes(q) ||
-      p.motif.toLowerCase().includes(q) ||
-      p.fabric.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q)
+      (p.motif && p.motif.toLowerCase().includes(q)) ||
+      (p.fabric && p.fabric.toLowerCase().includes(q)) ||
+      (p.description && p.description.toLowerCase().includes(q))
     );
   }
 
@@ -700,16 +769,22 @@ function toggleWishlist(prodId) {
   if (wishlist.has(prodId)) {
     wishlist.delete(prodId);
   } else {
+    // If it's a crescent prefix, also remove any bare print ID duplicate
+    if (prodId.startsWith('crescent-')) {
+      wishlist.delete(prodId.replace('crescent-', ''));
+    }
     wishlist.add(prodId);
     isAdded = true;
   }
+
   // Immediately persist to localStorage and Cookie!
   persistWishlist();
   updateWishlistUI();
   initProducts();
+  updateLuluUI();
 
-  const prod = (typeof PRODUCTS_DATA !== 'undefined') ? PRODUCTS_DATA.find(p => p.id === prodId) : null;
-  const prodName = prod ? prod.name : 'Handbag';
+  const item = resolveItemById(prodId);
+  const prodName = item ? item.name : 'Handbag';
   if (isAdded) {
     showToast(`Saved "${prodName}" to Favorites ❤️`);
   } else {
@@ -721,52 +796,100 @@ function updateWishlistUI() {
   const countEl = document.getElementById('wishlistCount');
   const drawerCountEl = document.getElementById('wishlistDrawerCount');
   const container = document.getElementById('wishlistItemsContainer');
+  const footer = document.getElementById('wishlistFooter');
 
   if (countEl) countEl.textContent = wishlist.size;
-  if (drawerCountEl) drawerCountEl.textContent = `${wishlist.size} Items`;
+  if (drawerCountEl) drawerCountEl.textContent = `${wishlist.size} ${wishlist.size === 1 ? 'Item' : 'Items'}`;
 
   if (!container) return;
 
-  if (wishlist.size === 0) {
+  const items = Array.from(wishlist).map(resolveItemById).filter(Boolean);
+
+  if (items.length === 0) {
+    if (footer) footer.style.display = 'none';
     container.innerHTML = `
       <div class="empty-drawer">
         <span class="empty-icon">❤️</span>
         <h4>No saved bags yet</h4>
-        <p>Click the heart icon on any handbag to save it to your wishlist.</p>
+        <p>Click the heart icon on any handbag or studio weave to save it to your wishlist.</p>
+        <button class="btn btn-primary" onclick="closeDrawer(); window.location.hash = 'crescent-showcase';">Explore Studio Weaves</button>
       </div>
     `;
     return;
   }
 
-  const items = PRODUCTS_DATA.filter(p => wishlist.has(p.id));
-  container.innerHTML = items.map(item => `
-    <div class="drawer-item">
-      <img src="${item.image}" alt="${item.name}" class="drawer-item-img">
-      <div class="drawer-item-details">
-        <h4 class="drawer-item-title">${item.name}</h4>
-        <p class="drawer-item-motif">${item.motif}</p>
-        <div class="drawer-item-price">${formatPrice(item.price)}</div>
-        <button class="drawer-item-remove" onclick="toggleWishlist('${item.id}')">Remove</button>
+  if (footer) footer.style.display = 'block';
+
+  container.innerHTML = items.map(item => {
+    const isLuxe = item.tier === 'luxe';
+    const waInquiry = `https://wa.me/918971188019?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(item.name)}%20(${encodeURIComponent(formatPrice(item.price))}).`;
+    return `
+      <div class="drawer-item" style="display: flex; gap: 0.85rem; align-items: center; padding: 0.85rem 0; border-bottom: 1px solid var(--border-light);">
+        <img src="${item.image}" alt="${item.name}" class="drawer-item-img" style="width: 75px; height: 100px; aspect-ratio: 3/4; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #FAF9F6;">
+        <div class="drawer-item-details" style="flex: 1; min-width: 0;">
+          <div style="display: flex; gap: 0.35rem; align-items: center; margin-bottom: 0.2rem;">
+            <span style="font-size: 0.68rem; font-weight: 700; color: ${isLuxe ? '#8C6203' : '#2F5A35'}; background: ${isLuxe ? '#FAF2DA' : '#EBF3EB'}; padding: 0.12rem 0.45rem; border-radius: var(--radius-full);">
+              ${isLuxe ? '✨ Luxe Tier (₹2,990)' : '🌿 Premium Tier (₹2,490)'}
+            </span>
+          </div>
+          <h4 class="drawer-item-title" style="font-family: var(--font-serif); font-size: 0.95rem; margin-bottom: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary);">${item.name}</h4>
+          <p class="drawer-item-motif" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.3rem;">${item.motif}</p>
+          <div class="drawer-item-price" style="font-weight: 700; color: var(--primary-accent); font-size: 0.95rem;">${formatPrice(item.price)}</div>
+          
+          <div style="display: flex; gap: 0.85rem; align-items: center; margin-top: 0.45rem;">
+            <button class="drawer-item-remove" style="background: none; border: none; color: #DC2626; font-size: 0.75rem; cursor: pointer; text-decoration: underline; padding: 0;" onclick="toggleWishlist('${item.id}')">Remove</button>
+            <a href="${waInquiry}" target="_blank" rel="noopener" style="font-size: 0.75rem; color: #16A34A; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.2rem;">
+              WhatsApp Inquire
+            </a>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="padding: 0.45rem 0.75rem; font-size: 0.78rem; white-space: nowrap;" onclick="addToCart('${item.id}'); toggleWishlist('${item.id}')">
+          Move to Bag
+        </button>
       </div>
-      <button class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="addToCart('${item.id}'); toggleWishlist('${item.id}')">
-        Move to Bag
-      </button>
-    </div>
-  `).join('');
+    `;
+  }).join('');
+}
+
+function addAllWishlistToCart() {
+  const items = Array.from(wishlist).map(resolveItemById).filter(Boolean);
+  if (items.length === 0) return;
+
+  items.forEach(item => cart.push(item));
+  wishlist.clear();
+  persistWishlist();
+  persistCart();
+  updateWishlistUI();
+  updateCartUI();
+  initProducts();
+  updateLuluUI();
+  openCartDrawer();
+  showToast(`Moved ${items.length} ${items.length === 1 ? 'item' : 'items'} to Bag 👜`);
+}
+
+function shareWishlistWhatsApp() {
+  const items = Array.from(wishlist).map(resolveItemById).filter(Boolean);
+  if (items.length === 0) {
+    showToast('Your favorites list is empty');
+    return;
+  }
+  const summary = items.map(item => `• ${item.name} (${formatPrice(item.price)})`).join('%0A');
+  const msg = `Hi SambalKe Studio! 👋 I have saved these handcrafted favorites from your website:%0A%0A${summary}%0A%0ACould you confirm availability and order details?`;
+  window.open(`https://wa.me/918971188019?text=${msg}`, '_blank');
 }
 
 // ==========================================================================
 // 6. Cart & Order System (Persists to Browser Cache & Cookie)
 // ==========================================================================
 function addToCart(prodId) {
-  const prod = PRODUCTS_DATA.find(p => p.id === prodId);
-  if (!prod) return;
+  const item = resolveItemById(prodId);
+  if (!item) return;
 
-  cart.push(prod);
+  cart.push(item);
   persistCart();
   updateCartUI();
   openCartDrawer();
-  showToast(`Added "${prod.name}" to Bag 👜`);
+  showToast(`Added "${item.name}" to Bag 👜`);
 }
 
 function removeFromCart(index) {
@@ -1018,7 +1141,7 @@ function setupConfigurator() {
 // 9. Modals: Product Detail Quick View & Reel Player
 // ==========================================================================
 function openProductModal(prodId) {
-  const prod = PRODUCTS_DATA.find(p => p.id === prodId);
+  const prod = resolveItemById(prodId);
   if (!prod) return;
 
   const modal = document.getElementById('productModal');
@@ -1069,7 +1192,7 @@ function openProductModal(prodId) {
       </div>
 
       <ul class="modal-highlights">
-        ${prod.highlights.map(h => `<li>${h}</li>`).join('')}
+        ${(prod.highlights || []).map(h => `<li>${h}</li>`).join('')}
       </ul>
 
       ${prod.swatches ? `
