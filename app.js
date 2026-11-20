@@ -77,8 +77,152 @@ let customConfig = {
   image: 'images/prod_red_velvet.jpg'
 };
 
+// ==========================================================================
+// Browser Cache & Cookie Persistence Helpers
+// ==========================================================================
+const STORAGE_KEYS = {
+  FAVS: 'sambalke_favs',
+  CART: 'sambalke_cart',
+  CURRENCY: 'sambalke_currency'
+};
+
+function setCookie(name, value, days = 365) {
+  try {
+    const d = new Date();
+    d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+    const expires = "expires=" + d.toUTCString();
+    const maxAge = `max-age=${days * 24 * 60 * 60}`;
+    document.cookie = `${name}=${encodeURIComponent(value)};${expires};${maxAge};path=/;SameSite=Lax`;
+  } catch (e) {
+    console.warn("Cookie set error:", e);
+  }
+}
+
+function getCookie(name) {
+  try {
+    const prefix = name + "=";
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      let c = cookies[i].trim();
+      if (c.indexOf(prefix) === 0) {
+        return decodeURIComponent(c.substring(prefix.length));
+      }
+    }
+  } catch (e) {
+    console.warn("Cookie get error:", e);
+  }
+  return "";
+}
+
+function saveState(key, value) {
+  const strVal = typeof value === 'string' ? value : JSON.stringify(value);
+  // 1. Browser LocalStorage (instant cache)
+  try {
+    localStorage.setItem(key, strVal);
+  } catch (e) {
+    console.warn("localStorage save error:", e);
+  }
+  // 2. Cookie (1 year persistence across browser sessions)
+  setCookie(key, strVal, 365);
+}
+
+function loadState(key) {
+  let val = null;
+  // 1. Check LocalStorage
+  try {
+    const localVal = localStorage.getItem(key);
+    if (localVal !== null && localVal !== undefined && localVal !== '') {
+      val = localVal;
+    }
+  } catch (e) {}
+
+  // 2. Fallback to Cookie if LocalStorage empty or unavailable
+  if (!val) {
+    const cookieVal = getCookie(key);
+    if (cookieVal) {
+      val = cookieVal;
+      // Self-heal localStorage
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+  } else {
+    // Refresh cookie
+    setCookie(key, val, 365);
+  }
+  return val;
+}
+
+function loadSavedState() {
+  // 1. Restore Wishlist / Favorites from localStorage and Cookie
+  try {
+    const savedFavs = loadState(STORAGE_KEYS.FAVS);
+    if (savedFavs) {
+      const parsed = JSON.parse(savedFavs);
+      if (Array.isArray(parsed)) {
+        wishlist = new Set(parsed);
+      }
+    }
+  } catch (e) {
+    console.warn("Failed to load saved favorites:", e);
+  }
+
+  // 2. Restore Cart from localStorage and Cookie
+  try {
+    const savedCart = loadState(STORAGE_KEYS.CART);
+    if (savedCart) {
+      const parsedIds = JSON.parse(savedCart);
+      if (Array.isArray(parsedIds) && typeof PRODUCTS_DATA !== 'undefined') {
+        cart = parsedIds
+          .map(id => PRODUCTS_DATA.find(p => p.id === id))
+          .filter(Boolean);
+      }
+    }
+  } catch (e) {
+    console.warn("Failed to load saved cart:", e);
+  }
+
+  // 3. Restore Currency from localStorage and Cookie
+  try {
+    const savedCurr = loadState(STORAGE_KEYS.CURRENCY);
+    if (savedCurr && (savedCurr === 'INR' || savedCurr === 'USD')) {
+      currentCurrency = savedCurr;
+    }
+  } catch (e) {
+    console.warn("Failed to load saved currency:", e);
+  }
+}
+
+function persistWishlist() {
+  saveState(STORAGE_KEYS.FAVS, Array.from(wishlist));
+}
+
+function persistCart() {
+  const itemIds = cart.map(item => item.id);
+  saveState(STORAGE_KEYS.CART, itemIds);
+}
+
+// Visual Toast Feedback
+function showToast(message) {
+  let toast = document.getElementById('sambalkeToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'sambalkeToast';
+    toast.className = 'sambalke-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('visible');
+
+  if (window._toastTimeout) clearTimeout(window._toastTimeout);
+  window._toastTimeout = setTimeout(() => {
+    toast.classList.remove('visible');
+  }, 2400);
+}
+
 // DOM Content Loaded Initializer
 document.addEventListener('DOMContentLoaded', () => {
+  loadSavedState(); // Restore from browser cache & cookies first!
   initReels();
   initProducts();
   setupFilterTabs();
@@ -88,6 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
   setupConfigurator();
   setupCurrency();
   setupGiftPackaging();
+  updateWishlistUI();
+  updateCartUI();
 });
 
 // ==========================================================================
@@ -304,8 +450,12 @@ function resetFilters() {
 function setupCurrency() {
   const selector = document.getElementById('currencySelector');
   if (selector) {
+    // Sync dropdown selection with restored currentCurrency
+    selector.value = currentCurrency;
+
     selector.addEventListener('change', (e) => {
       currentCurrency = e.target.value;
+      saveState(STORAGE_KEYS.CURRENCY, currentCurrency);
       initProducts();
       updateConfigSummary();
       updateCartUI();
@@ -359,16 +509,28 @@ function setupGiftPackaging() {
 }
 
 // ==========================================================================
-// 5. Wishlist System
+// 5. Wishlist System (Persists to Browser Cache & Cookie)
 // ==========================================================================
 function toggleWishlist(prodId) {
+  let isAdded = false;
   if (wishlist.has(prodId)) {
     wishlist.delete(prodId);
   } else {
     wishlist.add(prodId);
+    isAdded = true;
   }
+  // Immediately persist to localStorage and Cookie!
+  persistWishlist();
   updateWishlistUI();
   initProducts();
+
+  const prod = (typeof PRODUCTS_DATA !== 'undefined') ? PRODUCTS_DATA.find(p => p.id === prodId) : null;
+  const prodName = prod ? prod.name : 'Handbag';
+  if (isAdded) {
+    showToast(`Saved "${prodName}" to Favorites ❤️`);
+  } else {
+    showToast(`Removed "${prodName}" from Favorites`);
+  }
 }
 
 function updateWishlistUI() {
@@ -410,20 +572,27 @@ function updateWishlistUI() {
 }
 
 // ==========================================================================
-// 6. Cart & Order System
+// 6. Cart & Order System (Persists to Browser Cache & Cookie)
 // ==========================================================================
 function addToCart(prodId) {
   const prod = PRODUCTS_DATA.find(p => p.id === prodId);
   if (!prod) return;
 
   cart.push(prod);
+  persistCart();
   updateCartUI();
   openCartDrawer();
+  showToast(`Added "${prod.name}" to Bag 👜`);
 }
 
 function removeFromCart(index) {
+  const removed = cart[index];
   cart.splice(index, 1);
+  persistCart();
   updateCartUI();
+  if (removed) {
+    showToast(`Removed "${removed.name}" from Bag`);
+  }
 }
 
 function updateCartUI() {
@@ -722,6 +891,15 @@ function openProductModal(prodId) {
         <button class="btn btn-primary" style="flex: 1;" onclick="addToCart('${prod.id}'); closeProductModal();">
           Add to Bag
         </button>
+        <button id="modalFavBtn-${prod.id}" class="btn ${isWishlisted ? 'btn-primary' : 'btn-outline'}" 
+                style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.85rem 1.25rem;" 
+                onclick="toggleWishlist('${prod.id}'); updateModalFavBtn('${prod.id}')"
+                title="${isWishlisted ? 'Remove from Favorites' : 'Save to Favorites'}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="${isWishlisted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span id="modalFavText-${prod.id}">${isWishlisted ? 'Saved' : 'Save to Favorites'}</span>
+        </button>
         <a href="https://wa.me/918971188019?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(prod.name)}%20(${encodeURIComponent(formatPrice(prod.price))})." 
            target="_blank" rel="noopener" class="btn btn-whatsapp">
           Order on WhatsApp
@@ -731,6 +909,25 @@ function openProductModal(prodId) {
   `;
 
   modal.classList.add('active');
+}
+
+function updateModalFavBtn(prodId) {
+  const btn = document.getElementById(`modalFavBtn-${prodId}`);
+  const text = document.getElementById(`modalFavText-${prodId}`);
+  if (!btn) return;
+  const isWishlisted = wishlist.has(prodId);
+  const svg = btn.querySelector('svg');
+  if (svg) {
+    svg.setAttribute('fill', isWishlisted ? 'currentColor' : 'none');
+  }
+  if (text) {
+    text.textContent = isWishlisted ? 'Saved' : 'Save to Favorites';
+  }
+  if (isWishlisted) {
+    btn.className = 'btn btn-primary';
+  } else {
+    btn.className = 'btn btn-outline';
+  }
 }
 
 function closeProductModal() {
