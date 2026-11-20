@@ -879,6 +879,10 @@ button {
   background: var(--bg-primary);
 }
 
+.collection-section .section-container {
+  padding-bottom: 2.5rem;
+}
+
 .section-header-split {
   display: flex;
   align-items: flex-end;
@@ -2495,7 +2499,7 @@ button {
 .lulu-image-wrap img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transform-origin: center center;
   will-change: transform, transform-origin;
   transition: opacity 0.2s ease, transform 0.3s ease-out;
@@ -2929,17 +2933,22 @@ button {
    Other Products Section (Complete Catalogue Collection)
    ========================================================================== */
 .other-products-section {
-  padding: 5rem 0;
+  padding: 0;
   background: #FAF7F2;
   border-top: 1px solid var(--border-light);
   border-bottom: 1px solid var(--border-light);
+}
+
+.other-products-section .section-container {
+  padding-top: 2.75rem;
+  padding-bottom: 4rem;
 }
 
 .other-products-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
-  margin-top: 3rem;
+  margin-top: 2rem;
 }
 
 @media (max-width: 980px) {
@@ -2975,14 +2984,20 @@ button {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #F4EFEB;
+  background: #F8F6F2;
   cursor: zoom-in;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
 }
 
 .other-card-img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   transform-origin: center center;
   transition: transform 0.3s ease-out;
 }
