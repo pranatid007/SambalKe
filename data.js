@@ -340,7 +340,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_blush_tara.png",
+    "image": "images/products/prem_blush_tara.jpg",
     "swatch": "images/swatches/swatch_prem_blush_tara.jpg",
     "desc": "Delicate blush pink stars on artisan cotton weave",
     "badge": "Heritage"
@@ -351,7 +351,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_classic_pasapalli.png",
+    "image": "images/products/prem_classic_pasapalli.jpg",
     "swatch": "images/swatches/swatch_prem_classic_pasapalli.jpg",
     "desc": "Traditional monochrome temple chessboard bandha",
     "badge": "Heritage"
@@ -362,7 +362,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_crimson_jaal.png",
+    "image": "images/products/prem_crimson_jaal.jpg",
     "swatch": "images/swatches/swatch_prem_crimson_jaal.jpg",
     "desc": "Intricate floral jaal trellis in crimson red silk-cotton",
     "badge": "Heritage"
@@ -373,7 +373,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_floral_duet.png",
+    "image": "images/products/prem_floral_duet.jpg",
     "swatch": "images/swatches/swatch_prem_floral_duet.jpg",
     "desc": "Harmonious two-tone botanical ikat weave",
     "badge": "Heritage"
@@ -384,7 +384,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_grameen_crescent.png",
+    "image": "images/products/prem_grameen_crescent.jpg",
     "swatch": "images/swatches/swatch_prem_grameen_crescent.jpg",
     "desc": "Rustic pastoral motifs from Bargarh weaver villages",
     "badge": "Heritage"
@@ -395,7 +395,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_hirak_arc.png",
+    "image": "images/products/prem_hirak_arc.jpg",
     "swatch": "images/swatches/swatch_prem_hirak_arc.jpg",
     "desc": "Architectural diamond-lattice bandha weave",
     "badge": "Heritage"
@@ -406,7 +406,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_indiered_checks.png",
+    "image": "images/products/prem_indiered_checks.jpg",
     "swatch": "images/swatches/swatch_prem_indiered_checks.jpg",
     "desc": "Vibrant scarlet checks on handloom cotton",
     "badge": "Heritage"
@@ -417,7 +417,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_konark_chakra.png",
+    "image": "images/products/prem_konark_chakra.jpg",
     "swatch": "images/swatches/swatch_prem_konark_chakra.jpg",
     "desc": "Ancient Konark Sun Temple chariot wheel motif",
     "badge": "Heritage"
@@ -428,7 +428,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_kuteer_crescent.png",
+    "image": "images/products/prem_kuteer_crescent.jpg",
     "swatch": "images/swatches/swatch_prem_kuteer_crescent.jpg",
     "desc": "Artisan cottage weave in warm earthy terracotta",
     "badge": "Heritage"
@@ -439,7 +439,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_neel_tara.png",
+    "image": "images/products/prem_neel_tara.jpg",
     "swatch": "images/swatches/swatch_prem_neel_tara.jpg",
     "desc": "Brilliant azure blue celestial star ikat",
     "badge": "Heritage"
@@ -450,7 +450,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_regal_bloom.png",
+    "image": "images/products/prem_regal_bloom.jpg",
     "swatch": "images/swatches/swatch_prem_regal_bloom.jpg",
     "desc": "Opulent floral blossom motifs on festive magenta",
     "badge": "Heritage"
@@ -461,7 +461,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_rekha_bandha.png",
+    "image": "images/products/prem_rekha_bandha.jpg",
     "swatch": "images/swatches/swatch_prem_rekha_bandha.jpg",
     "desc": "Minimalist linear ikat stripes in contrast tones",
     "badge": "Heritage"
@@ -472,7 +472,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_tribal_tale.png",
+    "image": "images/products/prem_tribal_tale.jpg",
     "swatch": "images/swatches/swatch_prem_tribal_tale.jpg",
     "desc": "Folk storytelling motifs of Western Odisha artisans",
     "badge": "Heritage"
@@ -483,7 +483,7 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_van_katha.png",
+    "image": "images/products/prem_van_katha.jpg",
     "swatch": "images/swatches/swatch_prem_van_katha.jpg",
     "desc": "Forest lore botanical weave in earthy forest green",
     "badge": "Heritage"

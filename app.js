@@ -918,11 +918,12 @@ function closeDrawer() {
 // 8. Interactive Customization Configurator
 // ==========================================================================
 function setupConfigurator() {
+  const previewImg = document.getElementById('customPreviewImg');
+  if (!previewImg) return; // Customizer section removed
+
   const silhouetteBtns = document.querySelectorAll('#silhouetteOptions .chip');
   const motifBtns = document.querySelectorAll('#motifOptions .motif-chip');
   const strapBtns = document.querySelectorAll('#strapOptions .chip');
-
-  const previewImg = document.getElementById('customPreviewImg');
   const colorIndicator = document.getElementById('customColorIndicator');
   const titleEl = document.getElementById('customSummaryTitle');
   const motifEl = document.getElementById('customSummaryMotif');

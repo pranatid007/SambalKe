@@ -41,7 +41,6 @@
 
       <nav class="nav-links" id="navLinks">
         <a href="#collection" class="nav-link">Collection</a>
-        <a href="#customise" class="nav-link">Customise</a>
         <a href="#reels" class="nav-link">Trending Reels <span class="nav-badge">Hot</span></a>
         <a href="#heritage" class="nav-link">Our Story</a>
       </nav>
@@ -282,126 +281,6 @@
     </div>
   </section>
 
-  <!-- Interactive Customization Configurator -->
-  <section class="customise-section" id="customise">
-    <div class="section-container">
-      <div class="custom-card-wrapper">
-        <div class="custom-header text-center">
-          <span class="sub-title-badge">Bespoke Handcrafted Luxury</span>
-          <h2 class="section-title">Design Your Custom SambalKe</h2>
-          <p class="section-desc">
-            Love a specific motif? Need a custom strap drop, laptop padding, or a coordinated festive potli? Build your dream bag below and connect directly with our studio team on WhatsApp.
-          </p>
-        </div>
-
-        <div class="configurator-grid">
-          <!-- Controls Column -->
-          <div class="config-controls">
-            <!-- Step 1: Silhouette -->
-            <div class="config-group">
-              <label class="config-label">
-                <span class="step-num">1</span> Select Bag Silhouette
-              </label>
-              <div class="option-chips" id="silhouetteOptions">
-                <button class="chip active" data-val="Crescent Hobo" data-price="2490">
-                  <strong>Crescent Hobo</strong>
-                  <span>Everyday ergonomic curve (From ₹2,490)</span>
-                </button>
-                <button class="chip" data-val="Konark Work Tote" data-price="4499">
-                  <strong>Konark Work Tote</strong>
-                  <span>Padded 14" laptop fit</span>
-                </button>
-                <button class="chip" data-val="Festive Potli" data-price="2199">
-                  <strong>Festive Potli</strong>
-                  <span>Drawstring & zari latkans</span>
-                </button>
-                <button class="chip" data-val="Everyday Sling" data-price="2899">
-                  <strong>Compact Sling</strong>
-                  <span>Hands-free day bag</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Step 2: Weave Motif -->
-            <div class="config-group">
-              <label class="config-label">
-                <span class="step-num">2</span> Select Handloom Motif
-              </label>
-              <div class="motif-chips" id="motifOptions">
-                <button class="motif-chip active" data-motif="Passapalli Red Velvet" data-color="#965559">
-                  <span class="swatch" style="background: #965559;"></span>
-                  <span>Passapalli Red Velvet</span>
-                </button>
-                <button class="motif-chip" data-motif="Matcha Moss Green" data-color="#96a871">
-                  <span class="swatch" style="background: #96a871;"></span>
-                  <span>Matcha Moss Green</span>
-                </button>
-                <button class="motif-chip" data-motif="Konark Heritage Wheel" data-color="#b88773">
-                  <span class="swatch" style="background: #b88773;"></span>
-                  <span>Konark Heritage Wheel</span>
-                </button>
-                <button class="motif-chip" data-motif="Regal Bloom Fuchsia" data-color="#b68597">
-                  <span class="swatch" style="background: #b68597;"></span>
-                  <span>Regal Bloom Fuchsia</span>
-                </button>
-                <button class="motif-chip" data-motif="Blueberry Indigo Wheel" data-color="#2c3e50">
-                  <span class="swatch" style="background: #2c3e50;"></span>
-                  <span>Blueberry Indigo Wheel</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Step 3: Strap & Hardware -->
-            <div class="config-group">
-              <label class="config-label">
-                <span class="step-num">3</span> Strap & Finish
-              </label>
-              <div class="option-chips" id="strapOptions">
-                <button class="chip active" data-strap="Matching Handloom Bandha Strap">
-                  <strong>Matching Handloom Strap</strong>
-                  <span>100% woven aesthetic</span>
-                </button>
-                <button class="chip" data-strap="Adjustable Vegan Leather Strap">
-                  <strong>Adjustable Vegan Leather</strong>
-                  <span>Durable structured feel</span>
-                </button>
-                <button class="chip" data-strap="Dual Convertible Combo">
-                  <strong>Dual Strap Combo</strong>
-                  <span>Shoulder + Crossbody (+₹300)</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Preview & Summary Column -->
-          <div class="config-preview-card">
-            <div class="preview-badge">Custom Studio Configuration</div>
-            <div class="preview-visual">
-              <img src="images/prod_red_velvet.jpg" alt="Custom Preview" id="customPreviewImg">
-              <div class="preview-motif-overlay" id="customColorIndicator"></div>
-            </div>
-
-            <div class="preview-summary">
-              <h3 id="customSummaryTitle">Crescent Hobo</h3>
-              <p class="summary-motif">Motif: <span id="customSummaryMotif">Passapalli Red Velvet</span></p>
-              <p class="summary-strap">Strap: <span id="customSummaryStrap">Matching Handloom Bandha Strap</span></p>
-              <div class="summary-price-wrap">
-                <span class="price-label">Estimated Artisan Price:</span>
-                <span class="price-val" id="customSummaryPrice">₹3,499</span>
-              </div>
-            </div>
-
-            <button id="sendCustomWhatsAppBtn" class="btn btn-whatsapp-full">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.668-.699c.97.531 1.77.82 2.792.82 3.183 0 5.77-2.587 5.77-5.767 0-3.182-2.587-5.768-5.77-5.768zm0 10.354c-.934 0-1.743-.274-2.457-.741l-.176-.115-1.579.414.421-1.54-.122-.194c-.516-.819-.789-1.564-.788-2.41 0-2.527 2.056-4.583 4.583-4.583 2.528 0 4.584 2.056 4.584 4.583 0 2.528-2.056 4.584-4.583 4.584z"/></svg>
-              Send Custom Order Request via WhatsApp
-            </button>
-            <p class="custom-note">Our studio connects within 2-4 hours to confirm weave swatches and sizing!</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- Trending Reels Showcase -->
   <section class="reels-section" id="reels">
     <div class="section-container">
@@ -580,7 +459,7 @@
             <li><a href="#collection">Konark Chakra Work Totes</a></li>
             <li><a href="#collection">Festive Bandha Potlis</a></li>
             <li><a href="#collection">Hirak Arc Luxury</a></li>
-            <li><a href="#customise">Custom Bespoke Orders</a></li>
+            <li><a href="https://wa.me/918971188019?text=Hi%20SambalKe!%20I%20would%20like%20to%20inquire%20about%20a%20custom%20bespoke%20order." target="_blank" rel="noopener">Custom Bespoke Orders</a></li>
           </ul>
         </div>
 
