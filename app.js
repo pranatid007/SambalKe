@@ -224,7 +224,7 @@ function initProducts() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
               Add to Bag
             </button>
-            <a href="https://wa.me/919876543210?text=Hi%20SambalKe,%20I%20want%20to%20order%20the%20${encodeURIComponent(prod.name)}%20(${encodeURIComponent(formatPrice(prod.price))})." 
+            <a href="https://wa.me/918971188019?text=Hi%20SambalKe,%20I%20want%20to%20order%20the%20${encodeURIComponent(prod.name)}%20(${encodeURIComponent(formatPrice(prod.price))})." 
                target="_blank" rel="noopener" class="quick-wa-btn" title="Direct Order on WhatsApp">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.668-.699c.97.531 1.77.82 2.792.82 3.183 0 5.77-2.587 5.77-5.767 0-3.182-2.587-5.768-5.77-5.768zm0 10.354c-.934 0-1.743-.274-2.457-.741l-.176-.115-1.579.414.421-1.54-.122-.194c-.516-.819-.789-1.564-.788-2.41 0-2.527 2.056-4.583 4.583-4.583 2.528 0 4.584 2.056 4.584 4.583 0 2.528-2.056 4.584-4.583 4.584z"/></svg>
             </a>
@@ -495,7 +495,7 @@ function updateCartUI() {
 
   if (checkoutWhatsAppBtn) {
     checkoutWhatsAppBtn.onclick = () => {
-      window.open(`https://wa.me/919876543210?text=${waMsg}`, '_blank');
+      window.open(`https://wa.me/918971188019?text=${waMsg}`, '_blank');
     };
   }
 
@@ -652,7 +652,7 @@ function setupConfigurator() {
         `• Estimated Quote: ${formatPrice(finalPrice)} (${currentCurrency})%0A%0A` +
         `Could you share the available fabric cuts and delivery timeline?`;
 
-      window.open(`https://wa.me/919876543210?text=${msg}`, '_blank');
+      window.open(`https://wa.me/918971188019?text=${msg}`, '_blank');
     });
   }
 
@@ -722,7 +722,7 @@ function openProductModal(prodId) {
         <button class="btn btn-primary" style="flex: 1;" onclick="addToCart('${prod.id}'); closeProductModal();">
           Add to Bag
         </button>
-        <a href="https://wa.me/919876543210?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(prod.name)}%20(${encodeURIComponent(formatPrice(prod.price))})." 
+        <a href="https://wa.me/918971188019?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(prod.name)}%20(${encodeURIComponent(formatPrice(prod.price))})." 
            target="_blank" rel="noopener" class="btn btn-whatsapp">
           Order on WhatsApp
         </a>

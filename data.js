@@ -5,7 +5,7 @@ const BRAND_DATA = {
   bio: "Modern handbags • Handmade with love • Rooted in Odisha | Made for the modern you",
   handle: "@sambal.ke",
   instagramUrl: "https://www.instagram.com/sambal.ke/",
-  whatsappNumber: "919876543210", // Default placeholder for direct contact
+  whatsappNumber: "918971188019",
   origin: "Bargarh & Western Odisha, India"
 };
 
