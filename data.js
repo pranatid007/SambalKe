@@ -1,109 +1,116 @@
-// SambalKe Official Data - Extracted & Curated from @sambal.ke
+// SambalKe Official Data - Extracted & Curated from @sambal.ke and Official Handbag Catalogues
 const BRAND_DATA = {
-  name: "SambalKe",
-  tagline: "Sambalpuri, Reimagined.",
-  bio: "Modern handbags • Handmade with love • Rooted in Odisha | Made for the modern you",
-  handle: "@sambal.ke",
-  instagramUrl: "https://www.instagram.com/sambal.ke/",
-  whatsappNumber: "918971188019",
-  origin: "Bargarh & Western Odisha, India"
+  "name": "SambalKe",
+  "tagline": "Sambalpuri, Reimagined.",
+  "bio": "Modern handbags • Handmade with love • Rooted in Odisha | Made for the modern you",
+  "handle": "@sambal.ke",
+  "instagramUrl": "https://www.instagram.com/sambal.ke/",
+  "whatsappNumber": "918971188019",
+  "origin": "Bargarh & Western Odisha, India"
 };
 
 const CURRENCIES = {
-  INR: { symbol: "₹", rate: 1, label: "₹ INR" },
-  USD: { symbol: "$", rate: 2 / 90, label: "$ USD" } // Conversion: (INR / 90) + 100% markup = INR / 45
+  "INR": {
+    "symbol": "₹",
+    "rate": 1,
+    "label": "₹ INR"
+  },
+  "USD": {
+    "symbol": "$",
+    "rate": 0.022222222222222223,
+    "label": "$ USD"
+  }
 };
 
 const GIFT_PACKAGING = {
-  priceInr: 199,
-  title: "Heritage Gift Box & Handwritten Note",
-  description: "Rigid keepsake box, golden zari ribbon & personalized calligraphy card."
+  "priceInr": 199,
+  "title": "Heritage Gift Box & Handwritten Note",
+  "description": "Rigid keepsake box, golden zari ribbon & personalized calligraphy card."
 };
 
 const REELS_DATA = [
   {
-    id: "reel-1",
-    title: "Hey, Stop Scrolling!",
-    quote: "Look at what happens when beautiful Sambalpuri textiles meet a little creativity and a whole lot of love! ✨",
-    tag: "Brand Intro",
-    caption: "From statement crescent hobos to everyday sling bags, from traditional prints to customised school bags — we’re bringing our love for Sambalpuri art into bags you can carry everywhere. Every print has a story. Every bag has a little piece of Odisha.",
-    sound: "SambalKe Original • Artisan Loom Beats",
-    image: "images/product_1.jpg",
-    views: "14.2K",
-    likes: "1.8K",
-    badge: "Trending Reel"
+    "id": "reel-1",
+    "title": "Hey, Stop Scrolling!",
+    "quote": "Look at what happens when beautiful Sambalpuri textiles meet a little creativity and a whole lot of love! ✨",
+    "tag": "Brand Intro",
+    "caption": "From statement crescent hobos to everyday sling bags, from traditional prints to customised school bags — we’re bringing our love for Sambalpuri art into bags you can carry everywhere. Every print has a story. Every bag has a little piece of Odisha.",
+    "sound": "SambalKe Original • Artisan Loom Beats",
+    "image": "images/product_1.jpg",
+    "views": "14.2K",
+    "likes": "1.8K",
+    "badge": "Trending Reel"
   },
   {
-    id: "reel-2",
-    title: "Corporate Girlies: Work Bag Upgrade",
-    quote: "Power dressing, but make it Sambalpuri. 🤎✨ Meeting-ready with cultural pride.",
-    tag: "Workwear",
-    caption: "For the woman who walks into meetings with confidence, builds her own dreams, and loves a little individuality in everything she wears. Meet your new statement bag — Konark Chakra inspired by the rich history of Odisha textiles. Because tradition doesn't belong only at festivals. It deserves a place in your 9-to-5, too.",
-    sound: "Trending Corporate Chic • Aesthetic Vibe",
-    image: "images/product_3.jpg",
-    views: "28.5K",
-    likes: "3.4K",
-    badge: "Viral"
+    "id": "reel-2",
+    "title": "Corporate Girlies: Work Bag Upgrade",
+    "quote": "Power dressing, but make it Sambalpuri. 🤎✨ Meeting-ready with cultural pride.",
+    "tag": "Workwear",
+    "caption": "For the woman who walks into meetings with confidence, builds her own dreams, and loves a little individuality in everything she wears. Meet your new statement bag — Konark Chakra inspired by the rich history of Odisha textiles. Because tradition doesn't belong only at festivals. It deserves a place in your 9-to-5, too.",
+    "sound": "Trending Corporate Chic • Aesthetic Vibe",
+    "image": "images/product_3.jpg",
+    "views": "28.5K",
+    "likes": "3.4K",
+    "badge": "Viral"
   },
   {
-    id: "reel-3",
-    title: "Dilruba Dilnasheen Vibes",
-    quote: "Some love stories are written in the stars. Ours are woven in Sambalpuri threads. ❤️👜",
-    tag: "Heritage",
-    caption: "A little tradition, a little drama, a whole lot of colour! From the beautiful looms of Western Odisha to handbags that deserve the spotlight, SambalKe is all about carrying a piece of our heritage with style.",
-    sound: "Dilruba Dilnasheen • Handloom Remix",
-    image: "images/product_4.jpg",
-    views: "19.8K",
-    likes: "2.6K",
-    badge: "Most Loved"
+    "id": "reel-3",
+    "title": "Dilruba Dilnasheen Vibes",
+    "quote": "Some love stories are written in the stars. Ours are woven in Sambalpuri threads. ❤️👜",
+    "tag": "Heritage",
+    "caption": "A little tradition, a little drama, a whole lot of colour! From the beautiful looms of Western Odisha to handbags that deserve the spotlight, SambalKe is all about carrying a piece of our heritage with style.",
+    "sound": "Dilruba Dilnasheen • Handloom Remix",
+    "image": "images/product_4.jpg",
+    "views": "19.8K",
+    "likes": "2.6K",
+    "badge": "Most Loved"
   },
   {
-    id: "reel-4",
-    title: "Dress bhi Gulabi, Bag bhi Gulabi",
-    quote: "Regal Bloom hai haath mein, toh nazrein toh rukengi hi janaab… 👜🌸",
-    tag: "Festive Bloom",
-    caption: "Gulaabi hai aankhein hamari... Jo judge kar rahein kyu nahi aa rahi order tumhari? Regal Bloom is made to be noticed. Crafted with pure Sambalpuri floral handloom weave.",
-    sound: "Gulabi Aankhen Acoustic Vibe",
-    image: "images/product_2.jpg",
-    views: "22.1K",
-    likes: "2.9K",
-    badge: "Fan Favorite"
+    "id": "reel-4",
+    "title": "Dress bhi Gulabi, Bag bhi Gulabi",
+    "quote": "Regal Bloom hai haath mein, toh nazrein toh rukengi hi janaab… 👜🌸",
+    "tag": "Festive Bloom",
+    "caption": "Gulaabi hai aankhein hamari... Jo judge kar rahein kyu nahi aa rahi order tumhari? Regal Bloom is made to be noticed. Crafted with pure Sambalpuri floral handloom weave.",
+    "sound": "Gulabi Aankhen Acoustic Vibe",
+    "image": "images/product_2.jpg",
+    "views": "22.1K",
+    "likes": "2.9K",
+    "badge": "Fan Favorite"
   },
   {
-    id: "reel-5",
-    title: "A Little Potli, A Lot of Festive Magic",
-    quote: "Made for Navratri, Garba nights & celebrations where you want to add cultural charm 🪷",
-    tag: "Festive Special",
-    caption: "Our festive potlis bring a touch of tradition with a whole lot of SambalKe charm. Your festive look deserves its own little statement. Limited artisan pieces woven in pure Bandha.",
-    sound: "Festive Dhol & Shehnai Harmony",
-    image: "images/product_5.jpg",
-    views: "16.4K",
-    likes: "2.1K",
-    badge: "Limited Edition"
+    "id": "reel-5",
+    "title": "A Little Potli, A Lot of Festive Magic",
+    "quote": "Made for Navratri, Garba nights & celebrations where you want to add cultural charm 🪷",
+    "tag": "Festive Special",
+    "caption": "Our festive potlis bring a touch of tradition with a whole lot of SambalKe charm. Your festive look deserves its own little statement. Limited artisan pieces woven in pure Bandha.",
+    "sound": "Festive Dhol & Shehnai Harmony",
+    "image": "images/product_5.jpg",
+    "views": "16.4K",
+    "likes": "2.1K",
+    "badge": "Limited Edition"
   },
   {
-    id: "reel-6",
-    title: "Bestseller in Motion: Hirak Arc",
-    quote: "Structured arc silhouette meets timeless Odisha handloom luxury. 🌾",
-    tag: "Bestseller",
-    caption: "The Hirak Arc is an architectural ode to Odisha's heritage. Hand-tied Bandha threads woven on wooden looms, transformed into a chic ergonomic luxury bag.",
-    sound: "Artisan Looms of Bargarh • Ambient",
-    image: "images/product_6.jpg",
-    views: "31.0K",
-    likes: "4.2K",
-    badge: "Bestseller"
+    "id": "reel-6",
+    "title": "Bestseller in Motion: Hirak Arc",
+    "quote": "Structured arc silhouette meets timeless Odisha handloom luxury. 🌾",
+    "tag": "Bestseller",
+    "caption": "The Hirak Arc is an architectural ode to Odisha's heritage. Hand-tied Bandha threads woven on wooden looms, transformed into a chic ergonomic luxury bag.",
+    "sound": "Artisan Looms of Bargarh • Ambient",
+    "image": "images/product_6.jpg",
+    "views": "31.0K",
+    "likes": "4.2K",
+    "badge": "Bestseller"
   }
 ];
 
-// Pricing Tiers Definition
 const PRICING_TIERS = {
-  PREMIUM_BASE: 2490,
-  LUXE_MULTIPLIER: 1.20, // Lux is 20% more expensive
-  LUXE_BASE: 2990
+  "PREMIUM_BASE": 2490,
+  "LUXE_MULTIPLIER": 1.2,
+  "LUXE_BASE": 2990
 };
 
+// 36 Signature Crescent Hobo Handbags with Multi-Angle Views from Official Catalogues
 const PRINTS_DATA = [
-  // 16 LUXE TIER WEAVES (₹2,990)
   {
     "id": "luxe-chilika-migration",
     "name": "Chilika Migration",
@@ -120,7 +127,14 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 48,
     "motif": "Chilika Waterbird & Geometric Bandha",
-    "description": "Inspired by the winter flight of Siberian migratory birds over Chilika Lake. Intricately tie-dyed bandha threads rendered in deep ocean indigo and pure ivory."
+    "description": "Inspired by the winter flight of Siberian migratory birds over Chilika Lake. Intricately tie-dyed bandha threads rendered in deep ocean indigo and pure ivory.",
+    "views": {
+      "studio": "images/products/luxe_chilika_migration.jpg",
+      "front": "images/products/views/luxe-chilika-migration_front.jpg",
+      "back": "images/products/views/luxe-chilika-migration_back.jpg",
+      "side": "images/products/views/luxe-chilika-migration_side.jpg",
+      "bottom": "images/products/views/luxe-chilika-migration_bottom.jpg"
+    }
   },
   {
     "id": "luxe-crimson-passapalli",
@@ -135,7 +149,7 @@ const PRINTS_DATA = [
     "fabric": "Double Ikat Silk-Cotton Bandha",
     "origin": "Master Weavers of Bargarh, Odisha",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 84,
     "motif": "Royal Passapalli Chessboard Weave",
     "description": "The crown jewel of Sambalpuri textile history. The traditional chessboard (passapalli) motif symbolizes royal heritage and precision tie-dye craftsmanship."
@@ -156,7 +170,14 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 39,
     "motif": "Decadent Coffee & Cream Chessboard",
-    "description": "Rich dark espresso coffee brown paired with creamy vanilla checkboards. A sophisticated, neutral statement bag that pairs effortlessly with modern minimalist wardrobes."
+    "description": "Rich dark espresso coffee brown paired with creamy vanilla checkboards. A sophisticated, neutral statement bag that pairs effortlessly with modern minimalist wardrobes.",
+    "views": {
+      "studio": "images/products/luxe_espresso_passapalli.jpg",
+      "front": "images/products/views/luxe-espresso-passapalli_front.jpg",
+      "back": "images/products/views/luxe-espresso-passapalli_back.jpg",
+      "side": "images/products/views/luxe-espresso-passapalli_side.jpg",
+      "bottom": "images/products/views/luxe-espresso-passapalli_bottom.jpg"
+    }
   },
   {
     "id": "luxe-fern-tara",
@@ -207,10 +228,17 @@ const PRINTS_DATA = [
     "fabric": "Midnight Indigo Silk-Cotton",
     "origin": "Bargarh & Konark Heritage Clusters",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 68,
     "motif": "Konark Chariot Wheels on Midnight Blue",
-    "description": "An homage to the sun chariot of Konark. Sacred 24-spoke architectural wheel motifs handwoven in lustrous midnight blue and silver-ivory."
+    "description": "An homage to the sun chariot of Konark. Sacred 24-spoke architectural wheel motifs handwoven in lustrous midnight blue and silver-ivory.",
+    "views": {
+      "studio": "images/products/luxe_neel_chakra.jpg",
+      "front": "images/products/views/luxe-neel-chakra_front.jpg",
+      "back": "images/products/views/luxe-neel-chakra_back.jpg",
+      "side": "images/products/views/luxe-neel-chakra_side.jpg",
+      "bottom": "images/products/views/luxe-neel-chakra_bottom.jpg"
+    }
   },
   {
     "id": "luxe-ocean-motif",
@@ -228,7 +256,14 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 45,
     "motif": "Bay of Bengal Coastal Waves",
-    "description": "Graceful undulating ripples inspired by the sacred eastern coast. Cool oceanic blues and seafoam accents woven on traditional pit looms."
+    "description": "Graceful undulating ripples inspired by the sacred eastern coast. Cool oceanic blues and seafoam accents woven on traditional pit looms.",
+    "views": {
+      "studio": "images/products/luxe_ocean_motif.jpg",
+      "front": "images/products/views/luxe-ocean-motif_front.jpg",
+      "back": "images/products/views/luxe-ocean-motif_back.jpg",
+      "side": "images/products/views/luxe-ocean-motif_side.jpg",
+      "bottom": "images/products/views/luxe-ocean-motif_bottom.jpg"
+    }
   },
   {
     "id": "luxe-pink-tribe",
@@ -246,7 +281,14 @@ const PRINTS_DATA = [
     "rating": 4.8,
     "reviewsCount": 37,
     "motif": "Tribal Zigzag Bandha",
-    "description": "Geometric zig-zag motifs and ancestral tribal emblems woven in head-turning fuchsia and black. Bold, energetic, and culturally grounded."
+    "description": "Geometric zig-zag motifs and ancestral tribal emblems woven in head-turning fuchsia and black. Bold, energetic, and culturally grounded.",
+    "views": {
+      "studio": "images/products/luxe_pink_tribe.jpg",
+      "front": "images/products/views/luxe-pink-tribe_front.jpg",
+      "back": "images/products/views/luxe-pink-tribe_back.jpg",
+      "side": "images/products/views/luxe-pink-tribe_side.jpg",
+      "bottom": "images/products/views/luxe-pink-tribe_bottom.jpg"
+    }
   },
   {
     "id": "luxe-rose-checkers",
@@ -264,7 +306,14 @@ const PRINTS_DATA = [
     "rating": 4.8,
     "reviewsCount": 31,
     "motif": "Blush Rose & Terracotta Checks",
-    "description": "Gentle pastel rose paired with warm terracotta geometric checks. Designed for warm weekend brunches and effortless everyday elegance."
+    "description": "Gentle pastel rose paired with warm terracotta geometric checks. Designed for warm weekend brunches and effortless everyday elegance.",
+    "views": {
+      "studio": "images/products/luxe_rose_checkers.jpg",
+      "front": "images/products/views/luxe-rose-checkers_front.jpg",
+      "back": "images/products/views/luxe-rose-checkers_back.jpg",
+      "side": "images/products/views/luxe-rose-checkers_side.jpg",
+      "bottom": "images/products/views/luxe-rose-checkers_bottom.jpg"
+    }
   },
   {
     "id": "luxe-sage-tara",
@@ -282,7 +331,14 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 42,
     "motif": "Sage Green Star Lattice",
-    "description": "Muted earth tones meet celestial poetry. Subtle sage green diamond stars hand-tied across a soft charcoal grey warp."
+    "description": "Muted earth tones meet celestial poetry. Subtle sage green diamond stars hand-tied across a soft charcoal grey warp.",
+    "views": {
+      "studio": "images/products/luxe_sage_tara.jpg",
+      "front": "images/products/views/luxe-sage-tara_front.jpg",
+      "back": "images/products/views/luxe-sage-tara_back.jpg",
+      "side": "images/products/views/luxe-sage-tara_side.jpg",
+      "bottom": "images/products/views/luxe-sage-tara_bottom.jpg"
+    }
   },
   {
     "id": "luxe-sambalpuri-galaxy",
@@ -297,10 +353,17 @@ const PRINTS_DATA = [
     "fabric": "Deep Obsidian Navy Silk-Cotton",
     "origin": "Master Weavers of Bargarh, Odisha",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 77,
     "motif": "Night Sky Cosmic Galaxy Ikat",
-    "description": "Like gazing up at a star-studded sky over rural Western Odisha. Midnight obsidian blue speckled with intricate hand-tied celestial ikat constellations."
+    "description": "Like gazing up at a star-studded sky over rural Western Odisha. Midnight obsidian blue speckled with intricate hand-tied celestial ikat constellations.",
+    "views": {
+      "studio": "images/products/luxe_sambalpuri_galaxy.jpg",
+      "front": "images/products/views/luxe-sambalpuri-galaxy_front.jpg",
+      "back": "images/products/views/luxe-sambalpuri-galaxy_back.jpg",
+      "side": "images/products/views/luxe-sambalpuri-galaxy_side.jpg",
+      "bottom": "images/products/views/luxe-sambalpuri-galaxy_bottom.jpg"
+    }
   },
   {
     "id": "luxe-scarlet-panel",
@@ -336,7 +399,14 @@ const PRINTS_DATA = [
     "rating": 4.8,
     "reviewsCount": 29,
     "motif": "Playful Bear Cub Forest Bandha",
-    "description": "Folkloric forest motifs celebrating the native wildlife of Odisha's hills. Delicate bear cub and floral motifs tied in natural plant-dyes."
+    "description": "Folkloric forest motifs celebrating the native wildlife of Odisha's hills. Delicate bear cub and floral motifs tied in natural plant-dyes.",
+    "views": {
+      "studio": "images/products/luxe_shishu_bhalu.jpg",
+      "front": "images/products/views/luxe-shishu-bhalu_front.jpg",
+      "back": "images/products/views/luxe-shishu-bhalu_back.jpg",
+      "side": "images/products/views/luxe-shishu-bhalu_side.jpg",
+      "bottom": "images/products/views/luxe-shishu-bhalu_bottom.jpg"
+    }
   },
   {
     "id": "luxe-shishu-bhalu-luxe",
@@ -351,10 +421,17 @@ const PRINTS_DATA = [
     "fabric": "High-Density Double Ikat Silk-Cotton",
     "origin": "Master Weavers of Bargarh, Odisha",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 34,
     "motif": "High-Density Bear Cub Double Ikat",
-    "description": "Extra high-density warp weave featuring the beloved Shishu Bhalu folk motif with gleaming brass hardware and bespoke edge finishing."
+    "description": "Extra high-density warp weave featuring the beloved Shishu Bhalu folk motif with gleaming brass hardware and bespoke edge finishing.",
+    "views": {
+      "studio": "images/products/luxe_shishu_bhalu_luxe.jpg",
+      "front": "images/products/views/luxe-shishu-bhalu-luxe_front.jpg",
+      "back": "images/products/views/luxe-shishu-bhalu-luxe_back.jpg",
+      "side": "images/products/views/luxe-shishu-bhalu-luxe_side.jpg",
+      "bottom": "images/products/views/luxe-shishu-bhalu-luxe_bottom.jpg"
+    }
   },
   {
     "id": "luxe-smokey-padma",
@@ -372,7 +449,14 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 46,
     "motif": "Sacred Lotus Pond Bandha",
-    "description": "A calming meditation in slate grey. Blooming lotus flowers (Padma) floating gently across a textured charcoal-mist backdrop."
+    "description": "A calming meditation in slate grey. Blooming lotus flowers (Padma) floating gently across a textured charcoal-mist backdrop.",
+    "views": {
+      "studio": "images/products/luxe_smokey_padma.jpg",
+      "front": "images/products/views/luxe-smokey-padma_front.jpg",
+      "back": "images/products/views/luxe-smokey-padma_back.jpg",
+      "side": "images/products/views/luxe-smokey-padma_side.jpg",
+      "bottom": "images/products/views/luxe-smokey-padma_bottom.jpg"
+    }
   },
   {
     "id": "luxe-swarna-jhoti",
@@ -387,14 +471,11 @@ const PRINTS_DATA = [
     "fabric": "Metallic Gold Zari & Handloom Cotton",
     "origin": "Raghurajpur & Bargarh Heritage Weavers",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 59,
     "motif": "Jhoti Chita Temple Mural Weave",
     "description": "Inspired by the ritual white rice paste folk murals (Jhoti Chita) painted on rural Odia thresholds during Manabasa Gurubara festivals."
   },
-
-  // 20 PREMIUM TIER WEAVES (₹2,490)
-  // Winter Sweet Collection
   {
     "id": "prem-blueberry-lattice",
     "name": "Blueberry Lattice",
@@ -429,7 +510,13 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 44,
     "motif": "Emerald Moss & Blazing Vermilion Red",
-    "description": "The drama of dense sal forests touched by winter sun. Deep emerald green anchored by a brilliant vermilion red border."
+    "description": "The drama of dense sal forests touched by winter sun. Deep emerald green anchored by a brilliant vermilion red border.",
+    "views": {
+      "front": "images/products/views/prem-forest-and-fire_front.jpg",
+      "back": "images/products/views/prem-forest-and-fire_back.jpg",
+      "side": "images/products/views/prem-forest-and-fire_side.jpg",
+      "bottom": "images/products/views/prem-forest-and-fire_bottom.jpg"
+    }
   },
   {
     "id": "prem-licorice-zari",
@@ -444,10 +531,17 @@ const PRINTS_DATA = [
     "fabric": "Midnight Black Handloom Cotton with Zari",
     "origin": "Bargarh Weavers, Odisha",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 62,
     "motif": "Midnight Black Bandha with Gold Zari",
-    "description": "Pure understated luxury. Deep jet-black artisanal cotton with fine strands of woven golden zari that catch the evening light."
+    "description": "Pure understated luxury. Deep jet-black artisanal cotton with fine strands of woven golden zari that catch the evening light.",
+    "views": {
+      "studio": "images/products/prem_licorice_zari.jpg",
+      "front": "images/products/views/prem-licorice-zari_front.jpg",
+      "back": "images/products/views/prem-licorice-zari_back.jpg",
+      "side": "images/products/views/prem-licorice-zari_side.jpg",
+      "bottom": "images/products/views/prem-licorice-zari_bottom.jpg"
+    }
   },
   {
     "id": "prem-red-velvet-lattice",
@@ -465,7 +559,14 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 57,
     "motif": "Red Velvet Passapalli Grid",
-    "description": "Warm, plush, and instantly festive. Traditional checkered passapalli reimagined in a velvety warm crimson tone."
+    "description": "Warm, plush, and instantly festive. Traditional checkered passapalli reimagined in a velvety warm crimson tone.",
+    "views": {
+      "studio": "images/products/prem_red_velvet_lattice.jpg",
+      "front": "images/products/views/prem-red-velvet-lattice_front.jpg",
+      "back": "images/products/views/prem-red-velvet-lattice_back.jpg",
+      "side": "images/products/views/prem-red-velvet-lattice_side.jpg",
+      "bottom": "images/products/views/prem-red-velvet-lattice_bottom.jpg"
+    }
   },
   {
     "id": "prem-strawberry-lattice",
@@ -501,10 +602,15 @@ const PRINTS_DATA = [
     "rating": 4.8,
     "reviewsCount": 41,
     "motif": "Fuchsia Strawberry with Zari Highlights",
-    "description": "Joyful berry pink ikat woven with fine metallic zari borders. A youthful, chic handbag that adds a pop of color to any outfit."
+    "description": "Joyful berry pink ikat woven with fine metallic zari borders. A youthful, chic handbag that adds a pop of color to any outfit.",
+    "views": {
+      "studio": "images/products/prem_strawberry_zari.jpg",
+      "front": "images/products/views/prem-strawberry-zari_front.jpg",
+      "back": "images/products/views/prem-strawberry-zari_back.jpg",
+      "side": "images/products/views/prem-strawberry-zari_side.jpg",
+      "bottom": "images/products/views/prem-strawberry-zari_bottom.jpg"
+    }
   },
-
-  // Heritage Collection
   {
     "id": "prem-blush-tara",
     "name": "Blush Tara",
@@ -536,10 +642,17 @@ const PRINTS_DATA = [
     "fabric": "100% Pure Sambalpuri Cotton",
     "origin": "Master Weavers of Bargarh, Odisha",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 79,
     "motif": "Monochrome Chessboard Double Ikat",
-    "description": "The quintessential Sambalpuri signature. Pristine monochrome black and white chessboard motif handwoven with millimeter accuracy."
+    "description": "The quintessential Sambalpuri signature. Pristine monochrome black and white chessboard motif handwoven with millimeter accuracy.",
+    "views": {
+      "studio": "images/products/prem_classic_pasapalli.jpg",
+      "front": "images/products/views/prem-classic-pasapalli_front.jpg",
+      "back": "images/products/views/prem-classic-pasapalli_back.jpg",
+      "side": "images/products/views/prem-classic-pasapalli_side.jpg",
+      "bottom": "images/products/views/prem-classic-pasapalli_bottom.jpg"
+    }
   },
   {
     "id": "prem-crimson-jaal",
@@ -575,7 +688,14 @@ const PRINTS_DATA = [
     "rating": 4.8,
     "reviewsCount": 30,
     "motif": "Harmonious Botanical Flower Duet",
-    "description": "Twin botanical flower motifs dancing across a balanced dual-color canvas. Lightweight, durable, and naturally breathable."
+    "description": "Twin botanical flower motifs dancing across a balanced dual-color canvas. Lightweight, durable, and naturally breathable.",
+    "views": {
+      "studio": "images/products/prem_floral_duet.jpg",
+      "front": "images/products/views/prem-floral-duet_front.jpg",
+      "back": "images/products/views/prem-floral-duet_back.jpg",
+      "side": "images/products/views/prem-floral-duet_side.jpg",
+      "bottom": "images/products/views/prem-floral-duet_bottom.jpg"
+    }
   },
   {
     "id": "prem-grameen-crescent",
@@ -608,10 +728,17 @@ const PRINTS_DATA = [
     "fabric": "Structured Handloom Cotton",
     "origin": "Sambalpur & Bargarh Clusters",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 65,
     "motif": "Hirakud Geometric Architectural Arc",
-    "description": "Inspired by the monumental curves of Hirakud on the Mahanadi River. Clean geometric arcs intersecting with traditional Bandha stripes."
+    "description": "Inspired by the monumental curves of Hirakud on the Mahanadi River. Clean geometric arcs intersecting with traditional Bandha stripes.",
+    "views": {
+      "studio": "images/products/prem_hirak_arc.jpg",
+      "front": "images/products/views/prem-hirak-arc_front.jpg",
+      "back": "images/products/views/prem-hirak-arc_back.jpg",
+      "side": "images/products/views/prem-hirak-arc_side.jpg",
+      "bottom": "images/products/views/prem-hirak-arc_bottom.jpg"
+    }
   },
   {
     "id": "prem-indiered-checks",
@@ -644,10 +771,17 @@ const PRINTS_DATA = [
     "fabric": "100% Pure Sambalpuri Cotton",
     "origin": "Konark & Bargarh Clusters",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 88,
     "motif": "Sacred 24-Spoke Konark Wheel Bandha",
-    "description": "The ultimate cultural symbol of Odisha. Intricate 24-spoke stone wheel carvings translated faithfully onto handloom threads."
+    "description": "The ultimate cultural symbol of Odisha. Intricate 24-spoke stone wheel carvings translated faithfully onto handloom threads.",
+    "views": {
+      "studio": "images/products/prem_konark_chakra.jpg",
+      "front": "images/products/views/prem-konark-chakra_front.jpg",
+      "back": "images/products/views/prem-konark-chakra_back.jpg",
+      "side": "images/products/views/prem-konark-chakra_side.jpg",
+      "bottom": "images/products/views/prem-konark-chakra_bottom.jpg"
+    }
   },
   {
     "id": "prem-kuteer-crescent",
@@ -683,7 +817,14 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 51,
     "motif": "Celestial Tara on Royal Indigo",
-    "description": "Royal indigo blue fabric sprinkled with ivory star motifs. A versatile, durable crescent bag for active, conscious lifestyles."
+    "description": "Royal indigo blue fabric sprinkled with ivory star motifs. A versatile, durable crescent bag for active, conscious lifestyles.",
+    "views": {
+      "studio": "images/products/prem_neel_tara.jpg",
+      "front": "images/products/views/prem-neel-tara_front.jpg",
+      "back": "images/products/views/prem-neel-tara_back.jpg",
+      "side": "images/products/views/prem-neel-tara_side.jpg",
+      "bottom": "images/products/views/prem-neel-tara_bottom.jpg"
+    }
   },
   {
     "id": "prem-regal-bloom",
@@ -698,10 +839,17 @@ const PRINTS_DATA = [
     "fabric": "Pure Sambalpuri Handloom Cotton",
     "origin": "Bargarh Artisans, Odisha",
     "dimensions": "12in W x 8.5in H x 3.5in D",
-    "rating": 5.0,
+    "rating": 5,
     "reviewsCount": 72,
     "motif": "Opulent Fuchsia & Emerald Floral Bloom",
-    "description": "Our viral signature bloom. Opulent blooming flowers woven in vivid fuchsia pink, emerald moss green, and golden yellow."
+    "description": "Our viral signature bloom. Opulent blooming flowers woven in vivid fuchsia pink, emerald moss green, and golden yellow.",
+    "views": {
+      "studio": "images/products/prem_regal_bloom.jpg",
+      "front": "images/products/views/prem-regal-bloom_front.jpg",
+      "back": "images/products/views/prem-regal-bloom_back.jpg",
+      "side": "images/products/views/prem-regal-bloom_side.jpg",
+      "bottom": "images/products/views/prem-regal-bloom_bottom.jpg"
+    }
   },
   {
     "id": "prem-rekha-bandha",
@@ -719,7 +867,14 @@ const PRINTS_DATA = [
     "rating": 4.8,
     "reviewsCount": 34,
     "motif": "Rhythmic Linear Ikat Stripe Cadence",
-    "description": "Clean, rhythmic linear stripes (rekha) balanced with delicate feathered ikat bleeds. Modern, architectural, and effortlessly chic."
+    "description": "Clean, rhythmic linear stripes (rekha) balanced with delicate feathered ikat bleeds. Modern, architectural, and effortlessly chic.",
+    "views": {
+      "studio": "images/products/prem_rekha_bandha.jpg",
+      "front": "images/products/views/prem-rekha-bandha_front.jpg",
+      "back": "images/products/views/prem-rekha-bandha_back.jpg",
+      "side": "images/products/views/prem-rekha-bandha_side.jpg",
+      "bottom": "images/products/views/prem-rekha-bandha_bottom.jpg"
+    }
   },
   {
     "id": "prem-tribal-tale",
@@ -755,17 +910,145 @@ const PRINTS_DATA = [
     "rating": 4.9,
     "reviewsCount": 49,
     "motif": "Sacred Sal Forest Earth Tones",
-    "description": "Deep olive green, bark brown, and mustard gold echoing the ancient sal and teak canopies of Western Odisha."
+    "description": "Deep olive green, bark brown, and mustard gold echoing the ancient sal and teak canopies of Western Odisha.",
+    "views": {
+      "studio": "images/products/prem_van_katha.jpg",
+      "front": "images/products/views/prem-van-katha_front.jpg",
+      "back": "images/products/views/prem-van-katha_back.jpg",
+      "side": "images/products/views/prem-van-katha_side.jpg",
+      "bottom": "images/products/views/prem-van-katha_bottom.jpg"
+    }
   }
 ];
 
-// Single unified product dataset: All 36 authentic weaves
+// Single unified product dataset: All 36 authentic crescent weaves
 const PRODUCTS_DATA = PRINTS_DATA;
 
+// Beyond Crescent: Other Handcrafted SambalKe Product Categories from Official Catalogue
+const OTHER_PRODUCTS_DATA = [
+  {
+    "id": "other-backpack",
+    "name": "Sambalpuri Handloom Backpack",
+    "category": "Backpack",
+    "price": 3490,
+    "originalPrice": 4290,
+    "image": "images/categories/cat_backpack.jpg",
+    "desc": "Spacious commuter & travel backpack in authentic Sambalpuri Ikat handloom. Padded laptop sleeve, leather trims, and breathable back panel.",
+    "badge": "Travel Bestseller",
+    "dimensions": "16in H x 12in W x 5in D",
+    "rating": 4.9,
+    "reviewsCount": 38
+  },
+  {
+    "id": "other-mobile-pouch",
+    "name": "Sambalpuri Mobile Pouch & Sling",
+    "category": "Mobile Pouch",
+    "price": 1490,
+    "originalPrice": 1890,
+    "image": "images/categories/cat_mobile_pouch.jpg",
+    "desc": "Minimalist hands-free crossbody phone sling. Fits all smartphone sizes with dedicated card slots and quick-access magnetic snap.",
+    "badge": "Everyday Essential",
+    "dimensions": "7.8in H x 4.8in W x 1.2in D",
+    "rating": 4.8,
+    "reviewsCount": 52
+  },
+  {
+    "id": "other-potlis",
+    "name": "Handcrafted Festive Potli",
+    "category": "Potlis",
+    "price": 1690,
+    "originalPrice": 2190,
+    "image": "images/categories/cat_potlis.jpg",
+    "desc": "Artisanal drawstring evening potli crafted in rich pure Bandha weave with golden zari tassels. Perfect for festive celebrations & weddings.",
+    "badge": "Festive Special",
+    "dimensions": "8.5in H x 7.5in Dia",
+    "rating": 5,
+    "reviewsCount": 64
+  },
+  {
+    "id": "other-tote-bag",
+    "name": "Signature Laptop Work Tote",
+    "category": "Tote Bag",
+    "price": 3290,
+    "originalPrice": 3990,
+    "image": "images/categories/cat_tote_bag.jpg",
+    "desc": "Spacious workwear laptop tote engineered with reinforced structured base, dual carry handles, and padded 14-inch laptop sleeve.",
+    "badge": "Workwear Favorite",
+    "dimensions": "15in W x 12in H x 4.5in D",
+    "rating": 4.9,
+    "reviewsCount": 43
+  },
+  {
+    "id": "other-shoulder-bag",
+    "name": "Everyday Baguette Shoulder Bag",
+    "category": "Shoulder Bag",
+    "price": 2790,
+    "originalPrice": 3390,
+    "image": "images/categories/cat_shoulder_bag.jpg",
+    "desc": "Chic 90s-inspired underarm baguette silhouette with bold Sambalpuri handloom panel and polished brass zipper pull.",
+    "badge": "Trending Style",
+    "dimensions": "11in W x 6.5in H x 3in D",
+    "rating": 4.8,
+    "reviewsCount": 31
+  },
+  {
+    "id": "other-sling-bags",
+    "name": "Classic Crossbody Sling Bag",
+    "category": "Sling Bags",
+    "price": 2190,
+    "originalPrice": 2690,
+    "image": "images/categories/cat_sling_bags.jpg",
+    "desc": "Everyday compact crossbody bag with adjustable cotton-webbing strap and multiple secure interior zip pockets.",
+    "badge": "Artisan Classic",
+    "dimensions": "9.5in W x 7.5in H x 2.8in D",
+    "rating": 4.9,
+    "reviewsCount": 47
+  },
+  {
+    "id": "other-utility-bag",
+    "name": "Multi-Purpose Travel Utility Bag",
+    "category": "Utility Bag",
+    "price": 1290,
+    "originalPrice": 1590,
+    "image": "images/categories/cat_utility_bag.jpg",
+    "desc": "Water-resistant lined organizer for cosmetics, tech cables, stationery, and travel essentials.",
+    "badge": "Compact & Durable",
+    "dimensions": "9in W x 5.5in H x 3.5in D",
+    "rating": 4.7,
+    "reviewsCount": 29
+  },
+  {
+    "id": "other-square-sling",
+    "name": "Structured Square Box Sling",
+    "category": "Square Sling Bags",
+    "price": 2490,
+    "originalPrice": 2990,
+    "image": "images/categories/cat_square_sling.jpg",
+    "desc": "Architectural structured box silhouette featuring sharp geometric Bandha weave with gold metal corner protectors.",
+    "badge": "Architectural Cut",
+    "dimensions": "8in W x 8in H x 3.2in D",
+    "rating": 4.9,
+    "reviewsCount": 36
+  },
+  {
+    "id": "other-lunch-bag",
+    "name": "Artisanal Insulated Lunch Bag",
+    "category": "Lunch Bag",
+    "price": 1590,
+    "originalPrice": 1990,
+    "image": "images/categories/cat_lunch_bag.jpg",
+    "desc": "Thermal insulated office lunch tote with handloom exterior, leak-proof wipeable interior, and sturdy top carry handle.",
+    "badge": "Eco Office Chic",
+    "dimensions": "10in W x 8.5in H x 5in D",
+    "rating": 4.8,
+    "reviewsCount": 25
+  }
+];
+
 const ARTISAN_STORIES = {
-  region: "Bargarh, Western Odisha",
-  craft: "Bandha Kala (Double Ikat Weaving)",
-  heritageYears: "800+",
-  ethos: "Every SambalKe bag is woven on traditional wooden pit looms. The yarns are tie-dyed thread-by-thread prior to weaving, producing precision motifs that never fade or bleed.",
-  weaverImpact: "100% fair wages directly to artisan families, preserving intangible cultural heritage while making handloom relevant for the contemporary global lifestyle."
+  "region": "Bargarh, Western Odisha",
+  "craft": "Bandha Kala (Double Ikat Weaving)",
+  "heritageYears": "800+",
+  "ethos": "Every SambalKe bag is woven on traditional wooden pit looms. The yarns are tie-dyed thread-by-thread prior to weaving, producing precision motifs that never fade or bleed.",
+  "weaverImpact": "100% fair wages directly to artisan families, preserving intangible cultural heritage while making handloom relevant for the contemporary global lifestyle."
 };

@@ -228,6 +228,34 @@ function resolveItemById(id) {
     }
   }
 
+  // 4. Check in OTHER_PRODUCTS_DATA (from Official Catalogues)
+  if (typeof OTHER_PRODUCTS_DATA !== 'undefined') {
+    const op = OTHER_PRODUCTS_DATA.find(item => item.id === id);
+    if (op) {
+      return {
+        id: op.id,
+        name: op.name,
+        price: op.price,
+        originalPrice: op.originalPrice,
+        image: op.image,
+        motif: op.category,
+        fabric: 'Authentic Sambalpuri Handloom Weave',
+        tier: 'catalogue',
+        tag: op.badge,
+        origin: 'Bargarh, Odisha, India',
+        rating: op.rating || 4.9,
+        reviewsCount: op.reviewsCount || 30,
+        dimensions: op.dimensions,
+        description: op.desc,
+        highlights: [
+          'Authentic Sambalpuri Handloom Weave',
+          'Reinforced craftsmanship from official catalogue',
+          'Customizable in any of our 36 signature weaves'
+        ]
+      };
+    }
+  }
+
   return null;
 }
 
@@ -313,6 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupGiftPackaging();
   updateWishlistUI();
   updateCartUI();
+  initOtherProducts(); // Products from official catalogue
   setupImageHoverZoom(); // Interactive Hover Zoom on Hero & Studio Showcase
 });
 
@@ -481,6 +510,7 @@ function selectLuluPrint(printId) {
   if (!print) return;
 
   activeLuluPrint = print;
+  activeLuluView = 'studio';
   
   const imgEl = document.getElementById('luluActiveBagImg');
   if (imgEl) {
@@ -553,6 +583,121 @@ function updateLuluUI() {
     const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${tierName} - ${priceFormatted}). Could you confirm availability?`;
     waBtn.href = `https://wa.me/918971188019?text=${msg}`;
   }
+
+  // Render multi-angle view selectors from official catalogue
+  renderLuluViewAngles();
+}
+
+let activeLuluView = 'studio';
+
+function renderLuluViewAngles() {
+  const container = document.getElementById('luluViewAnglesBar');
+  if (!container || !activeLuluPrint) return;
+
+  const views = activeLuluPrint.views;
+  if (!views) {
+    container.innerHTML = '';
+    return;
+  }
+
+  const angleOptions = [
+    { key: 'studio', label: 'Studio Plinth', src: views.studio || activeLuluPrint.image, icon: '🏛️' },
+    { key: 'front', label: 'Front View', src: views.front, icon: '🔲' },
+    { key: 'back', label: 'Back View', src: views.back, icon: '🔄' },
+    { key: 'side', label: 'Side Profile', src: views.side, icon: '📐' },
+    { key: 'bottom', label: 'Base View', src: views.bottom, icon: '📦' }
+  ].filter(opt => opt.src);
+
+  container.innerHTML = angleOptions.map(opt => {
+    const isActive = activeLuluView === opt.key;
+    return `
+      <button class="view-angle-btn ${isActive ? 'active' : ''}" 
+              onclick="selectLuluViewAngle('${opt.key}')" 
+              title="View ${opt.label}">
+        <img src="${opt.src}" alt="${opt.label}">
+        <span>${opt.label}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function selectLuluViewAngle(angleKey) {
+  if (!activeLuluPrint || !activeLuluPrint.views) return;
+  activeLuluView = angleKey;
+  const targetSrc = activeLuluPrint.views[angleKey] || activeLuluPrint.image;
+  const imgEl = document.getElementById('luluActiveBagImg');
+  if (imgEl && targetSrc) {
+    imgEl.classList.add('switching');
+    imgEl.style.transform = 'scale(1)';
+    imgEl.style.transformOrigin = 'center center';
+    const wrap = imgEl.closest('.lulu-image-wrap');
+    if (wrap) wrap.classList.remove('is-zoomed');
+    setTimeout(() => {
+      imgEl.src = targetSrc;
+      imgEl.classList.remove('switching');
+    }, 100);
+  }
+  renderLuluViewAngles();
+}
+
+// ==========================================================================
+// Complete Collection: Other Categories from Official Catalogues
+// ==========================================================================
+function initOtherProducts() {
+  const container = document.getElementById('otherProductsContainer');
+  if (!container || typeof OTHER_PRODUCTS_DATA === 'undefined') return;
+
+  container.innerHTML = OTHER_PRODUCTS_DATA.map(item => {
+    const isWish = wishlist.has(item.id);
+    const waUrl = `https://wa.me/918971188019?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(item.name)}%20(${encodeURIComponent(formatPrice(item.price))}).`;
+
+    return `
+      <div class="other-product-card" id="card-${item.id}">
+        <div class="other-card-img-wrap" id="wrap-${item.id}">
+          <img src="${item.image}" alt="${item.name}" loading="lazy">
+          <span class="other-card-badge">${item.badge}</span>
+          <button class="other-card-wish-btn ${isWish ? 'active' : ''}" 
+                  onclick="toggleWishlist('${item.id}'); this.classList.toggle('active');" 
+                  aria-label="Save ${item.name} to wishlist">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isWish ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+          <span class="zoom-hint-pill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            Hover to Zoom
+          </span>
+        </div>
+        <div class="other-card-body">
+          <span class="other-card-category">${item.category}</span>
+          <h3 class="other-card-title">${item.name}</h3>
+          <p class="other-card-desc">${item.desc}</p>
+          <span class="other-card-dim">📐 ${item.dimensions}</span>
+          <div class="other-card-price-row">
+            <span class="other-card-price">${formatPrice(item.price)}</span>
+            <span class="other-card-orig-price">${formatPrice(item.originalPrice)}</span>
+          </div>
+          <div class="other-card-actions">
+            <button class="btn btn-primary" onclick="addToCart('${item.id}')" style="flex: 1.1;">
+              Add to Bag
+            </button>
+            <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="flex: 1;">
+              WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Attach hover zoom to each other product card image
+  OTHER_PRODUCTS_DATA.forEach(item => {
+    const wrap = document.getElementById(`wrap-${item.id}`);
+    if (wrap) {
+      const img = wrap.querySelector('img');
+      if (img) attachHoverZoom(wrap, img, 2.2);
+    }
+  });
 }
 
 function changeCardSwatch(prodId, swatchId) {
@@ -808,6 +953,7 @@ function setupCurrency() {
       saveState(STORAGE_KEYS.CURRENCY, currentCurrency);
       initProducts();
       updateLuluUI();
+      initOtherProducts();
       updateConfigSummary();
       updateCartUI();
       updateWishlistUI();
