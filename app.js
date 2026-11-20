@@ -1150,6 +1150,13 @@ function openProductModal(prodId) {
 
   const isWishlisted = wishlist.has(prod.id);
   const discount = Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100);
+  const badgeText = prod.tag || (prod.tier === 'luxe' ? '✨ Luxe Edition' : '🌿 Premium Edition');
+  const highlights = (prod.highlights && prod.highlights.length > 0) ? prod.highlights : [
+    "100% Authentic Sambalpuri double ikat handloom weave",
+    "Ergonomic crescent curve designed for comfortable all-day wear",
+    "Supple vegan black leather shoulder strap with reinforced stitching",
+    "Fair-wage direct artisan support preserving Odisha's 800-year craft"
+  ];
 
   content.innerHTML = `
     <div class="modal-img-col">
@@ -1157,12 +1164,12 @@ function openProductModal(prodId) {
     </div>
     <div class="modal-info-col">
       <div class="modal-badge-row">
-        <span class="product-badge" style="position: static;">${prod.tag}</span>
-        <span class="product-origin">${prod.origin}</span>
+        <span class="product-badge" style="position: static;">${badgeText}</span>
+        <span class="product-origin">${prod.origin || 'Bargarh, Odisha, India'}</span>
       </div>
 
       <h2 class="modal-title">${prod.name}</h2>
-      <p class="modal-motif">${prod.motif} • ${prod.fabric}</p>
+      <p class="modal-motif">${prod.motif} • ${prod.fabric || 'Authentic Handloom Cotton'}</p>
 
       <div class="modal-price-row">
         <span class="current-price" style="font-size: 1.75rem;">${formatPrice(prod.price)}</span>
@@ -1170,16 +1177,16 @@ function openProductModal(prodId) {
         <span class="discount-badge">${discount}% OFF</span>
       </div>
 
-      <p class="modal-desc">${prod.description}</p>
+      <p class="modal-desc">${prod.description || 'Artisanal Sambalpuri double ikat bag handcrafted by master weavers.'}</p>
 
       <div class="modal-spec-grid">
         <div class="spec-item">
           <strong>Dimensions</strong>
-          <span>${prod.dimensions}</span>
+          <span>${prod.dimensions || '12in W x 8.5in H x 3.5in D'}</span>
         </div>
         <div class="spec-item">
           <strong>Fabric & Weave</strong>
-          <span>${prod.fabric}</span>
+          <span>${prod.fabric || 'Pure Cotton Handloom'}</span>
         </div>
         <div class="spec-item">
           <strong>Care / Handling</strong>
@@ -1192,29 +1199,27 @@ function openProductModal(prodId) {
       </div>
 
       <ul class="modal-highlights">
-        ${(prod.highlights || []).map(h => `<li>${h}</li>`).join('')}
+        ${highlights.map(h => `<li>${h}</li>`).join('')}
       </ul>
 
-      ${prod.swatches ? `
-        <div class="modal-swatch-box" style="margin: 1.1rem 0; padding: 0.85rem; background: #FCFBF9; border: 1px solid var(--border-light); border-radius: var(--radius-md);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-            <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">
-              Choose Print / Weave: <strong>${prod.motif.split('(')[0].trim()}</strong>
-            </label>
-            <span style="font-size: 0.75rem; font-weight: 700; color: ${prod.tier === 'luxe' ? '#8C6203' : '#2F5A35'}; background: ${prod.tier === 'luxe' ? '#FAF2DA' : '#EBF3EB'}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
-              ${prod.tier === 'luxe' ? 'Luxe (+20%)' : 'Premium'}
-            </span>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; max-height: 120px; overflow-y: auto; padding: 0.25rem;">
-            ${prod.swatches.map(sw => `
-              <span class="swatch-circle ${sw.image === prod.image ? 'active' : ''}" 
-                    style="width: 30px; height: 30px; background-image: url('${sw.swatch}');"
-                    title="${sw.name} (${sw.tier === 'luxe' ? 'Luxe • ' + formatPrice(sw.price) : 'Premium • ' + formatPrice(sw.price)})"
-                    onclick="selectModalSwatch('${prod.id}', '${sw.id}')"></span>
-            `).join('')}
-          </div>
+      <div class="modal-swatch-box" style="margin: 1.1rem 0; padding: 0.85rem; background: #FCFBF9; border: 1px solid var(--border-light); border-radius: var(--radius-md);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">
+            Choose From All 36 Weaves: <strong>${prod.motif.split('(')[0].trim()}</strong>
+          </label>
+          <span style="font-size: 0.75rem; font-weight: 700; color: ${prod.tier === 'luxe' ? '#8C6203' : '#2F5A35'}; background: ${prod.tier === 'luxe' ? '#FAF2DA' : '#EBF3EB'}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
+            ${prod.tier === 'luxe' ? '✨ Luxe Tier (₹2,990)' : '🌿 Premium Tier (₹2,490)'}
+          </span>
         </div>
-      ` : ''}
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; max-height: 120px; overflow-y: auto; padding: 0.25rem;">
+          ${PRINTS_DATA.map(sw => `
+            <span class="swatch-circle ${sw.image === prod.image ? 'active' : ''}" 
+                  style="width: 30px; height: 30px; background-image: url('${sw.swatch}');"
+                  title="${sw.name} (${sw.tier === 'luxe' ? 'Luxe • ' + formatPrice(sw.price) : 'Premium • ' + formatPrice(sw.price)})"
+                  onclick="selectModalSwatch('${prod.id}', '${sw.id}')"></span>
+          `).join('')}
+        </div>
+      </div>
 
       <div class="modal-actions">
         <button class="btn btn-primary" style="flex: 1;" onclick="addToCart('${prod.id}'); closeProductModal();">
@@ -1260,20 +1265,8 @@ function updateModalFavBtn(prodId) {
 }
 
 function selectModalSwatch(prodId, swatchId) {
-  const prod = PRODUCTS_DATA.find(p => p.id === prodId);
-  const swatch = PRINTS_DATA.find(s => s.id === swatchId);
-  if (!prod || !swatch) return;
-
-  prod.image = swatch.image;
-  prod.price = swatch.price;
-  prod.originalPrice = swatch.originalPrice;
-  prod.motif = `${swatch.name} (${swatch.tier === 'luxe' ? 'Luxe Tier' : 'Premium Tier'})`;
-  prod.tag = swatch.tier === 'luxe' ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier';
-  prod.tier = swatch.tier;
-
-  // Re-open modal with new swatch active
-  openProductModal(prodId);
-  initProducts();
+  openProductModal(swatchId);
+  selectLuluPrint(swatchId);
 }
 
 function closeProductModal() {

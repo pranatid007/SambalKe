@@ -149,7 +149,7 @@
               <p class="card-sub">Authentic Sambalpuri Handloom • Double Ikat Weave</p>
               <div class="card-bottom">
                 <span class="card-price">₹2,990</span>
-                <button class="card-action-btn" onclick="openProductModal('prod-crimson-passapalli')">View Piece</button>
+                <button class="card-action-btn" onclick="openProductModal('luxe-crimson-passapalli')">View Piece</button>
               </div>
             </div>
           </div>
@@ -170,16 +170,8 @@
       <div class="section-header-split">
         <div>
           <span class="sub-title-badge">Curated Handloom Luxury</span>
-          <h2 class="section-title">The Handbag Collection</h2>
-          <p class="section-desc">Hand-tied Bandha motifs, textured cotton-silks, and ergonomic silhouettes designed to hold what matters most.</p>
-        </div>
-
-        <!-- Filter Tabs -->
-        <div class="filter-tabs" id="filterTabs">
-          <button class="filter-tab active" data-filter="all">All Handcrafted Bags (12)</button>
-          <button class="filter-tab" data-filter="luxe">✨ Luxe Edition (₹2,990)</button>
-          <button class="filter-tab" data-filter="premium">🌿 Premium Edition (₹2,490)</button>
-          <button class="filter-tab" data-filter="bestseller">⭐ Customer Bestsellers</button>
+          <h2 class="section-title">The Everyday Crescent Studio</h2>
+          <p class="section-desc">Hand-tied Bandha motifs, textured cotton-silks, and ergonomic silhouettes. Explore all 36 authentic weaves below with instant live preview on stone and transparent pricing.</p>
         </div>
       </div>
 
@@ -198,7 +190,7 @@
               </button>
             </div>
             <div class="lulu-preview-footer">
-              <span class="lulu-pill-tip">💡 Click any circular print below to preview on bag</span>
+              <span class="lulu-pill-tip">💡 Click any circular print below to preview on travertine stone</span>
             </div>
           </div>
 
@@ -210,7 +202,7 @@
             </div>
 
             <h3 class="lulu-title">Everyday Crescent Hobo</h3>
-            <p class="lulu-tagline">Our iconic ergonomic crescent curve in 21 authentic Sambalpuri Bandha Ikat studio weaves. Select any print circle to switch colors and view pricing.</p>
+            <p class="lulu-tagline">Our iconic ergonomic crescent curve in 36 authentic Sambalpuri Bandha Ikat studio weaves. Select any print circle to switch colors and view pricing.</p>
 
             <!-- Dynamic Price -->
             <div class="lulu-pricing-row">
@@ -229,9 +221,9 @@
 
             <!-- Tier Filter Chips (All, Luxe, Premium) -->
             <div class="lulu-tier-filter-chips" id="luluTierFilterChips">
-              <button class="lulu-chip active" data-tier="all">All 21 Studio Weaves</button>
-              <button class="lulu-chip" data-tier="luxe">✨ Luxe Edition (15) • ₹2,990</button>
-              <button class="lulu-chip" data-tier="premium">🌿 Premium Edition (6) • ₹2,490</button>
+              <button class="lulu-chip active" data-tier="all">All 36 Studio Weaves</button>
+              <button class="lulu-chip" data-tier="luxe">✨ Luxe Edition (16) • ₹2,990</button>
+              <button class="lulu-chip" data-tier="premium">🌿 Premium Edition (20) • ₹2,490</button>
             </div>
 
             <!-- Lululemon Circular Swatch Grid -->
@@ -245,6 +237,9 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 Add to Bag (<span id="luluAddPriceBtn">₹2,990</span>)
               </button>
+              <button class="btn btn-secondary" id="luluQuickViewBtn" onclick="openProductModal(activeLuluPrint.id)" style="padding: 0.85rem 1.1rem;" title="View Full Specifications & Artisan Details">
+                Quick View
+              </button>
               <a id="luluWhatsAppBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" style="flex: 1;">
                 Order on WhatsApp
               </a>
@@ -257,25 +252,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Active Filter Banner & Product Count -->
-      <div class="catalog-status-bar">
-        <span id="productResultsCount">Showing 9 handcrafted pieces</span>
-        <div class="sort-wrap">
-          <label for="sortSelect">Sort By:</label>
-          <select id="sortSelect">
-            <option value="featured">Featured Curations</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="rating">Highest Rated</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Product Grid -->
-      <div class="products-grid" id="productsContainer">
-        <!-- Rendered by JavaScript -->
       </div>
     </div>
   </section>
