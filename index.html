@@ -143,13 +143,17 @@
         <div class="hero-card-stack">
           <div class="hero-image-card main-card">
             <img src="images/products/luxe_crimson_passapalli.jpg" alt="SambalKe Crimson Passapalli Crescent Hobo" id="heroFeaturedImg">
+            <span class="zoom-hint-pill" style="top: 16px; right: 16px; bottom: auto;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              Hover to Zoom
+            </span>
             <div class="hero-card-glass">
               <span class="card-tag">✨ Luxe Edition</span>
               <h3 class="card-title">Crimson Passapalli</h3>
               <p class="card-sub">Authentic Sambalpuri Handloom • Double Ikat Weave</p>
               <div class="card-bottom">
                 <span class="card-price">₹2,990</span>
-                <button class="card-action-btn" onclick="openProductModal('luxe-crimson-passapalli')">View Piece</button>
+                <a href="#collection" class="card-action-btn" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">Explore Weaves</a>
               </div>
             </div>
           </div>
@@ -188,9 +192,13 @@
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                 </svg>
               </button>
+              <span class="zoom-hint-pill">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                Hover to Zoom
+              </span>
             </div>
             <div class="lulu-preview-footer">
-              <span class="lulu-pill-tip">💡 Click any circular print below to preview on travertine stone</span>
+              <span class="lulu-pill-tip">🔍 Hover over bag to zoom in on fabric weave • Click prints below to switch</span>
             </div>
           </div>
 
@@ -236,9 +244,6 @@
               <button class="btn btn-primary" id="luluAddToCartBtn" style="flex: 1.2;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                 Add to Bag (<span id="luluAddPriceBtn">₹2,990</span>)
-              </button>
-              <button class="btn btn-secondary" id="luluQuickViewBtn" onclick="openProductModal(activeLuluPrint.id)" style="padding: 0.85rem 1.1rem;" title="View Full Specifications & Artisan Details">
-                Quick View
               </button>
               <a id="luluWhatsAppBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp" style="flex: 1;">
                 Order on WhatsApp

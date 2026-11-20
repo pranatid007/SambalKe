@@ -313,7 +313,101 @@ document.addEventListener('DOMContentLoaded', () => {
   setupGiftPackaging();
   updateWishlistUI();
   updateCartUI();
+  setupImageHoverZoom(); // Interactive Hover Zoom on Hero & Studio Showcase
 });
+
+// ==========================================================================
+// Product Image Interactive Hover Zoom (Hero & Studio Showcase)
+// ==========================================================================
+function setupImageHoverZoom() {
+  // 1. First image on the page: Hero featured card
+  const heroCard = document.querySelector('.hero-image-card');
+  const heroImg = document.getElementById('heroFeaturedImg') || (heroCard ? heroCard.querySelector('img') : null);
+  if (heroCard && heroImg) {
+    attachHoverZoom(heroCard, heroImg, 2.2);
+  }
+
+  // 2. Interactive Studio Showcase Main Image
+  const luluWrap = document.querySelector('.lulu-image-wrap');
+  const luluImg = document.getElementById('luluActiveBagImg');
+  if (luluWrap && luluImg) {
+    attachHoverZoom(luluWrap, luluImg, 2.35);
+  }
+}
+
+function attachHoverZoom(container, img, zoomScale = 2.2) {
+  if (!container || !img) return;
+
+  let isHovered = false;
+  let rafId = null;
+
+  function updateZoomPosition(clientX, clientY) {
+    const rect = container.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const xPercent = Math.max(0, Math.min(100, (x / rect.width) * 100));
+    const yPercent = Math.max(0, Math.min(100, (y / rect.height) * 100));
+
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      img.style.transformOrigin = `${xPercent.toFixed(2)}% ${yPercent.toFixed(2)}%`;
+    });
+  }
+
+  function startZoom(clientX, clientY) {
+    isHovered = true;
+    container.classList.add('is-zoomed');
+    img.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0.2, 1), transform-origin 0.08s ease-out';
+    img.style.transform = `scale(${zoomScale})`;
+    updateZoomPosition(clientX, clientY);
+  }
+
+  function endZoom() {
+    isHovered = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    container.classList.remove('is-zoomed');
+    img.style.transition = 'transform 0.35s ease-out, transform-origin 0.35s ease-out';
+    img.style.transform = 'scale(1)';
+    img.style.transformOrigin = 'center center';
+  }
+
+  container.addEventListener('mouseenter', (e) => {
+    startZoom(e.clientX, e.clientY);
+  });
+
+  container.addEventListener('mousemove', (e) => {
+    if (!isHovered) {
+      startZoom(e.clientX, e.clientY);
+      return;
+    }
+    updateZoomPosition(e.clientX, e.clientY);
+  });
+
+  container.addEventListener('mouseleave', () => {
+    endZoom();
+  });
+
+  // Touch Support
+  container.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length === 1) {
+      startZoom(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  container.addEventListener('touchmove', (e) => {
+    if (isHovered && e.touches && e.touches.length === 1) {
+      updateZoomPosition(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  container.addEventListener('touchend', () => {
+    endZoom();
+  });
+
+  container.addEventListener('touchcancel', () => {
+    endZoom();
+  });
+}
 
 // ==========================================================================
 // Lululemon-Style Interactive Bag Studio
@@ -391,6 +485,10 @@ function selectLuluPrint(printId) {
   const imgEl = document.getElementById('luluActiveBagImg');
   if (imgEl) {
     imgEl.classList.add('switching');
+    imgEl.style.transform = 'scale(1)';
+    imgEl.style.transformOrigin = 'center center';
+    const wrap = imgEl.closest('.lulu-image-wrap');
+    if (wrap) wrap.classList.remove('is-zoomed');
     setTimeout(() => {
       imgEl.src = print.image;
       imgEl.classList.remove('switching');
