@@ -387,7 +387,7 @@ function updateLuluUI() {
   }
 
   if (waBtn) {
-    const tierName = isLuxe ? 'Luxe Tier (₹2,988)' : 'Premium Tier (₹2,490)';
+    const tierName = isLuxe ? 'Luxe Tier (₹2,990)' : 'Premium Tier (₹2,490)';
     const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${tierName} - ${priceFormatted}). Could you confirm availability?`;
     waBtn.href = `https://wa.me/918971188019?text=${msg}`;
   }
