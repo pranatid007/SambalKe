@@ -2983,56 +2983,70 @@ button {
 }
 
 /* ==========================================================================
-   Multi-Angle View Selector (Catalogue Front, Back, Side, Bottom)
+   Artisan Print Lore & Heritage Inspiration Card (Below Bag Image)
    ========================================================================== */
-.lulu-view-angles-bar {
+.lulu-inspiration-box {
+  background: linear-gradient(135deg, rgba(197, 155, 39, 0.08) 0%, rgba(139, 30, 43, 0.04) 100%);
+  border: 1px solid rgba(197, 155, 39, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.35rem;
+  margin-top: 1rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+}
+
+.inspiration-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.65rem;
+  justify-content: space-between;
+  gap: 0.75rem;
   flex-wrap: wrap;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed rgba(197, 155, 39, 0.25);
 }
 
-.view-angle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: #FFF;
-  border: 1.5px solid var(--border-light);
-  border-radius: var(--radius-full);
-  padding: 0.25rem 0.65rem 0.25rem 0.3rem;
-  font-size: 0.72rem;
+.inspiration-badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold-accent);
+}
+
+.inspiration-motif {
+  font-family: var(--font-serif);
   font-weight: 600;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-}
-
-.view-angle-btn img {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1px solid var(--border-light);
-}
-
-.view-angle-btn:hover {
-  border-color: var(--primary-accent);
+  font-size: 0.9375rem;
   color: var(--primary-accent);
-  transform: translateY(-1px);
 }
 
-.view-angle-btn.active {
-  background: #1C1917;
-  color: #FFF;
-  border-color: #1C1917;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+.inspiration-story {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin: 0.65rem 0 0.75rem;
+  font-style: italic;
 }
 
-.view-angle-btn.active img {
-  border-color: rgba(255, 255, 255, 0.5);
+.inspiration-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.inspiration-origin {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.inspiration-craft {
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 /* ==========================================================================

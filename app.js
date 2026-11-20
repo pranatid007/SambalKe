@@ -510,7 +510,6 @@ function selectLuluPrint(printId) {
   if (!print) return;
 
   activeLuluPrint = print;
-  activeLuluView = 'studio';
   
   const imgEl = document.getElementById('luluActiveBagImg');
   if (imgEl) {
@@ -584,60 +583,30 @@ function updateLuluUI() {
     waBtn.href = `https://wa.me/918971188019?text=${msg}`;
   }
 
-  // Render multi-angle view selectors from official catalogue
-  renderLuluViewAngles();
+  // Update print lore & heritage inspiration card below bag
+  updateLuluInspiration();
 }
 
-let activeLuluView = 'studio';
+function updateLuluInspiration() {
+  if (!activeLuluPrint) return;
 
-function renderLuluViewAngles() {
-  const container = document.getElementById('luluViewAnglesBar');
-  if (!container || !activeLuluPrint) return;
+  const motifEl = document.getElementById('luluInspirationMotif');
+  const storyEl = document.getElementById('luluInspirationStory');
+  const originEl = document.getElementById('luluInspirationOrigin');
+  const craftEl = document.getElementById('luluInspirationCraft');
 
-  const views = activeLuluPrint.views;
-  if (!views) {
-    container.innerHTML = '';
-    return;
+  if (motifEl) {
+    motifEl.textContent = activeLuluPrint.motif || activeLuluPrint.name;
   }
-
-  const angleOptions = [
-    { key: 'studio', label: 'Studio Plinth', src: views.studio || activeLuluPrint.image, icon: '🏛️' },
-    { key: 'front', label: 'Front View', src: views.front, icon: '🔲' },
-    { key: 'back', label: 'Back View', src: views.back, icon: '🔄' },
-    { key: 'side', label: 'Side Profile', src: views.side, icon: '📐' },
-    { key: 'bottom', label: 'Base View', src: views.bottom, icon: '📦' }
-  ].filter(opt => opt.src);
-
-  container.innerHTML = angleOptions.map(opt => {
-    const isActive = activeLuluView === opt.key;
-    return `
-      <button class="view-angle-btn ${isActive ? 'active' : ''}" 
-              onclick="selectLuluViewAngle('${opt.key}')" 
-              title="View ${opt.label}">
-        <img src="${opt.src}" alt="${opt.label}">
-        <span>${opt.label}</span>
-      </button>
-    `;
-  }).join('');
-}
-
-function selectLuluViewAngle(angleKey) {
-  if (!activeLuluPrint || !activeLuluPrint.views) return;
-  activeLuluView = angleKey;
-  const targetSrc = activeLuluPrint.views[angleKey] || activeLuluPrint.image;
-  const imgEl = document.getElementById('luluActiveBagImg');
-  if (imgEl && targetSrc) {
-    imgEl.classList.add('switching');
-    imgEl.style.transform = 'scale(1)';
-    imgEl.style.transformOrigin = 'center center';
-    const wrap = imgEl.closest('.lulu-image-wrap');
-    if (wrap) wrap.classList.remove('is-zoomed');
-    setTimeout(() => {
-      imgEl.src = targetSrc;
-      imgEl.classList.remove('switching');
-    }, 100);
+  if (storyEl) {
+    storyEl.textContent = activeLuluPrint.description || activeLuluPrint.desc || 'Intricately tie-dyed Sambalpuri Bandha handwoven by generational artisan clusters in Western Odisha.';
   }
-  renderLuluViewAngles();
+  if (originEl) {
+    originEl.textContent = `📍 ${activeLuluPrint.origin || 'Bargarh, Western Odisha'}`;
+  }
+  if (craftEl) {
+    craftEl.textContent = activeLuluPrint.fabric || '100% Authentic Handloom';
+  }
 }
 
 // ==========================================================================
