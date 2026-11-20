@@ -1,0 +1,793 @@
+// ==========================================================================
+// SambalKe Official Application Logic
+// ==========================================================================
+
+let activeCategory = 'all';
+let searchQuery = '';
+let currentSort = 'featured';
+
+let cart = [];
+let wishlist = new Set();
+let currentCurrency = 'INR';
+
+// Gift Packaging State
+let isGiftPackagingSelected = false;
+let giftRecipient = '';
+let giftMessage = '';
+
+// Price Formatter supporting multiple currencies
+function formatPrice(amountInInr) {
+  const curr = (typeof CURRENCIES !== 'undefined' && CURRENCIES[currentCurrency]) 
+    ? CURRENCIES[currentCurrency] 
+    : { symbol: '₹', rate: 1 };
+
+  if (currentCurrency === 'INR') {
+    return `${curr.symbol}${amountInInr.toLocaleString('en-IN')}`;
+  }
+  const converted = Math.round(amountInInr * curr.rate);
+  return `${curr.symbol}${converted.toLocaleString('en-US')}`;
+}
+
+// 20-Variant Silhouette x Motif Matrix: Keeps the Silhouette FIXED when changing colors!
+const CONFIG_IMAGE_MATRIX = {
+  "Crescent Hobo": {
+    "Passapalli Red Velvet": "images/prod_red_velvet.jpg",
+    "Matcha Moss Green": "images/prod_matcha.jpg",
+    "Konark Heritage Wheel": "images/crescent_konark.jpg",
+    "Regal Bloom Fuchsia": "images/prod_regal_bloom.jpg",
+    "Blueberry Indigo Wheel": "images/prod_blueberry.jpg"
+  },
+  "Konark Work Tote": {
+    "Passapalli Red Velvet": "images/tote_red_velvet.jpg",
+    "Matcha Moss Green": "images/tote_matcha.jpg",
+    "Konark Heritage Wheel": "images/prod_konark_tote.jpg",
+    "Regal Bloom Fuchsia": "images/tote_regal_bloom.jpg",
+    "Blueberry Indigo Wheel": "images/tote_blueberry.jpg"
+  },
+  "Festive Potli": {
+    "Passapalli Red Velvet": "images/prod_festive_potli.jpg",
+    "Matcha Moss Green": "images/potli_matcha.jpg",
+    "Konark Heritage Wheel": "images/potli_konark.jpg",
+    "Regal Bloom Fuchsia": "images/potli_regal_bloom.jpg",
+    "Blueberry Indigo Wheel": "images/potli_blueberry.jpg"
+  },
+  "Everyday Sling": {
+    "Passapalli Red Velvet": "images/sling_red_velvet.jpg",
+    "Matcha Moss Green": "images/sling_matcha.jpg",
+    "Konark Heritage Wheel": "images/sling_konark.jpg",
+    "Regal Bloom Fuchsia": "images/sling_regal_bloom.jpg",
+    "Blueberry Indigo Wheel": "images/sling_blueberry.jpg"
+  }
+};
+
+function getCustomConfigImage(silhouette, motif) {
+  if (CONFIG_IMAGE_MATRIX[silhouette] && CONFIG_IMAGE_MATRIX[silhouette][motif]) {
+    return CONFIG_IMAGE_MATRIX[silhouette][motif];
+  }
+  return "images/prod_red_velvet.jpg";
+}
+
+// Bespoke Configurator State
+let customConfig = {
+  silhouette: 'Crescent Hobo',
+  price: 3499,
+  motif: 'Passapalli Red Velvet',
+  color: '#965559',
+  strap: 'Matching Handloom Bandha Strap',
+  image: 'images/prod_red_velvet.jpg'
+};
+
+// DOM Content Loaded Initializer
+document.addEventListener('DOMContentLoaded', () => {
+  initReels();
+  initProducts();
+  setupFilterTabs();
+  setupSearch();
+  setupSort();
+  setupDrawers();
+  setupConfigurator();
+  setupCurrency();
+  setupGiftPackaging();
+});
+
+// ==========================================================================
+// 1. Trending Reels Section
+// ==========================================================================
+function initReels() {
+  const container = document.getElementById('reelsContainer');
+  if (!container) return;
+
+  container.innerHTML = REELS_DATA.map(reel => `
+    <div class="reel-card" onclick="openReelModal('${reel.id}')">
+      <img src="${reel.image}" alt="${reel.title}" loading="lazy">
+      <div class="reel-overlay">
+        <div class="reel-top-row">
+          <span class="reel-badge">${reel.badge}</span>
+          <span class="reel-views">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            ${reel.views}
+          </span>
+        </div>
+
+        <div class="reel-center-play">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+
+        <div class="reel-bottom-info">
+          <h4 class="reel-title">${reel.title}</h4>
+          <p class="reel-quote">"${reel.quote}"</p>
+          <div class="reel-audio-bar">
+            <svg class="audio-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>${reel.sound}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==========================================================================
+// 2. Product Catalog & Filtering
+// ==========================================================================
+function getFilteredProducts() {
+  let list = PRODUCTS_DATA.slice();
+
+  // Category Filter
+  if (activeCategory !== 'all') {
+    list = list.filter(p => p.collection === activeCategory);
+  }
+
+  // Search Filter
+  if (searchQuery.trim() !== '') {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(p => 
+      p.name.toLowerCase().includes(q) ||
+      p.motif.toLowerCase().includes(q) ||
+      p.fabric.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q)
+    );
+  }
+
+  // Sorting
+  if (currentSort === 'price-low') {
+    list.sort((a, b) => a.price - b.price);
+  } else if (currentSort === 'price-high') {
+    list.sort((a, b) => b.price - a.price);
+  } else if (currentSort === 'rating') {
+    list.sort((a, b) => b.rating - a.rating);
+  }
+
+  return list;
+}
+
+function initProducts() {
+  const container = document.getElementById('productsContainer');
+  const countEl = document.getElementById('productResultsCount');
+  if (!container) return;
+
+  const products = getFilteredProducts();
+
+  if (countEl) {
+    countEl.textContent = `Showing ${products.length} handcrafted ${products.length === 1 ? 'piece' : 'pieces'}`;
+  }
+
+  if (products.length === 0) {
+    container.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem;">
+        <span style="font-size: 3rem;">🔍</span>
+        <h3 style="font-family: var(--font-serif); margin-top: 1rem;">No matching handbags found</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Try adjusting your search terms or browse all collections.</p>
+        <button class="btn btn-primary" onclick="resetFilters()">View All Bags</button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = products.map(prod => {
+    const isWishlisted = wishlist.has(prod.id);
+    const discount = Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100);
+
+    return `
+      <article class="product-card">
+        <div class="product-img-wrap" onclick="openProductModal('${prod.id}')">
+          <img src="${prod.image}" alt="${prod.name}" loading="lazy">
+          <span class="product-badge">${prod.tag}</span>
+          
+          <button class="product-wish-btn ${isWishlisted ? 'active' : ''}" 
+                  onclick="event.stopPropagation(); toggleWishlist('${prod.id}')"
+                  aria-label="Save to Wishlist">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isWishlisted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+
+          <span class="product-quick-view">Quick View</span>
+        </div>
+
+        <div class="product-info">
+          <div class="product-meta-row">
+            <span class="product-origin">${prod.origin.split(',')[0]}</span>
+            <span class="product-rating">★ ${prod.rating} (${prod.reviewsCount})</span>
+          </div>
+
+          <h3 class="product-name" onclick="openProductModal('${prod.id}')" style="cursor: pointer;">${prod.name}</h3>
+          <p class="product-motif">${prod.motif}</p>
+
+          <div class="product-pricing">
+            <span class="current-price">${formatPrice(prod.price)}</span>
+            <span class="original-price">${formatPrice(prod.originalPrice)}</span>
+            <span class="discount-badge">${discount}% OFF</span>
+          </div>
+
+          <div class="product-card-actions">
+            <button class="add-bag-btn" onclick="addToCart('${prod.id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Add to Bag
+            </button>
+            <a href="https://wa.me/919876543210?text=Hi%20SambalKe,%20I%20want%20to%20order%20the%20${encodeURIComponent(prod.name)}%20(${encodeURIComponent(formatPrice(prod.price))})." 
+               target="_blank" rel="noopener" class="quick-wa-btn" title="Direct Order on WhatsApp">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.668-.699c.97.531 1.77.82 2.792.82 3.183 0 5.77-2.587 5.77-5.767 0-3.182-2.587-5.768-5.77-5.768zm0 10.354c-.934 0-1.743-.274-2.457-.741l-.176-.115-1.579.414.421-1.54-.122-.194c-.516-.819-.789-1.564-.788-2.41 0-2.527 2.056-4.583 4.583-4.583 2.528 0 4.584 2.056 4.584 4.583 0 2.528-2.056 4.584-4.583 4.584z"/></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function setupFilterTabs() {
+  const tabs = document.querySelectorAll('.filter-tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeCategory = tab.dataset.filter;
+      initProducts();
+    });
+  });
+}
+
+function setupSearch() {
+  const toggleBtn = document.getElementById('searchToggleBtn');
+  const drawer = document.getElementById('searchDrawer');
+  const input = document.getElementById('searchInput');
+  const clearBtn = document.getElementById('clearSearchBtn');
+
+  if (toggleBtn && drawer && input) {
+    toggleBtn.addEventListener('click', () => {
+      drawer.classList.toggle('open');
+      if (drawer.classList.contains('open')) {
+        input.focus();
+      }
+    });
+
+    input.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      initProducts();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      searchQuery = '';
+      initProducts();
+      drawer.classList.remove('open');
+    });
+  }
+}
+
+function setupSort() {
+  const select = document.getElementById('sortSelect');
+  if (select) {
+    select.addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      initProducts();
+    });
+  }
+}
+
+function resetFilters() {
+  activeCategory = 'all';
+  searchQuery = '';
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) searchInput.value = '';
+  
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.filter === 'all');
+  });
+
+  initProducts();
+}
+
+// ==========================================================================
+// 3. Currency Selector Implementation
+// ==========================================================================
+function setupCurrency() {
+  const selector = document.getElementById('currencySelector');
+  if (selector) {
+    selector.addEventListener('change', (e) => {
+      currentCurrency = e.target.value;
+      initProducts();
+      updateConfigSummary();
+      updateCartUI();
+      updateWishlistUI();
+
+      const giftPriceEl = document.getElementById('giftPriceDisplay');
+      if (giftPriceEl && typeof GIFT_PACKAGING !== 'undefined') {
+        giftPriceEl.textContent = `+${formatPrice(GIFT_PACKAGING.priceInr)}`;
+      }
+    });
+  }
+}
+
+// ==========================================================================
+// 4. Gift Packaging & Personalization Implementation
+// ==========================================================================
+function setupGiftPackaging() {
+  const checkbox = document.getElementById('giftToggleCheckbox');
+  const detailsForm = document.getElementById('giftDetailsForm');
+  const recipientInput = document.getElementById('giftRecipientInput');
+  const messageInput = document.getElementById('giftMessageInput');
+  const giftPriceEl = document.getElementById('giftPriceDisplay');
+
+  if (giftPriceEl && typeof GIFT_PACKAGING !== 'undefined') {
+    giftPriceEl.textContent = `+${formatPrice(GIFT_PACKAGING.priceInr)}`;
+  }
+
+  if (checkbox) {
+    checkbox.addEventListener('change', (e) => {
+      isGiftPackagingSelected = e.target.checked;
+      if (detailsForm) {
+        detailsForm.style.display = isGiftPackagingSelected ? 'flex' : 'none';
+      }
+      updateCartUI();
+    });
+  }
+
+  if (recipientInput) {
+    recipientInput.addEventListener('input', (e) => {
+      giftRecipient = e.target.value;
+      updateCartUI();
+    });
+  }
+
+  if (messageInput) {
+    messageInput.addEventListener('input', (e) => {
+      giftMessage = e.target.value;
+      updateCartUI();
+    });
+  }
+}
+
+// ==========================================================================
+// 5. Wishlist System
+// ==========================================================================
+function toggleWishlist(prodId) {
+  if (wishlist.has(prodId)) {
+    wishlist.delete(prodId);
+  } else {
+    wishlist.add(prodId);
+  }
+  updateWishlistUI();
+  initProducts();
+}
+
+function updateWishlistUI() {
+  const countEl = document.getElementById('wishlistCount');
+  const drawerCountEl = document.getElementById('wishlistDrawerCount');
+  const container = document.getElementById('wishlistItemsContainer');
+
+  if (countEl) countEl.textContent = wishlist.size;
+  if (drawerCountEl) drawerCountEl.textContent = `${wishlist.size} Items`;
+
+  if (!container) return;
+
+  if (wishlist.size === 0) {
+    container.innerHTML = `
+      <div class="empty-drawer">
+        <span class="empty-icon">❤️</span>
+        <h4>No saved bags yet</h4>
+        <p>Click the heart icon on any handbag to save it to your wishlist.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const items = PRODUCTS_DATA.filter(p => wishlist.has(p.id));
+  container.innerHTML = items.map(item => `
+    <div class="drawer-item">
+      <img src="${item.image}" alt="${item.name}" class="drawer-item-img">
+      <div class="drawer-item-details">
+        <h4 class="drawer-item-title">${item.name}</h4>
+        <p class="drawer-item-motif">${item.motif}</p>
+        <div class="drawer-item-price">${formatPrice(item.price)}</div>
+        <button class="drawer-item-remove" onclick="toggleWishlist('${item.id}')">Remove</button>
+      </div>
+      <button class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="addToCart('${item.id}'); toggleWishlist('${item.id}')">
+        Move to Bag
+      </button>
+    </div>
+  `).join('');
+}
+
+// ==========================================================================
+// 6. Cart & Order System
+// ==========================================================================
+function addToCart(prodId) {
+  const prod = PRODUCTS_DATA.find(p => p.id === prodId);
+  if (!prod) return;
+
+  cart.push(prod);
+  updateCartUI();
+  openCartDrawer();
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const countEl = document.getElementById('cartCount');
+  const drawerCountEl = document.getElementById('cartDrawerCount');
+  const container = document.getElementById('cartItemsContainer');
+  const footer = document.getElementById('cartFooter');
+  const subtotalEl = document.getElementById('cartSubtotal');
+  const giftSection = document.getElementById('giftPackagingSection');
+
+  if (countEl) countEl.textContent = cart.length;
+  if (drawerCountEl) drawerCountEl.textContent = `${cart.length} Items`;
+
+  if (!container) return;
+
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div class="empty-drawer">
+        <span class="empty-icon">👜</span>
+        <h4>Your bag is currently empty</h4>
+        <p>Explore our handcrafted Sambalpuri bags and add your favorites!</p>
+        <button class="btn btn-primary" onclick="closeDrawer()">Browse Collection</button>
+      </div>
+    `;
+    if (giftSection) giftSection.style.display = 'none';
+    if (footer) footer.style.display = 'none';
+    return;
+  }
+
+  if (giftSection) giftSection.style.display = 'block';
+  if (footer) footer.style.display = 'block';
+
+  let itemsTotal = 0;
+  container.innerHTML = cart.map((item, idx) => {
+    itemsTotal += item.price;
+    return `
+      <div class="drawer-item">
+        <img src="${item.image}" alt="${item.name}" class="drawer-item-img">
+        <div class="drawer-item-details">
+          <h4 class="drawer-item-title">${item.name}</h4>
+          <p class="drawer-item-motif">${item.motif}</p>
+          <div class="drawer-item-price">${formatPrice(item.price)}</div>
+          <button class="drawer-item-remove" onclick="removeFromCart(${idx})">Remove</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const giftPriceInr = isGiftPackagingSelected ? (GIFT_PACKAGING ? GIFT_PACKAGING.priceInr : 199) : 0;
+  const finalTotalInr = itemsTotal + giftPriceInr;
+
+  if (subtotalEl) {
+    subtotalEl.textContent = formatPrice(finalTotalInr);
+  }
+
+  // Setup WhatsApp & DM Order links with Gift Note integration
+  const checkoutWhatsAppBtn = document.getElementById('checkoutWhatsAppBtn');
+  const checkoutDMBtn = document.getElementById('checkoutDMBtn');
+
+  const bagSummary = cart.map(item => `• ${item.name} (${formatPrice(item.price)})`).join('%0A');
+  let giftSummary = '';
+  if (isGiftPackagingSelected) {
+    giftSummary = `%0A%0A🎁 Gift Packaging Included: +${formatPrice(giftPriceInr)}` +
+      `%0A• Recipient: ${giftRecipient.trim() || 'Not specified'}` +
+      `%0A• Handwritten Note: "${giftMessage.trim() || 'Handcrafted with love'}"`;
+  }
+
+  const waMsg = `Hi SambalKe team! I would like to place an order from your website:%0A%0A${bagSummary}${giftSummary}%0A%0AEstimated Total: ${formatPrice(finalTotalInr)} (${currentCurrency})%0A%0ACan you confirm availability and international/domestic shipping details?`;
+
+  if (checkoutWhatsAppBtn) {
+    checkoutWhatsAppBtn.onclick = () => {
+      window.open(`https://wa.me/919876543210?text=${waMsg}`, '_blank');
+    };
+  }
+
+  if (checkoutDMBtn) {
+    checkoutDMBtn.onclick = () => {
+      window.open(`https://www.instagram.com/sambal.ke/`, '_blank');
+    };
+  }
+}
+
+// ==========================================================================
+// 7. Drawers & Navigation Handlers
+// ==========================================================================
+function setupDrawers() {
+  const backdrop = document.getElementById('drawerBackdrop');
+  const cartDrawer = document.getElementById('cartDrawer');
+  const wishlistDrawer = document.getElementById('wishlistDrawer');
+
+  const cartToggleBtn = document.getElementById('cartToggleBtn');
+  const wishlistToggleBtn = document.getElementById('wishlistToggleBtn');
+  const closeCartBtn = document.getElementById('closeCartDrawerBtn');
+  const closeWishlistBtn = document.getElementById('closeWishlistDrawerBtn');
+
+  if (cartToggleBtn) cartToggleBtn.onclick = openCartDrawer;
+  if (wishlistToggleBtn) wishlistToggleBtn.onclick = openWishlistDrawer;
+  if (closeCartBtn) closeCartBtn.onclick = closeDrawer;
+  if (closeWishlistBtn) closeWishlistBtn.onclick = closeDrawer;
+  if (backdrop) backdrop.onclick = closeDrawer;
+
+  // Mobile menu toggle
+  const mobileBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.getElementById('navLinks');
+  if (mobileBtn && navLinks) {
+    mobileBtn.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+  }
+}
+
+function openCartDrawer() {
+  closeDrawer();
+  const backdrop = document.getElementById('drawerBackdrop');
+  const drawer = document.getElementById('cartDrawer');
+  if (backdrop) backdrop.classList.add('active');
+  if (drawer) drawer.classList.add('open');
+}
+
+function openWishlistDrawer() {
+  closeDrawer();
+  updateWishlistUI();
+  const backdrop = document.getElementById('drawerBackdrop');
+  const drawer = document.getElementById('wishlistDrawer');
+  if (backdrop) backdrop.classList.add('active');
+  if (drawer) drawer.classList.add('open');
+}
+
+function closeDrawer() {
+  const backdrop = document.getElementById('drawerBackdrop');
+  const cartDrawer = document.getElementById('cartDrawer');
+  const wishlistDrawer = document.getElementById('wishlistDrawer');
+  if (backdrop) backdrop.classList.remove('active');
+  if (cartDrawer) cartDrawer.classList.remove('open');
+  if (wishlistDrawer) wishlistDrawer.classList.remove('open');
+}
+
+// ==========================================================================
+// 8. Interactive Customization Configurator
+// ==========================================================================
+function setupConfigurator() {
+  const silhouetteBtns = document.querySelectorAll('#silhouetteOptions .chip');
+  const motifBtns = document.querySelectorAll('#motifOptions .motif-chip');
+  const strapBtns = document.querySelectorAll('#strapOptions .chip');
+
+  const previewImg = document.getElementById('customPreviewImg');
+  const colorIndicator = document.getElementById('customColorIndicator');
+  const titleEl = document.getElementById('customSummaryTitle');
+  const motifEl = document.getElementById('customSummaryMotif');
+  const strapEl = document.getElementById('customSummaryStrap');
+  const priceEl = document.getElementById('customSummaryPrice');
+  const sendBtn = document.getElementById('sendCustomWhatsAppBtn');
+
+  // Silhouette Handler - Changes the bag shape while preserving the selected color
+  silhouetteBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      silhouetteBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      customConfig.silhouette = btn.dataset.val;
+      customConfig.price = parseInt(btn.dataset.price, 10);
+
+      // Look up the exact image for this silhouette and currently chosen motif
+      customConfig.image = getCustomConfigImage(customConfig.silhouette, customConfig.motif);
+      if (previewImg) {
+        previewImg.classList.add('switching');
+        setTimeout(() => {
+          previewImg.src = customConfig.image;
+          previewImg.classList.remove('switching');
+        }, 120);
+      }
+      updateConfigSummary();
+    });
+  });
+
+  // Motif / Color Handler - Changes the color while KEEPING THE CURRENT SILHOUETTE!
+  motifBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      motifBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      customConfig.motif = btn.dataset.motif;
+      customConfig.color = btn.dataset.color;
+
+      // Look up the image for the CURRENT silhouette with the NEW color!
+      customConfig.image = getCustomConfigImage(customConfig.silhouette, customConfig.motif);
+      if (previewImg) {
+        previewImg.classList.add('switching');
+        setTimeout(() => {
+          previewImg.src = customConfig.image;
+          previewImg.classList.remove('switching');
+        }, 120);
+      }
+      updateConfigSummary();
+    });
+  });
+
+  // Strap Handler
+  strapBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      strapBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      customConfig.strap = btn.dataset.strap;
+      updateConfigSummary();
+    });
+  });
+
+  function updateConfigSummary() {
+    let finalPrice = customConfig.price;
+    if (customConfig.strap.includes('Dual')) finalPrice += 300;
+
+    if (titleEl) titleEl.textContent = customConfig.silhouette;
+    if (motifEl) motifEl.textContent = customConfig.motif;
+    if (strapEl) strapEl.textContent = customConfig.strap;
+    if (priceEl) priceEl.textContent = formatPrice(finalPrice);
+    if (colorIndicator) colorIndicator.style.background = customConfig.color;
+  }
+
+  if (sendBtn) {
+    sendBtn.addEventListener('click', () => {
+      let finalPrice = customConfig.price;
+      if (customConfig.strap.includes('Dual')) finalPrice += 300;
+
+      const msg = `Hi SambalKe Studio! 👋 I would like to customize a handcrafted bag with the following details:%0A%0A` +
+        `• Silhouette: ${customConfig.silhouette}%0A` +
+        `• Handloom Motif: ${customConfig.motif}%0A` +
+        `• Strap Finish: ${customConfig.strap}%0A` +
+        `• Estimated Quote: ${formatPrice(finalPrice)} (${currentCurrency})%0A%0A` +
+        `Could you share the available fabric cuts and delivery timeline?`;
+
+      window.open(`https://wa.me/919876543210?text=${msg}`, '_blank');
+    });
+  }
+
+  // Initial display format
+  updateConfigSummary();
+}
+
+// ==========================================================================
+// 9. Modals: Product Detail Quick View & Reel Player
+// ==========================================================================
+function openProductModal(prodId) {
+  const prod = PRODUCTS_DATA.find(p => p.id === prodId);
+  if (!prod) return;
+
+  const modal = document.getElementById('productModal');
+  const content = document.getElementById('modalProductContent');
+  if (!modal || !content) return;
+
+  const isWishlisted = wishlist.has(prod.id);
+  const discount = Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100);
+
+  content.innerHTML = `
+    <div class="modal-img-col">
+      <img src="${prod.image}" alt="${prod.name}">
+    </div>
+    <div class="modal-info-col">
+      <div class="modal-badge-row">
+        <span class="product-badge" style="position: static;">${prod.tag}</span>
+        <span class="product-origin">${prod.origin}</span>
+      </div>
+
+      <h2 class="modal-title">${prod.name}</h2>
+      <p class="modal-motif">${prod.motif} • ${prod.fabric}</p>
+
+      <div class="modal-price-row">
+        <span class="current-price" style="font-size: 1.75rem;">${formatPrice(prod.price)}</span>
+        <span class="original-price" style="font-size: 1.15rem;">${formatPrice(prod.originalPrice)}</span>
+        <span class="discount-badge">${discount}% OFF</span>
+      </div>
+
+      <p class="modal-desc">${prod.description}</p>
+
+      <div class="modal-spec-grid">
+        <div class="spec-item">
+          <strong>Dimensions</strong>
+          <span>${prod.dimensions}</span>
+        </div>
+        <div class="spec-item">
+          <strong>Fabric & Weave</strong>
+          <span>${prod.fabric}</span>
+        </div>
+        <div class="spec-item">
+          <strong>Care / Handling</strong>
+          <span>Handled with Love (Sambhal Ke)</span>
+        </div>
+        <div class="spec-item">
+          <strong>Weaver Impact</strong>
+          <span>Direct Fair Trade Support</span>
+        </div>
+      </div>
+
+      <ul class="modal-highlights">
+        ${prod.highlights.map(h => `<li>${h}</li>`).join('')}
+      </ul>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" style="flex: 1;" onclick="addToCart('${prod.id}'); closeProductModal();">
+          Add to Bag
+        </button>
+        <a href="https://wa.me/919876543210?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(prod.name)}%20(${encodeURIComponent(formatPrice(prod.price))})." 
+           target="_blank" rel="noopener" class="btn btn-whatsapp">
+          Order on WhatsApp
+        </a>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add('active');
+}
+
+function closeProductModal() {
+  const modal = document.getElementById('productModal');
+  if (modal) modal.classList.remove('active');
+}
+
+function openReelModal(reelId) {
+  const reel = REELS_DATA.find(r => r.id === reelId);
+  if (!reel) return;
+
+  const modal = document.getElementById('reelModal');
+  const content = document.getElementById('reelModalContent');
+  if (!modal || !content) return;
+
+  content.innerHTML = `
+    <div class="reel-modal-video-wrap">
+      <img src="${reel.image}" alt="${reel.title}">
+      <div class="reel-play-sim">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      <div style="position: absolute; bottom: 15px; left: 15px; right: 15px; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; background: rgba(0,0,0,0.5); padding: 0.5rem 0.8rem; border-radius: var(--radius-full);">
+        <span>🎵 ${reel.sound}</span>
+        <span style="color: #FFD700;">★ Trending</span>
+      </div>
+    </div>
+    <div class="reel-modal-caption-area">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <img src="images/brand_logo.jpg" style="width: 28px; height: 28px; border-radius: 50%;" alt="SambalKe">
+        <strong style="font-size: 0.9rem;">@sambal.ke</strong>
+        <span style="color: #A8A29E; font-size: 0.75rem;">• Original Reel</span>
+      </div>
+      <p class="reel-modal-caption">${reel.caption}</p>
+      
+      <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+        <a href="${BRAND_DATA.instagramUrl}" target="_blank" rel="noopener" class="btn btn-secondary" style="flex: 1; padding: 0.6rem; font-size: 0.85rem;">
+          View on Instagram
+        </a>
+        <a href="#collection" class="btn btn-primary" style="flex: 1; padding: 0.6rem; font-size: 0.85rem;" onclick="closeReelModal()">
+          Shop This Collection
+        </a>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add('active');
+}
+
+function closeReelModal() {
+  const modal = document.getElementById('reelModal');
+  if (modal) modal.classList.remove('active');
+}
+
+// Close modals when clicking outside
+window.addEventListener('click', (e) => {
+  const productModal = document.getElementById('productModal');
+  const reelModal = document.getElementById('reelModal');
+  if (e.target === productModal) closeProductModal();
+  if (e.target === reelModal) closeReelModal();
+});

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SambalKe — Sambalpuri, Reimagined | Handcrafted Artisanal Bags</title>
+  <meta name="description" content="SambalKe crafts modern handbags woven in authentic Sambalpuri Bandha Ikat textiles. Rooted in Odisha, made for the modern you.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <aside class="announcement-bar">
+    <div class="announcement-content">
+      <span>✨ <strong>Sambalpuri, Reimagined.</strong> Modern Handbags • Handmade with Love in Odisha</span>
+      <span class="announcement-divider">•</span>
+      <span>📦 Delivery Across India & Worldwide</span>
+      <span class="announcement-divider">•</span>
+      <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="announcement-link">Follow @sambal.ke on Instagram ↗</a>
+    </div>
+  </aside>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand-logo">
+        <img src="images/brand_logo.jpg" alt="SambalKe Logo" class="brand-icon">
+        <div class="brand-text-wrap">
+          <span class="brand-name">Sambal<span>Ke</span></span>
+          <span class="brand-sub">Sambalpuri, Reimagined</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#collection" class="nav-link">Collection</a>
+        <a href="#customise" class="nav-link">Customise</a>
+        <a href="#reels" class="nav-link">Trending Reels <span class="nav-badge">Hot</span></a>
+        <a href="#heritage" class="nav-link">Our Story</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Currency Selector -->
+        <div class="currency-picker-wrap">
+          <select id="currencySelector" class="currency-select" aria-label="Select Currency">
+            <option value="INR" selected>₹ INR</option>
+            <option value="USD">$ USD</option>
+          </select>
+        </div>
+
+        <button id="searchToggleBtn" class="icon-btn" aria-label="Search Collection">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+
+        <button id="wishlistToggleBtn" class="icon-btn" aria-label="View Wishlist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="badge-count" id="wishlistCount">0</span>
+        </button>
+
+        <button id="cartToggleBtn" class="icon-btn bag-btn" aria-label="View Bag">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="badge-count" id="cartCount">0</span>
+        </button>
+
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="ig-btn" aria-label="Visit Instagram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          <span>@sambal.ke</span>
+        </a>
+
+        <button class="mobile-toggle" id="mobileMenuBtn" aria-label="Toggle Navigation">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Search Bar -->
+    <div class="search-drawer" id="searchDrawer">
+      <div class="search-inner">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Search by name, motif (Passapalli, Konark, Jaal), or style..." autocomplete="off">
+        <button id="clearSearchBtn" class="clear-btn">&times;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span>Authentic Sambalpuri Bandha • Western Odisha Handlooms</span>
+        </div>
+        <h1 class="hero-title">
+          Some love stories are written in the stars.<br>
+          <em>Ours are woven in Sambalpuri threads.</em>
+        </h1>
+        <p class="hero-description">
+          From the sacred wooden looms of Bargarh to statement handbags that command the spotlight. Discover modern crescent hobos, power-dressing work totes, and festive potlis crafted with generational artisan pride.
+        </p>
+
+
+        <div class="hero-pills">
+          <div class="pill-item">
+            <span class="pill-icon">🪡</span>
+            <div>
+              <strong>800+ Yrs Craft</strong>
+              <span>Ancient Bandha Ikat</span>
+            </div>
+          </div>
+          <div class="pill-item">
+            <span class="pill-icon">🌿</span>
+            <div>
+              <strong>Pure Handloom</strong>
+              <span>Zero fast-fashion guilt</span>
+            </div>
+          </div>
+          <div class="pill-item">
+            <span class="pill-icon">🏛️</span>
+            <div>
+              <strong>Bargarh, Odisha</strong>
+              <span>Artisan-direct fair wages</span>
+            </div>
+          </div>
+          <div class="pill-item">
+            <span class="pill-icon">👜</span>
+            <div>
+              <strong>Modern Silhouettes</strong>
+              <span>Crescents, Totes & Potlis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-card-stack">
+          <div class="hero-image-card main-card">
+            <img src="images/prod_red_velvet.jpg" alt="SambalKe Red Velvet Lattice Crescent Hobo" id="heroFeaturedImg">
+            <div class="hero-card-glass">
+              <span class="card-tag">Signature Drop</span>
+              <h3 class="card-title">Red Velvet Lattice</h3>
+              <p class="card-sub">Passapalli Cotton-Silk • Bargarh Weave</p>
+              <div class="card-bottom">
+                <span class="card-price">₹3,499</span>
+                <button class="card-action-btn" onclick="openProductModal('prod-1')">View Piece</button>
+              </div>
+            </div>
+          </div>
+          <div class="hero-mini-badge float-top">
+            <span class="star-icon">★</span> 4.9/5 from 200+ Bag Lovers
+          </div>
+          <div class="hero-mini-badge float-bottom">
+            <span>❤️ Handcrafted with Love in Odisha</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Handbag Collection Section -->
+  <section class="collection-section" id="collection">
+    <div class="section-container">
+      <div class="section-header-split">
+        <div>
+          <span class="sub-title-badge">Curated Handloom Luxury</span>
+          <h2 class="section-title">The Handbag Collection</h2>
+          <p class="section-desc">Hand-tied Bandha motifs, textured cotton-silks, and ergonomic silhouettes designed to hold what matters most.</p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs" id="filterTabs">
+          <button class="filter-tab active" data-filter="all">All Bags (9)</button>
+          <button class="filter-tab" data-filter="crescent">Crescent Hobos</button>
+          <button class="filter-tab" data-filter="work">Work & Totes</button>
+          <button class="filter-tab" data-filter="festive">Festive & Potlis</button>
+          <button class="filter-tab" data-filter="bestseller">Bestsellers</button>
+        </div>
+      </div>
+
+      <!-- Active Filter Banner & Product Count -->
+      <div class="catalog-status-bar">
+        <span id="productResultsCount">Showing 9 handcrafted pieces</span>
+        <div class="sort-wrap">
+          <label for="sortSelect">Sort By:</label>
+          <select id="sortSelect">
+            <option value="featured">Featured Curations</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="products-grid" id="productsContainer">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Customization Configurator -->
+  <section class="customise-section" id="customise">
+    <div class="section-container">
+      <div class="custom-card-wrapper">
+        <div class="custom-header text-center">
+          <span class="sub-title-badge">Bespoke Handcrafted Luxury</span>
+          <h2 class="section-title">Design Your Custom SambalKe</h2>
+          <p class="section-desc">
+            Love a specific motif? Need a custom strap drop, laptop padding, or a coordinated festive potli? Build your dream bag below and connect directly with our studio team on WhatsApp.
+          </p>
+        </div>
+
+        <div class="configurator-grid">
+          <!-- Controls Column -->
+          <div class="config-controls">
+            <!-- Step 1: Silhouette -->
+            <div class="config-group">
+              <label class="config-label">
+                <span class="step-num">1</span> Select Bag Silhouette
+              </label>
+              <div class="option-chips" id="silhouetteOptions">
+                <button class="chip active" data-val="Crescent Hobo" data-price="3499">
+                  <strong>Crescent Hobo</strong>
+                  <span>Everyday ergonomic curve</span>
+                </button>
+                <button class="chip" data-val="Konark Work Tote" data-price="4499">
+                  <strong>Konark Work Tote</strong>
+                  <span>Padded 14" laptop fit</span>
+                </button>
+                <button class="chip" data-val="Festive Potli" data-price="2199">
+                  <strong>Festive Potli</strong>
+                  <span>Drawstring & zari latkans</span>
+                </button>
+                <button class="chip" data-val="Everyday Sling" data-price="2899">
+                  <strong>Compact Sling</strong>
+                  <span>Hands-free day bag</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2: Weave Motif -->
+            <div class="config-group">
+              <label class="config-label">
+                <span class="step-num">2</span> Select Handloom Motif
+              </label>
+              <div class="motif-chips" id="motifOptions">
+                <button class="motif-chip active" data-motif="Passapalli Red Velvet" data-color="#965559">
+                  <span class="swatch" style="background: #965559;"></span>
+                  <span>Passapalli Red Velvet</span>
+                </button>
+                <button class="motif-chip" data-motif="Matcha Moss Green" data-color="#96a871">
+                  <span class="swatch" style="background: #96a871;"></span>
+                  <span>Matcha Moss Green</span>
+                </button>
+                <button class="motif-chip" data-motif="Konark Heritage Wheel" data-color="#b88773">
+                  <span class="swatch" style="background: #b88773;"></span>
+                  <span>Konark Heritage Wheel</span>
+                </button>
+                <button class="motif-chip" data-motif="Regal Bloom Fuchsia" data-color="#b68597">
+                  <span class="swatch" style="background: #b68597;"></span>
+                  <span>Regal Bloom Fuchsia</span>
+                </button>
+                <button class="motif-chip" data-motif="Blueberry Indigo Wheel" data-color="#2c3e50">
+                  <span class="swatch" style="background: #2c3e50;"></span>
+                  <span>Blueberry Indigo Wheel</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 3: Strap & Hardware -->
+            <div class="config-group">
+              <label class="config-label">
+                <span class="step-num">3</span> Strap & Finish
+              </label>
+              <div class="option-chips" id="strapOptions">
+                <button class="chip active" data-strap="Matching Handloom Bandha Strap">
+                  <strong>Matching Handloom Strap</strong>
+                  <span>100% woven aesthetic</span>
+                </button>
+                <button class="chip" data-strap="Adjustable Vegan Leather Strap">
+                  <strong>Adjustable Vegan Leather</strong>
+                  <span>Durable structured feel</span>
+                </button>
+                <button class="chip" data-strap="Dual Convertible Combo">
+                  <strong>Dual Strap Combo</strong>
+                  <span>Shoulder + Crossbody (+₹300)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview & Summary Column -->
+          <div class="config-preview-card">
+            <div class="preview-badge">Custom Studio Configuration</div>
+            <div class="preview-visual">
+              <img src="images/prod_red_velvet.jpg" alt="Custom Preview" id="customPreviewImg">
+              <div class="preview-motif-overlay" id="customColorIndicator"></div>
+            </div>
+
+            <div class="preview-summary">
+              <h3 id="customSummaryTitle">Crescent Hobo</h3>
+              <p class="summary-motif">Motif: <span id="customSummaryMotif">Passapalli Red Velvet</span></p>
+              <p class="summary-strap">Strap: <span id="customSummaryStrap">Matching Handloom Bandha Strap</span></p>
+              <div class="summary-price-wrap">
+                <span class="price-label">Estimated Artisan Price:</span>
+                <span class="price-val" id="customSummaryPrice">₹3,499</span>
+              </div>
+            </div>
+
+            <button id="sendCustomWhatsAppBtn" class="btn btn-whatsapp-full">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.668-.699c.97.531 1.77.82 2.792.82 3.183 0 5.77-2.587 5.77-5.767 0-3.182-2.587-5.768-5.77-5.768zm0 10.354c-.934 0-1.743-.274-2.457-.741l-.176-.115-1.579.414.421-1.54-.122-.194c-.516-.819-.789-1.564-.788-2.41 0-2.527 2.056-4.583 4.583-4.583 2.528 0 4.584 2.056 4.584 4.583 0 2.528-2.056 4.584-4.583 4.584z"/></svg>
+              Send Custom Order Request via WhatsApp
+            </button>
+            <p class="custom-note">Our studio connects within 2-4 hours to confirm weave swatches and sizing!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Reels Showcase -->
+  <section class="reels-section" id="reels">
+    <div class="section-container">
+      <div class="section-header text-center">
+        <div class="sub-title-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"/></svg>
+          As Seen On Instagram
+        </div>
+        <h2 class="section-title">Trending Reels & Cultural Drops</h2>
+        <p class="section-desc">
+          Stop scrolling and experience how traditional Odisha handlooms meet fearless modern fashion. Click any reel to watch the story, hear the soundtrack, and order the piece!
+        </p>
+      </div>
+
+      <div class="reels-grid" id="reelsContainer">
+        <!-- Injected via JavaScript from REELS_DATA -->
+      </div>
+
+      <div class="reels-footer">
+        <p>Want to see all behind-the-scenes weaving videos & artisan drops?</p>
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="btn btn-outline">
+          Follow @sambal.ke on Instagram
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Heritage & Meaning Section -->
+  <section class="heritage-section" id="heritage">
+    <div class="section-container">
+      <div class="heritage-grid">
+        <div class="heritage-image-column">
+          <div class="heritage-media-wrap">
+            <img src="images/product_6.jpg" alt="Artisan weaving Sambalpuri Ikat" class="artisan-img">
+            <div class="heritage-badge-card">
+              <h4>Bargarh, Odisha</h4>
+              <p>Known as the premier handloom hub of India. Every metre requires up to 14 days of tie-and-dye preparation.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="heritage-text-column">
+          <span class="sub-title-badge">The Heart of Our Brand</span>
+          <h2 class="heritage-title">
+            The Story Behind the Name: <span>SambalKe</span>
+          </h2>
+          <p class="heritage-lead">
+            A playful yet profound confluence of two identities: <strong>"Sambal"</strong> honoring the historic Sambalpuri Bandha heritage of Odisha, and <strong>"Sambhal Ke"</strong> — the gentle reminder to cherish, carry with pride, and handle with enduring love.
+          </p>
+
+          <div class="story-points">
+            <div class="point-item">
+              <div class="point-number">01</div>
+              <div class="point-info">
+                <h3>Bandha Kala (Double Ikat)</h3>
+                <p>Unlike surface prints, the threads are tie-dyed in intricate mathematical calculations prior to weaving. The colors and motifs become part of the fabric's soul — they never fade.</p>
+              </div>
+            </div>
+
+            <div class="point-item">
+              <div class="point-number">02</div>
+              <div class="point-info">
+                <h3>Sacred Motifs of Western Odisha</h3>
+                <p>From the checkered Passapalli (representing ancient royal game courts) to the Konark Chakra (the Wheel of the Sun Temple) and temple spires (Kumbha).</p>
+              </div>
+            </div>
+
+            <div class="point-item">
+              <div class="point-number">03</div>
+              <div class="point-info">
+                <h3>Fulfilling an Artisan's Dream</h3>
+                <p>Every bag you carry directly funds generational weaver families in Bargarh, ensuring this 800-year-old Indian artistic marvel thrives in the modern global era.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="heritage-action">
+            <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="btn btn-primary">
+              Watch Weaving Stories on Instagram
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Community & Reviews Wall -->
+  <section class="reviews-section" id="about">
+    <div class="section-container">
+      <div class="section-header text-center">
+        <span class="sub-title-badge">Words of Love</span>
+        <h2 class="section-title">Carried by Modern Women Everywhere</h2>
+        <p class="section-desc">From corporate offices to festive family gatherings, here is how our community styles their SambalKe bags.</p>
+      </div>
+
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"I carried the Konark Chakra tote to my client presentation and received four compliments before lunch! It fits my 14\" MacBook comfortably while bringing a deep sense of cultural pride."</p>
+          <div class="reviewer">
+            <strong>Ananya Mohapatra</strong>
+            <span>Product Lead, Bengaluru • Verified Buyer</span>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"The Red Velvet Lattice crescent hobo is pure art. You can feel the texture of the Sambalpuri weave. It’s light, roomy, and completely different from typical store bags!"</p>
+          <div class="reviewer">
+            <strong>Pooja Sen</strong>
+            <span>Creative Director, Mumbai • Verified Buyer</span>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p class="review-text">"Ordered the Regal Bloom bag after seeing their reel! The fuchsia floral handloom is stunning in sunlight. Also loved that SambalKe supports the weavers directly in Bargarh."</p>
+          <div class="reviewer">
+            <strong>Rupali Das</strong>
+            <span>Fashion Enthusiast, Bhubaneswar • Verified Buyer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Instagram Live Community Grid -->
+  <section class="ig-feed-section">
+    <div class="section-container">
+      <div class="ig-header">
+        <div>
+          <h3>Follow Our Artisan Journey</h3>
+          <p>Tag <strong>@sambal.ke</strong> or use <strong>#SambalKe</strong> to be featured on our page</p>
+        </div>
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="btn btn-outline">
+          Follow @sambal.ke
+        </a>
+      </div>
+
+      <div class="ig-grid" id="igGrid">
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="ig-item"><img src="images/product_1.jpg" alt="SambalKe reel"><div class="ig-overlay"><span>View Reel ↗</span></div></a>
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="ig-item"><img src="images/product_2.jpg" alt="SambalKe bag"><div class="ig-overlay"><span>View Reel ↗</span></div></a>
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="ig-item"><img src="images/product_3.jpg" alt="SambalKe work bag"><div class="ig-overlay"><span>View Reel ↗</span></div></a>
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="ig-item"><img src="images/product_4.jpg" alt="SambalKe collection"><div class="ig-overlay"><span>View Reel ↗</span></div></a>
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="ig-item"><img src="images/product_5.jpg" alt="SambalKe matcha bag"><div class="ig-overlay"><span>View Reel ↗</span></div></a>
+        <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="ig-item"><img src="images/product_6.jpg" alt="SambalKe bestseller"><div class="ig-overlay"><span>View Reel ↗</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="section-container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="images/brand_logo.jpg" alt="SambalKe" class="footer-icon">
+            <span class="footer-name">Sambal<span>Ke</span></span>
+          </div>
+          <p class="footer-bio">
+            Sambalpuri, reimagined. Handcrafted modern bags rooted in Odisha, crafted for the modern you. Fulfilling the dreams of master weavers of Bargarh with every thread.
+          </p>
+          <div class="footer-socials">
+            <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"/></svg>
+              @sambal.ke
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Handbag Collections</h4>
+          <ul>
+            <li><a href="#collection">Crescent Hobo Collection</a></li>
+            <li><a href="#collection">Konark Chakra Work Totes</a></li>
+            <li><a href="#collection">Festive Bandha Potlis</a></li>
+            <li><a href="#collection">Hirak Arc Luxury</a></li>
+            <li><a href="#customise">Custom Bespoke Orders</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Artisan & Heritage</h4>
+          <ul>
+            <li><a href="#heritage">The Bandha Weaving Craft</a></li>
+            <li><a href="#heritage">Bargarh Weaver Guild</a></li>
+            <li><a href="#heritage">Sustainable Handlooms</a></li>
+            <li><a href="#about">Customer Love & Reviews</a></li>
+            <li><a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener">Instagram Reels Archive</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Direct Studio Orders</h4>
+          <p class="footer-contact-p">Have a special custom order or gifting inquiry? Reach our studio team:</p>
+          <a href="https://wa.me/919876543210?text=Hi%20SambalKe,%20I%20would%20like%20to%20place%20an%20order." target="_blank" rel="noopener" class="footer-whatsapp-link">
+            <span>💬 WhatsApp Studio: +91 98765 43210</span>
+          </a>
+          <a href="https://www.instagram.com/sambal.ke/" target="_blank" rel="noopener" class="footer-whatsapp-link">
+            <span>📸 Instagram DM: @sambal.ke</span>
+          </a>
+          <span class="secure-badge">🛡️ 100% Genuine Handloom Guarantee</span>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 SambalKe. All Rights Reserved. Handcrafted with love in Odisha.</p>
+        <p class="footer-wordplay">Sambal (Our Heritage) + Sambhal Ke (Handled with Care) ❤️</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Shopping / Inquiry Bag Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <h3>Your SambalKe Bag</h3>
+        <span class="drawer-count-badge" id="cartDrawerCount">0 Items</span>
+      </div>
+      <button class="drawer-close" id="closeCartDrawerBtn">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="cartItemsContainer">
+      <!-- Items dynamically injected -->
+      <div class="empty-drawer">
+        <span class="empty-icon">👜</span>
+        <h4>Your bag is currently empty</h4>
+        <p>Explore our handcrafted Sambalpuri bags and add your favorites!</p>
+        <a href="#collection" class="btn btn-primary" onclick="closeDrawer()">Browse Collection</a>
+      </div>
+    </div>
+
+    <!-- Gift Packaging & Personalization -->
+    <div class="drawer-gift-section" id="giftPackagingSection" style="display: none;">
+      <div class="gift-box-card">
+        <label class="gift-toggle-label">
+          <input type="checkbox" id="giftToggleCheckbox">
+          <span class="gift-icon">🎁</span>
+          <div class="gift-label-text">
+            <strong>Send as a Gift (<span id="giftPriceDisplay">+₹199</span>)</strong>
+            <span>Rigid keepsake box, gold ribbon & artisan handwritten card</span>
+          </div>
+        </label>
+        <div class="gift-details-form" id="giftDetailsForm" style="display: none;">
+          <input type="text" id="giftRecipientInput" placeholder="Recipient's Name (e.g. Ananya)" class="gift-input">
+          <textarea id="giftMessageInput" placeholder="Personalized message to be hand-written on artisan card..." rows="2" class="gift-input"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer" id="cartFooter" style="display: none;">
+      <div class="drawer-subtotal">
+        <span>Estimated Total:</span>
+        <strong id="cartSubtotal">₹0</strong>
+      </div>
+      <p class="drawer-help-text">Direct artisan order. We confirm fabric availability and ship right away!</p>
+      <button id="checkoutWhatsAppBtn" class="btn btn-whatsapp-full">
+        Complete Order on WhatsApp
+      </button>
+      <button id="checkoutDMBtn" class="btn btn-outline-full">
+        Order via Instagram DM (@sambal.ke)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Slide-Over Wishlist Drawer -->
+  <aside class="drawer" id="wishlistDrawer">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <h3>Saved Favorites</h3>
+        <span class="drawer-count-badge" id="wishlistDrawerCount">0 Items</span>
+      </div>
+      <button class="drawer-close" id="closeWishlistDrawerBtn">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="wishlistItemsContainer">
+      <!-- Items dynamically injected -->
+      <div class="empty-drawer">
+        <span class="empty-icon">❤️</span>
+        <h4>No saved bags yet</h4>
+        <p>Click the heart icon on any handbag to save it to your wishlist.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Product Quick View Modal -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeProductModal()">&times;</button>
+      <div class="modal-grid" id="modalProductContent">
+        <!-- Rendered by openProductModal(id) -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Reel Preview Modal -->
+  <div class="modal-backdrop" id="reelModal">
+    <div class="modal-reel-card">
+      <button class="modal-close" onclick="closeReelModal()">&times;</button>
+      <div class="reel-modal-body" id="reelModalContent">
+        <!-- Rendered by openReelModal(id) -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Floating WhatsApp Studio Chat Pill -->
+  <aside class="floating-wa-pill" id="floatingWaPill">
+    <a href="https://wa.me/919876543210?text=Hi%20SambalKe%20Studio!%20👋%20I'm%20browsing%20your%20website%20and%20had%20a%20question%20about%20ordering%20a%20handcrafted%20bag." 
+       target="_blank" rel="noopener" class="wa-pill-link" aria-label="Chat with Artisan Studio on WhatsApp">
+      <div class="wa-pill-avatar">
+        <img src="images/brand_logo.jpg" alt="SambalKe Studio">
+        <span class="online-indicator"></span>
+      </div>
+      <div class="wa-pill-text">
+        <strong>Chat with Studio</strong>
+        <span>Replies in ~15 mins</span>
+      </div>
+      <div class="wa-pill-badge">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.668-.699c.97.531 1.77.82 2.792.82 3.183 0 5.77-2.587 5.77-5.767 0-3.182-2.587-5.768-5.77-5.768zm0 10.354c-.934 0-1.743-.274-2.457-.741l-.176-.115-1.579.414.421-1.54-.122-.194c-.516-.819-.789-1.564-.788-2.41 0-2.527 2.056-4.583 4.583-4.583 2.528 0 4.584 2.056 4.584 4.583 0 2.528-2.056 4.584-4.583 4.584z"/></svg>
+      </div>
+    </a>
+  </aside>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
