@@ -578,7 +578,7 @@ function updateLuluUI() {
   }
 
   if (waBtn) {
-    const tierName = isLuxe ? 'Luxe Tier (₹2,990)' : 'Premium Tier (₹2,490)';
+    const tierName = isLuxe ? `Luxe Tier (${formatPrice(2990)})` : `Premium Tier (${formatPrice(2490)})`;
     const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${tierName} - ${priceFormatted}). Could you confirm availability?`;
     waBtn.href = `https://wa.me/918971188019?text=${msg}`;
   }
@@ -911,6 +911,39 @@ function resetFilters() {
 // ==========================================================================
 // 3. Currency Selector Implementation
 // ==========================================================================
+function updateStaticCurrencyElements() {
+  const heroPrice = document.getElementById('heroCardPrice');
+  if (heroPrice) {
+    heroPrice.textContent = formatPrice(2990);
+  }
+
+  const chipLuxe = document.getElementById('luluChipLuxe');
+  if (chipLuxe) {
+    chipLuxe.innerHTML = `✨ Luxe Edition (16) • <span class="chip-price">${formatPrice(2990)}</span>`;
+  }
+
+  const chipPrem = document.getElementById('luluChipPremium');
+  if (chipPrem) {
+    chipPrem.innerHTML = `🌿 Premium Edition (20) • <span class="chip-price">${formatPrice(2490)}</span>`;
+  }
+
+  const giftPriceEl = document.getElementById('giftPriceDisplay');
+  if (giftPriceEl && typeof GIFT_PACKAGING !== 'undefined') {
+    giftPriceEl.textContent = `+${formatPrice(GIFT_PACKAGING.priceInr)}`;
+  }
+
+  const swatches = document.querySelectorAll('#luluSwatchContainer .swatch-circle');
+  if (typeof PRINTS_DATA !== 'undefined' && swatches.length > 0) {
+    swatches.forEach(btn => {
+      const p = PRINTS_DATA.find(item => item.id === btn.dataset.id);
+      if (p) {
+        const tierLabel = p.tier === 'luxe' ? 'Luxe • ' + formatPrice(p.price) : 'Premium • ' + formatPrice(p.price);
+        btn.title = `${p.name} (${tierLabel})`;
+      }
+    });
+  }
+}
+
 function setupCurrency() {
   const selector = document.getElementById('currencySelector');
   if (selector) {
@@ -920,6 +953,7 @@ function setupCurrency() {
     selector.addEventListener('change', (e) => {
       currentCurrency = e.target.value;
       saveState(STORAGE_KEYS.CURRENCY, currentCurrency);
+      updateStaticCurrencyElements();
       initProducts();
       updateLuluUI();
       initOtherProducts();
@@ -927,12 +961,20 @@ function setupCurrency() {
       updateCartUI();
       updateWishlistUI();
 
-      const giftPriceEl = document.getElementById('giftPriceDisplay');
-      if (giftPriceEl && typeof GIFT_PACKAGING !== 'undefined') {
-        giftPriceEl.textContent = `+${formatPrice(GIFT_PACKAGING.priceInr)}`;
+      // If Quick View modal is currently open, refresh it in new currency
+      const modal = document.getElementById('productModal');
+      if (modal && modal.classList.contains('active')) {
+        const currentTitle = modal.querySelector('.modal-title');
+        if (currentTitle && typeof PRINTS_DATA !== 'undefined') {
+          const matchingProd = PRINTS_DATA.find(p => p.name === currentTitle.textContent) || (typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA.find(p => p.name === currentTitle.textContent) : null);
+          if (matchingProd) openProductModal(matchingProd.id);
+        }
       }
     });
   }
+
+  // Ensure all static currency elements reflect restored currency on load
+  updateStaticCurrencyElements();
 }
 
 // ==========================================================================
@@ -1042,7 +1084,7 @@ function updateWishlistUI() {
         <div class="drawer-item-details" style="flex: 1; min-width: 0;">
           <div style="display: flex; gap: 0.35rem; align-items: center; margin-bottom: 0.2rem;">
             <span style="font-size: 0.68rem; font-weight: 700; color: ${isLuxe ? '#8C6203' : '#2F5A35'}; background: ${isLuxe ? '#FAF2DA' : '#EBF3EB'}; padding: 0.12rem 0.45rem; border-radius: var(--radius-full);">
-              ${isLuxe ? '✨ Luxe Tier (₹2,990)' : '🌿 Premium Tier (₹2,490)'}
+              ${isLuxe ? `✨ Luxe Tier (${formatPrice(2990)})` : `🌿 Premium Tier (${formatPrice(2490)})`}
             </span>
           </div>
           <h4 class="drawer-item-title" style="font-family: var(--font-serif); font-size: 0.95rem; margin-bottom: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary);">${item.name}</h4>
@@ -1421,7 +1463,7 @@ function openProductModal(prodId) {
             Choose From All 36 Weaves: <strong>${prod.motif.split('(')[0].trim()}</strong>
           </label>
           <span style="font-size: 0.75rem; font-weight: 700; color: ${prod.tier === 'luxe' ? '#8C6203' : '#2F5A35'}; background: ${prod.tier === 'luxe' ? '#FAF2DA' : '#EBF3EB'}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
-            ${prod.tier === 'luxe' ? '✨ Luxe Tier (₹2,990)' : '🌿 Premium Tier (₹2,490)'}
+            ${prod.tier === 'luxe' ? `✨ Luxe Tier (${formatPrice(2990)})` : `🌿 Premium Tier (${formatPrice(2490)})`}
           </span>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; max-height: 120px; overflow-y: auto; padding: 0.25rem;">
