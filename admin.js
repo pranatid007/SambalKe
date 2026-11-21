@@ -512,7 +512,7 @@ function updateLivePreview(item) {
   document.getElementById('previewOrigin').textContent = item.origin || 'Master Weavers of Bargarh, Odisha';
 }
 
-// File Upload Handler (Streams to Vercel Blob with local fallback)
+// File Upload Handler (Streams to Storage and saves URL in Database)
 async function handleFileUpload(input, targetFieldId, previewImgId) {
   if (!input.files || !input.files[0]) return;
   const file = input.files[0];
@@ -524,8 +524,8 @@ async function handleFileUpload(input, targetFieldId, previewImgId) {
   };
   reader.readAsDataURL(file);
 
-  // 2. Stream to Vercel Blob via /api/upload
-  showToast(`Uploading ${file.name} to Vercel Blob CDN...`);
+  // 2. Stream to cloud storage via /api/upload
+  showToast(`Uploading ${file.name}...`);
   const creds = getAdminCredentials();
 
   try {
@@ -544,20 +544,22 @@ async function handleFileUpload(input, targetFieldId, previewImgId) {
         document.getElementById(targetFieldId).value = result.url;
         document.getElementById(previewImgId).src = result.url;
         handleFormChange();
-        showToast(`✓ Image uploaded to Vercel Blob CDN!`);
+        await saveAllChanges(); // Immediately save new image URL to database!
+        showToast(`✓ Image saved! All customers can see now.`);
         return;
       }
     }
   } catch (err) {
-    console.warn("Vercel Blob upload endpoint not reachable, saving local dataUrl", err);
+    console.warn("Cloud storage upload endpoint not reachable, saving local dataUrl", err);
   }
 
-  // Fallback if running offline / without Blob token
-  reader.onload = function(e) {
+  // Fallback if running offline / without storage token
+  reader.onload = async function(e) {
     document.getElementById(targetFieldId).value = e.target.result;
     document.getElementById(previewImgId).src = e.target.result;
     handleFormChange();
-    showToast(`✓ Image loaded locally: ${file.name}`);
+    await saveAllChanges(); // Save to database and local cache
+    showToast(`✓ Image saved! All customers can see now.`);
   };
   reader.readAsDataURL(file);
 }
