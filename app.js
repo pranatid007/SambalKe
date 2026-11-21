@@ -2,6 +2,30 @@
 // SambalKe Official Application Logic
 // ==========================================================================
 
+// Check and apply custom admin overrides from localStorage if available
+(function checkAdminOverrides() {
+  try {
+    const customPrints = localStorage.getItem('sambalke_custom_prints');
+    if (customPrints && typeof PRINTS_DATA !== 'undefined') {
+      const parsed = JSON.parse(customPrints);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        PRINTS_DATA.length = 0;
+        parsed.forEach(p => PRINTS_DATA.push(p));
+      }
+    }
+    const customOther = localStorage.getItem('sambalke_custom_other_products');
+    if (customOther && typeof OTHER_PRODUCTS_DATA !== 'undefined') {
+      const parsedOther = JSON.parse(customOther);
+      if (Array.isArray(parsedOther) && parsedOther.length > 0) {
+        OTHER_PRODUCTS_DATA.length = 0;
+        parsedOther.forEach(p => OTHER_PRODUCTS_DATA.push(p));
+      }
+    }
+  } catch (err) {
+    console.warn("Could not load custom admin catalogue overrides", err);
+  }
+})();
+
 let activeCategory = 'all';
 let searchQuery = '';
 let currentSort = 'featured';

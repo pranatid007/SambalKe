@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SambalKe Studio Manager — Product & Catalogue Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="admin-navbar">
+    <div class="admin-nav-brand">
+      <img src="images/brand_logo.jpg" alt="SambalKe" class="admin-nav-logo">
+      <span class="admin-nav-title">SambalKe Studio Manager</span>
+      <span class="admin-badge">Admin Portal</span>
+    </div>
+
+    <div class="admin-nav-actions">
+      <a href="index.html" class="admin-btn admin-btn-outline" target="_blank" title="Open live customer storefront">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        View Storefront
+      </a>
+
+      <button class="admin-btn admin-btn-outline" onclick="resetToDefaults()" title="Revert all local modifications back to original data.js">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset to Defaults
+      </button>
+
+      <button class="admin-btn admin-btn-outline" onclick="exportDataJs()" title="Download updated data.js to commit to Git">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export data.js
+      </button>
+
+      <button class="admin-btn admin-btn-primary" onclick="saveAllChanges()" title="Save changes directly to browser local storage">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save Changes
+      </button>
+    </div>
+  </header>
+
+  <!-- Metrics Bar -->
+  <div class="admin-metrics-bar">
+    <div class="metric-item">
+      <span>Total Products:</span>
+      <strong id="metricTotal">45</strong>
+    </div>
+    <div class="metric-item">
+      <span>✨ Luxe Weaves (₹2,990):</span>
+      <strong id="metricLuxe">16</strong>
+    </div>
+    <div class="metric-item">
+      <span>🌿 Premium Weaves (₹2,490):</span>
+      <strong id="metricPremium">20</strong>
+    </div>
+    <div class="metric-item">
+      <span>👜 Other Product Lines:</span>
+      <strong id="metricOther">9</strong>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="admin-container">
+
+    <!-- Left Sidebar: Product List & Search -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-search-box">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search weaves by name, motif, id...">
+        </div>
+      </div>
+
+      <div class="sidebar-filters">
+        <button class="filter-chip active" data-filter="all">All Items</button>
+        <button class="filter-chip" data-filter="luxe">✨ Luxe</button>
+        <button class="filter-chip" data-filter="premium">🌿 Premium</button>
+        <button class="filter-chip" data-filter="other">👜 Other Lines</button>
+      </div>
+
+      <div class="sidebar-actions">
+        <span class="sidebar-count" id="sidebarCount">Showing 45 products</span>
+        <button class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.65rem; font-size: 0.78rem;" onclick="openAddProductModal()">
+          + Add Product
+        </button>
+      </div>
+
+      <ul class="product-list" id="productList">
+        <!-- Rendered dynamically via JavaScript -->
+      </ul>
+    </aside>
+
+    <!-- Right Main: Product Editor & Live Preview -->
+    <main class="admin-main">
+      <div class="editor-header">
+        <div class="editor-title-group">
+          <h2 id="activeProductNameDisplay">Select a product</h2>
+          <p id="activeProductIdDisplay">Choose any handbag from the left directory to modify</p>
+        </div>
+        <div>
+          <button class="admin-btn admin-btn-danger" onclick="deleteActiveProduct()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Delete Product
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        
+        <!-- Left: Form Controls -->
+        <div class="editor-form-col">
+
+          <!-- Core Details -->
+          <div class="editor-card">
+            <h3 class="editor-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Basic Information & Pricing
+            </h3>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="editTitle">Product Title / Weave Name</label>
+                <input type="text" id="editTitle" class="form-control" placeholder="e.g. Crimson Passapalli">
+              </div>
+
+              <div class="form-group">
+                <label for="editId">System ID <span class="label-hint">(read-only)</span></label>
+                <input type="text" id="editId" class="form-control" readonly style="background: #F4EFE6; cursor: not-allowed;">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="editPrice">Selling Price (₹ INR)</label>
+                <input type="number" id="editPrice" class="form-control" placeholder="2990">
+              </div>
+
+              <div class="form-group">
+                <label for="editOriginalPrice">Original Strikethrough Price (₹ INR)</label>
+                <input type="number" id="editOriginalPrice" class="form-control" placeholder="3590">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="editTier">Collection Tier</label>
+                <select id="editTier" class="form-control">
+                  <option value="luxe">Luxe Edition (₹2,990)</option>
+                  <option value="premium">Premium Edition (₹2,490)</option>
+                  <option value="other">Other Catalogue Category</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="editBadge">Badge Pill Text</label>
+                <input type="text" id="editBadge" class="form-control" placeholder="e.g. Luxe Edition, Heritage Weave">
+              </div>
+            </div>
+          </div>
+
+          <!-- Imagery & Photos -->
+          <div class="editor-card">
+            <h3 class="editor-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Product Photography & Swatches
+            </h3>
+
+            <!-- Main Bag Image -->
+            <div class="form-group">
+              <label>Main Showcase Photo (Travertine Stone Staging)</label>
+              <div class="image-field-wrapper">
+                <div class="image-preview-box">
+                  <img id="mainImgPreview" src="images/brand_logo.jpg" alt="Bag Preview">
+                </div>
+                <div class="image-controls">
+                  <input type="text" id="editImage" class="form-control" placeholder="images/products/luxe_crimson_passapalli.jpg or http URL">
+                  <label class="file-upload-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload Local Image
+                    <input type="file" accept="image/*" style="display: none;" onchange="handleFileUpload(this, 'editImage', 'mainImgPreview')">
+                  </label>
+                  <span class="label-hint">Accepts relative file path or direct computer photo upload.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Swatch Circle Image -->
+            <div class="form-group" style="margin-top: 1.25rem;">
+              <label>Circular Studio Swatch Photo</label>
+              <div class="image-field-wrapper">
+                <div class="image-preview-box swatch-box">
+                  <img id="swatchImgPreview" src="images/brand_logo.jpg" alt="Swatch Preview">
+                </div>
+                <div class="image-controls">
+                  <input type="text" id="editSwatch" class="form-control" placeholder="images/swatches/swatch_luxe_crimson_passapalli.jpg or URL">
+                  <label class="file-upload-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload Local Swatch
+                    <input type="file" accept="image/*" style="display: none;" onchange="handleFileUpload(this, 'editSwatch', 'swatchImgPreview')">
+                  </label>
+                  <span class="label-hint">Used for the round circular color swatch selector pills.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Artisan Lore, Craft & Descriptions -->
+          <div class="editor-card">
+            <h3 class="editor-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Artisan Lore & Specifications
+            </h3>
+
+            <div class="form-group">
+              <label for="editShortDesc">Short Tagline / Storefront Description</label>
+              <input type="text" id="editShortDesc" class="form-control" placeholder="e.g. Classic heritage checkered royal red and ivory double ikat weave">
+            </div>
+
+            <div class="form-group">
+              <label for="editDescription">Deep Artisan Lore & Heritage Story</label>
+              <textarea id="editDescription" class="form-control" rows="3" placeholder="Explain the historical cultural significance, tie-dye technique, and loom tradition..."></textarea>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="editMotif">Motif Inspiration</label>
+                <input type="text" id="editMotif" class="form-control" placeholder="e.g. Royal Passapalli Chessboard Weave">
+              </div>
+
+              <div class="form-group">
+                <label for="editFabric">Fabric & Materials</label>
+                <input type="text" id="editFabric" class="form-control" placeholder="e.g. Double Ikat Silk-Cotton Bandha">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="editOrigin">Artisan Weaving Region</label>
+                <input type="text" id="editOrigin" class="form-control" placeholder="e.g. Master Weavers of Bargarh, Odisha">
+              </div>
+
+              <div class="form-group">
+                <label for="editDimensions">Bag Dimensions</label>
+                <input type="text" id="editDimensions" class="form-control" placeholder="12in W x 8.5in H x 3.5in D">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Live Storefront Card Preview -->
+        <div class="editor-preview-col">
+          <div class="preview-sticky">
+            <h3 style="font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 0.8rem; color: var(--admin-primary); display: flex; align-items: center; gap: 0.5rem;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Live Customer Storefront Preview
+            </h3>
+
+            <div class="live-preview-card">
+              <div class="preview-badge-row">
+                <span class="tier-pill luxe" id="previewBadge">Luxe Edition</span>
+                <span style="font-size: 0.75rem; color: #78716C;">Travertine Stone Staging</span>
+              </div>
+
+              <div class="preview-plinth-canvas">
+                <img id="previewBagImg" src="images/brand_logo.jpg" alt="Live Bag Preview" onerror="this.src='images/brand_logo.jpg'">
+                <img id="previewSwatchImg" src="images/brand_logo.jpg" alt="Swatch" class="preview-swatch-floating" onerror="this.src='images/brand_logo.jpg'">
+              </div>
+
+              <div class="preview-details">
+                <h4 class="preview-title" id="previewTitle">Crimson Passapalli</h4>
+                <div class="preview-pricing">
+                  <span class="preview-price-current" id="previewPrice">₹2,990</span>
+                  <span class="preview-price-original" id="previewOrigPrice">₹3,590</span>
+                </div>
+                <p id="previewShortDesc" style="font-size: 0.85rem; color: #57534E; line-height: 1.4;">
+                  Classic heritage checkered royal red and ivory double ikat weave
+                </p>
+
+                <div class="preview-lore-box">
+                  <div style="font-weight: 700; margin-bottom: 0.2rem;" id="previewMotif">Royal Passapalli Chessboard Weave</div>
+                  <div style="color: #78716C; font-size: 0.78rem;" id="previewFabric">Double Ikat Silk-Cotton Bandha</div>
+                  <div style="color: #78716C; font-size: 0.78rem;" id="previewOrigin">Master Weavers of Bargarh, Odisha</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: center;">
+              <button class="admin-btn admin-btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem 1rem;" onclick="saveAllChanges()">
+                Save All Changes 💾
+              </button>
+              <p style="font-size: 0.78rem; color: var(--admin-text-muted); margin-top: 0.5rem;">
+                Saved changes sync immediately to your live web storefront.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Add New Product Modal -->
+  <div class="modal-backdrop" id="newProdModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add New Handbag / Weave</h3>
+        <button class="modal-close" onclick="closeAddProductModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newProdName">Product / Weave Name</label>
+          <input type="text" id="newProdName" class="form-control" placeholder="e.g. Swarna Mayur Silk Crescent">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="newProdPrice">Selling Price (₹)</label>
+            <input type="number" id="newProdPrice" class="form-control" value="2990">
+          </div>
+          <div class="form-group">
+            <label for="newProdTier">Category Tier</label>
+            <select id="newProdTier" class="form-control">
+              <option value="luxe">✨ Luxe Edition (₹2,990)</option>
+              <option value="premium">🌿 Premium Edition (₹2,490)</option>
+              <option value="other">👜 Other Product Line</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="admin-btn admin-btn-outline" onclick="closeAddProductModal()">Cancel</button>
+        <button class="admin-btn admin-btn-primary" onclick="confirmAddNewProduct()">Create &amp; Edit Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
