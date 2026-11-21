@@ -2,6 +2,61 @@
 // SambalKe Studio Manager & Admin Panel Logic
 // ==========================================================================
 
+// Authentication Configuration
+const DEFAULT_AUTH = {
+  username: "admin",
+  password: "sambalke2026"
+};
+
+function getAdminCredentials() {
+  const custom = localStorage.getItem('sambalke_admin_credentials');
+  if (custom) {
+    try {
+      return JSON.parse(custom);
+    } catch (e) {}
+  }
+  return DEFAULT_AUTH;
+}
+
+function checkAuthStatus() {
+  const overlay = document.getElementById('adminAuthOverlay');
+  const isLoggedIn = sessionStorage.getItem('sambalke_admin_logged_in') === 'true';
+  if (overlay) {
+    overlay.style.display = isLoggedIn ? 'none' : 'flex';
+  }
+}
+
+function handleAdminLogin() {
+  const userInput = document.getElementById('adminUsername').value.trim();
+  const passInput = document.getElementById('adminPassword').value;
+  const errorEl = document.getElementById('authErrorMsg');
+  const creds = getAdminCredentials();
+
+  if (userInput.toLowerCase() === creds.username.toLowerCase() && passInput === creds.password) {
+    sessionStorage.setItem('sambalke_admin_logged_in', 'true');
+    const overlay = document.getElementById('adminAuthOverlay');
+    if (overlay) overlay.style.display = 'none';
+    if (errorEl) errorEl.style.display = 'none';
+    showToast('✓ Welcome back, Studio Manager!');
+  } else {
+    if (errorEl) {
+      errorEl.style.display = 'block';
+      errorEl.style.animation = 'none';
+      errorEl.offsetHeight; // trigger reflow
+      errorEl.style.animation = 'shake 0.35s ease';
+    }
+  }
+}
+
+function adminLogout() {
+  sessionStorage.removeItem('sambalke_admin_logged_in');
+  const overlay = document.getElementById('adminAuthOverlay');
+  if (overlay) overlay.style.display = 'flex';
+  const passInput = document.getElementById('adminPassword');
+  if (passInput) passInput.value = '';
+  showToast('Logged out of Studio Manager.');
+}
+
 let printsList = [];
 let otherProductsList = [];
 let activeItem = null;
@@ -10,6 +65,7 @@ let searchQuery = '';
 
 // Initialize Dashboard
 document.addEventListener('DOMContentLoaded', () => {
+  checkAuthStatus();
   loadCatalogueData();
   setupEventListeners();
   renderSidebarList();
