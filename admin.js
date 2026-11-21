@@ -160,7 +160,9 @@ async function loadCatalogueData() {
 
 // Update Top Metrics
 function updateMetrics() {
-  const total = printsList.length + otherProductsList.length;
+  const allItems = [...printsList, ...otherProductsList];
+  const total = allItems.length;
+  const inactiveCount = allItems.filter(p => p.isActive === false).length;
   const luxe = printsList.filter(p => p.tier === 'luxe').length;
   const premium = printsList.filter(p => p.tier === 'premium').length;
   const other = otherProductsList.length;
@@ -185,7 +187,9 @@ function updateMetrics() {
   const optP = document.getElementById('optPremium');
   if (optP) optP.textContent = `🌿 Premium (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')})`;
 
-  document.getElementById('sidebarCount').textContent = `Showing ${getFilteredItems().length} of ${total} products`;
+  const hiddenNote = inactiveCount > 0 ? ` (${inactiveCount} hidden)` : '';
+  const filteredCount = getFilteredItems().length;
+  document.getElementById('sidebarCount').textContent = `Showing ${filteredCount} of ${total} products${hiddenNote}`;
 }
 
 // Filter Items
@@ -194,6 +198,10 @@ function getFilteredItems() {
   
   if (activeCategoryFilter === 'all') {
     combined = [...printsList, ...otherProductsList];
+  } else if (activeCategoryFilter === 'active') {
+    combined = [...printsList, ...otherProductsList].filter(p => p.isActive !== false);
+  } else if (activeCategoryFilter === 'inactive') {
+    combined = [...printsList, ...otherProductsList].filter(p => p.isActive === false);
   } else if (activeCategoryFilter === 'luxe') {
     combined = printsList.filter(p => p.tier === 'luxe');
   } else if (activeCategoryFilter === 'premium') {
@@ -236,7 +244,7 @@ function renderSidebarList() {
     const editionName = item.tier === 'luxe' ? 'Luxe' : (item.tier === 'premium' ? 'Premium' : 'Line');
     const thumbSrc = item.image || 'images/brand_logo.jpg';
     const overrideIndicator = item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.72rem; margin-left: 0.2rem;">⚡</span>' : '';
-    const inactiveBadge = isInactive ? '<span style="font-size: 0.65rem; background: #E5E7EB; color: #4B5563; padding: 0.1rem 0.35rem; border-radius: 4px; font-weight: 600; margin-left: 0.25rem;">Hidden</span>' : '';
+    const inactiveBadge = isInactive ? '<span style="font-size: 0.65rem; background: #FEE2E2; color: #DC2626; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700; margin-left: 0.35rem; letter-spacing: 0.02em;">INACTIVE</span>' : '';
 
     li.innerHTML = `
       <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='images/brand_logo.jpg'">
@@ -271,6 +279,18 @@ function updateActiveStatusLabel(isActive) {
     labelEl.textContent = 'Inactive (Hidden from Storefront)';
     labelEl.style.color = '#DC2626';
   }
+}
+
+// Instant 1-Click Toggle Active / Inactive Status with Auto-Save
+function toggleActiveStatus(isActive) {
+  if (!activeItem) return;
+  activeItem.isActive = isActive;
+  updateActiveStatusLabel(isActive);
+  updateLivePreview(activeItem);
+  renderSidebarList();
+  updateMetrics();
+  saveAllChanges();
+  showToast(isActive ? `✓ "${activeItem.name}" is now Active (Visible)!` : `✓ "${activeItem.name}" is now Inactive (Hidden)!`);
 }
 
 // 1-Click Change Bag Category (Luxe vs Premium vs Other)
@@ -466,6 +486,11 @@ function handleFormChange() {
 // Update Live Preview Card
 function updateLivePreview(item) {
   if (!item) return;
+
+  const inactiveBanner = document.getElementById('previewInactiveBanner');
+  if (inactiveBanner) {
+    inactiveBanner.style.display = item.isActive === false ? 'block' : 'none';
+  }
 
   document.getElementById('previewBagImg').src = item.image || 'images/brand_logo.jpg';
   document.getElementById('previewSwatchImg').src = item.swatch || item.image || 'images/brand_logo.jpg';

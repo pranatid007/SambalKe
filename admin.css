@@ -339,12 +339,18 @@ body {
   display: inline-block;
   width: 36px;
   height: 20px;
-  margin-bottom: 0;
+  vertical-align: middle;
 }
 .switch input {
   opacity: 0;
-  width: 0;
-  height: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  cursor: pointer;
+  margin: 0;
 }
 .slider {
   position: absolute;
@@ -376,8 +382,9 @@ input:checked + .slider:before {
   transform: translateX(16px);
 }
 .product-list-item.is-inactive {
-  opacity: 0.62;
+  opacity: 0.55;
   background: #F9FAFB;
+  border-left: 3px solid #9CA3AF !important;
 }
 
 /* Right Content - Editor & Preview */

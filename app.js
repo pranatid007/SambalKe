@@ -374,6 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadAppEditionPricing();
   loadSavedState(); // Restore from browser cache & cookies first!
   initLuluShowcase(); // Lululemon-style interactive bag studio
+  updateHeroFeaturedCard(); // Dynamic hero bag showcase and pricing
   initReels();
   initProducts();
   setupFilterTabs();
@@ -421,7 +422,7 @@ async function syncLiveProductsFromNeon() {
         updateStaticCurrencyElements();
         initLuluShowcase();
         initOtherProducts();
-        if (typeof renderHeroImagePrice === 'function') renderHeroImagePrice();
+        updateHeroFeaturedCard();
       }
     }
   } catch (e) {
@@ -523,6 +524,53 @@ function attachHoverZoom(container, img, zoomScale = 2.2) {
 }
 
 // ==========================================================================
+// Dynamic Hero Featured Card
+// ==========================================================================
+function updateHeroFeaturedCard() {
+  if (typeof PRINTS_DATA === 'undefined' || PRINTS_DATA.length === 0) return;
+
+  // Find Crimson Passapalli, or if inactive, find the first active Luxe print, or first active print
+  let heroBag = PRINTS_DATA.find(p => (p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') && p.isActive !== false);
+  if (!heroBag) {
+    heroBag = PRINTS_DATA.find(p => p.tier === 'luxe' && p.isActive !== false) || PRINTS_DATA.find(p => p.isActive !== false);
+  }
+  if (!heroBag) return;
+
+  const heroImg = document.getElementById('heroFeaturedImg');
+  if (heroImg && heroBag.image) {
+    if (!heroImg.src.includes(heroBag.image)) {
+      heroImg.src = heroBag.image;
+    }
+    heroImg.alt = `SambalKe ${heroBag.name} Crescent Hobo`;
+  }
+
+  const heroTag = document.querySelector('.hero-image-card .card-tag');
+  if (heroTag) {
+    heroTag.textContent = heroBag.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium';
+    heroTag.className = `card-tag ${heroBag.tier === 'luxe' ? 'luxe' : 'premium'}`;
+  }
+
+  const heroTitle = document.querySelector('.hero-image-card .card-title');
+  if (heroTitle) {
+    heroTitle.textContent = heroBag.name;
+  }
+
+  const heroSub = document.querySelector('.hero-image-card .card-sub');
+  if (heroSub && heroBag.motif) {
+    heroSub.textContent = `Authentic Sambalpuri Handloom • ${heroBag.motif}`;
+  }
+
+  const heroPrice = document.getElementById('heroCardPrice');
+  if (heroPrice) {
+    heroPrice.textContent = formatPrice(heroBag.price);
+  }
+}
+
+function renderHeroImagePrice() {
+  updateHeroFeaturedCard();
+}
+
+// ==========================================================================
 // Lululemon-Style Interactive Bag Studio
 // ==========================================================================
 let activeLuluPrint = (typeof PRINTS_DATA !== 'undefined' && PRINTS_DATA.length > 0) ? (PRINTS_DATA.find(p => p.isActive !== false) || PRINTS_DATA[0]) : null;
@@ -546,8 +594,16 @@ function initLuluShowcase() {
     return p.tier === activeLuluFilterTier;
   });
 
+  if (filteredPrints.length > 0 && !filteredPrints.some(p => p.id === activeLuluPrint?.id)) {
+    activeLuluPrint = filteredPrints[0];
+  }
+
+  const allChip = document.querySelector('#luluTierFilterChips .lulu-chip[data-tier="all"]');
+  const activeCount = PRINTS_DATA.filter(p => p.isActive !== false).length;
+  if (allChip) allChip.textContent = `All ${activeCount} Studio Weaves`;
+
   container.innerHTML = filteredPrints.map(p => {
-    const isActive = p.id === activeLuluPrint.id;
+    const isActive = activeLuluPrint && p.id === activeLuluPrint.id;
     const tierLabel = p.tier === 'luxe' ? 'Luxe • ' + formatPrice(p.price) : 'Premium • ' + formatPrice(p.price);
     return `
       <button class="swatch-circle ${isActive ? 'active' : ''}" 
@@ -627,8 +683,16 @@ function updateLuluUI() {
   const tierNote = document.getElementById('luluTierNote');
   const wishBtn = document.getElementById('luluWishBtn');
   const waBtn = document.getElementById('luluWhatsAppBtn');
+  const imgEl = document.getElementById('luluActiveBagImg');
 
   if (!activeLuluPrint) return;
+
+  if (imgEl && activeLuluPrint.image) {
+    if (!imgEl.src.includes(activeLuluPrint.image)) {
+      imgEl.src = activeLuluPrint.image;
+    }
+    imgEl.alt = `SambalKe ${activeLuluPrint.name} Crescent Hobo`;
+  }
 
   const isLuxe = activeLuluPrint.tier === 'luxe';
   const priceFormatted = formatPrice(activeLuluPrint.price);
@@ -1048,6 +1112,7 @@ function setupCurrency() {
       updateStaticCurrencyElements();
       initProducts();
       updateLuluUI();
+      updateHeroFeaturedCard();
       initOtherProducts();
       updateConfigSummary();
       updateCartUI();
