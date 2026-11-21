@@ -189,7 +189,7 @@ function renderSidebarList() {
     li.onclick = () => selectProduct(item);
 
     const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
-    const tierName = item.tier === 'luxe' ? 'Luxe' : (item.tier === 'premium' ? 'Premium' : 'Line');
+    const editionName = item.tier === 'luxe' ? 'Luxe Edition' : (item.tier === 'premium' ? 'Premium Edition' : 'Line');
     const thumbSrc = item.image || 'images/brand_logo.jpg';
 
     li.innerHTML = `
@@ -198,7 +198,7 @@ function renderSidebarList() {
         <div class="item-title">${item.name}</div>
         <div class="item-meta">
           <span class="item-price">₹${(item.price || 0).toLocaleString('en-IN')}</span>
-          <span class="tier-pill ${tierClass}">${tierName}</span>
+          <span class="tier-pill ${tierClass}">${editionName}</span>
         </div>
       </div>
     `;
@@ -212,6 +212,54 @@ function selectProduct(item) {
   renderSidebarList();
   populateForm(item);
   updateLivePreview(item);
+}
+
+// 1-Click Change Bag Edition (Luxe vs Premium vs Other)
+function changeProductEdition(newEdition) {
+  if (!activeItem) return;
+
+  activeItem.tier = newEdition;
+  const selectEl = document.getElementById('editTier');
+  if (selectEl) selectEl.value = newEdition;
+
+  if (newEdition === 'luxe') {
+    activeItem.price = 2990;
+    activeItem.originalPrice = 3590;
+    activeItem.badge = '✨ Luxe Edition';
+  } else if (newEdition === 'premium') {
+    activeItem.price = 2490;
+    activeItem.originalPrice = 2990;
+    activeItem.badge = '🌿 Premium Edition';
+  } else if (newEdition === 'other') {
+    activeItem.badge = 'Heritage Line';
+  }
+
+  // Handle seamless migration between printsList and otherProductsList
+  if (newEdition === 'other') {
+    if (!otherProductsList.some(p => p.id === activeItem.id)) {
+      printsList = printsList.filter(p => p.id !== activeItem.id);
+      otherProductsList.unshift(activeItem);
+    }
+  } else {
+    if (!printsList.some(p => p.id === activeItem.id)) {
+      otherProductsList = otherProductsList.filter(p => p.id !== activeItem.id);
+      printsList.unshift(activeItem);
+    }
+  }
+
+  // Update input fields
+  document.getElementById('editPrice').value = activeItem.price;
+  document.getElementById('editOriginalPrice').value = activeItem.originalPrice;
+  document.getElementById('editBadge').value = activeItem.badge;
+
+  handleFormChange();
+  const label = newEdition === 'luxe' ? '✨ Luxe Edition (₹2,990)' : (newEdition === 'premium' ? '🌿 Premium Edition (₹2,490)' : '👜 Other Line');
+  showToast(`✓ Switched to ${label}`);
+}
+
+function onTierSelectChange(newEdition) {
+  if (!activeItem) return;
+  changeProductEdition(newEdition);
 }
 
 // Populate Editor Form
@@ -237,7 +285,8 @@ function populateForm(item) {
 
   // Active Title Display
   document.getElementById('activeProductNameDisplay').textContent = item.name || 'Untitled Product';
-  document.getElementById('activeProductIdDisplay').textContent = `ID: ${item.id} • ${item.badge || item.tier}`;
+  const editionLabel = item.tier === 'luxe' ? 'Luxe Edition' : (item.tier === 'premium' ? 'Premium Edition' : 'Catalogue Line');
+  document.getElementById('activeProductIdDisplay').textContent = `ID: ${item.id} • ${item.badge || editionLabel}`;
 }
 
 // Live Form Input Handling

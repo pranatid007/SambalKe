@@ -206,7 +206,7 @@ function resolveItemById(id) {
           motif: print.name,
           fabric: 'Authentic Sambalpuri Handloom Ikat Weave',
           tier: print.tier,
-          tag: print.tier === 'luxe' ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier',
+          tag: print.tier === 'luxe' ? '✨ Luxe Edition' : '🌿 Premium Edition',
           origin: 'Bargarh, Odisha, India',
           rating: 4.9,
           reviewsCount: 38,
@@ -236,7 +236,7 @@ function resolveItemById(id) {
         motif: print.name,
         fabric: 'Authentic Sambalpuri Handloom Ikat Weave',
         tier: print.tier,
-        tag: print.tier === 'luxe' ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier',
+        tag: print.tier === 'luxe' ? '✨ Luxe Edition' : '🌿 Premium Edition',
         origin: 'Bargarh, Odisha, India',
         rating: 4.9,
         reviewsCount: 24,
@@ -609,12 +609,12 @@ function updateLuluUI() {
   if (titleEl) titleEl.textContent = activeLuluPrint.name;
 
   if (tierBadge) {
-    tierBadge.textContent = isLuxe ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier';
+    tierBadge.textContent = isLuxe ? '✨ Luxe Edition' : '🌿 Premium Edition';
     tierBadge.className = `lulu-tier-badge ${isLuxe ? 'luxe' : 'premium'}`;
   }
 
   if (tierIndicator) {
-    tierIndicator.textContent = isLuxe ? 'Luxe Tier' : 'Premium Tier';
+    tierIndicator.textContent = isLuxe ? 'Luxe Edition' : 'Premium Edition';
     tierIndicator.className = `lulu-tier-indicator ${isLuxe ? 'luxe' : 'premium'}`;
   }
 
@@ -635,8 +635,8 @@ function updateLuluUI() {
   }
 
   if (waBtn) {
-    const tierName = isLuxe ? `Luxe Tier (${formatPrice(2990)})` : `Premium Tier (${formatPrice(2490)})`;
-    const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${tierName} - ${priceFormatted}). Could you confirm availability?`;
+    const editionName = isLuxe ? `Luxe Edition (${formatPrice(2990)})` : `Premium Edition (${formatPrice(2490)})`;
+    const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${editionName} - ${priceFormatted}). Could you confirm availability?`;
     waBtn.href = `https://wa.me/918971188019?text=${msg}`;
   }
 
@@ -734,8 +734,8 @@ function changeCardSwatch(prodId, swatchId) {
   prod.image = swatch.image;
   prod.price = swatch.price;
   prod.originalPrice = swatch.originalPrice;
-  prod.motif = `${swatch.name} (${swatch.tier === 'luxe' ? 'Luxe Tier' : 'Premium Tier'})`;
-  prod.tag = swatch.tier === 'luxe' ? '✨ Luxe Tier (+20%)' : '🌿 Premium Tier';
+  prod.motif = `${swatch.name} (${swatch.tier === 'luxe' ? 'Luxe Edition' : 'Premium Edition'})`;
+  prod.tag = swatch.tier === 'luxe' ? '✨ Luxe Edition' : '🌿 Premium Edition';
 
   initProducts();
 }
@@ -1141,7 +1141,7 @@ function updateWishlistUI() {
         <div class="drawer-item-details" style="flex: 1; min-width: 0;">
           <div style="display: flex; gap: 0.35rem; align-items: center; margin-bottom: 0.2rem;">
             <span style="font-size: 0.68rem; font-weight: 700; color: ${isLuxe ? '#8C6203' : '#2F5A35'}; background: ${isLuxe ? '#FAF2DA' : '#EBF3EB'}; padding: 0.12rem 0.45rem; border-radius: var(--radius-full);">
-              ${isLuxe ? `✨ Luxe Tier (${formatPrice(2990)})` : `🌿 Premium Tier (${formatPrice(2490)})`}
+              ${isLuxe ? `✨ Luxe Edition (${formatPrice(2990)})` : `🌿 Premium Edition (${formatPrice(2490)})`}
             </span>
           </div>
           <h4 class="drawer-item-title" style="font-family: var(--font-serif); font-size: 0.95rem; margin-bottom: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary);">${item.name}</h4>
@@ -1520,7 +1520,7 @@ function openProductModal(prodId) {
             Choose From All 36 Weaves: <strong>${prod.motif.split('(')[0].trim()}</strong>
           </label>
           <span style="font-size: 0.75rem; font-weight: 700; color: ${prod.tier === 'luxe' ? '#8C6203' : '#2F5A35'}; background: ${prod.tier === 'luxe' ? '#FAF2DA' : '#EBF3EB'}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
-            ${prod.tier === 'luxe' ? `✨ Luxe Tier (${formatPrice(2990)})` : `🌿 Premium Tier (${formatPrice(2490)})`}
+            ${prod.tier === 'luxe' ? `✨ Luxe Edition (${formatPrice(2990)})` : `🌿 Premium Edition (${formatPrice(2490)})`}
           </span>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; max-height: 120px; overflow-y: auto; padding: 0.25rem;">

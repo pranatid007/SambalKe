@@ -310,24 +310,24 @@ body {
   color: var(--admin-primary);
 }
 
-.tier-pill {
+.tier-pill, .edition-pill {
   font-size: 0.68rem;
   padding: 0.15rem 0.45rem;
   border-radius: 12px;
   font-weight: 600;
   text-transform: capitalize;
 }
-.tier-pill.luxe {
+.tier-pill.luxe, .edition-pill.luxe {
   background: #FDF4E5;
   color: #B27B10;
   border: 1px solid #F5E1B5;
 }
-.tier-pill.premium {
+.tier-pill.premium, .edition-pill.premium {
   background: #EBF4EC;
   color: #2E7D32;
   border: 1px solid #CFE6D2;
 }
-.tier-pill.other {
+.tier-pill.other, .edition-pill.other {
   background: #ECEFF1;
   color: #455A64;
   border: 1px solid #CFD8DC;

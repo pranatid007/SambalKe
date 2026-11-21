@@ -90,15 +90,15 @@
       <strong id="metricTotal">45</strong>
     </div>
     <div class="metric-item">
-      <span>✨ Luxe Weaves (₹2,990):</span>
+      <span>✨ Luxe Edition (₹2,990):</span>
       <strong id="metricLuxe">16</strong>
     </div>
     <div class="metric-item">
-      <span>🌿 Premium Weaves (₹2,490):</span>
+      <span>🌿 Premium Edition (₹2,490):</span>
       <strong id="metricPremium">20</strong>
     </div>
     <div class="metric-item">
-      <span>👜 Other Product Lines:</span>
+      <span>👜 Other Lines:</span>
       <strong id="metricOther">9</strong>
     </div>
   </div>
@@ -117,8 +117,8 @@
 
       <div class="sidebar-filters">
         <button class="filter-chip active" data-filter="all">All Items</button>
-        <button class="filter-chip" data-filter="luxe">✨ Luxe</button>
-        <button class="filter-chip" data-filter="premium">🌿 Premium</button>
+        <button class="filter-chip" data-filter="luxe">✨ Luxe Edition</button>
+        <button class="filter-chip" data-filter="premium">🌿 Premium Edition</button>
         <button class="filter-chip" data-filter="other">👜 Other Lines</button>
       </div>
 
@@ -185,13 +185,32 @@
               </div>
             </div>
 
+            <!-- Quick Edition Switch Bar -->
+            <div class="form-group" style="background: #FAF7F2; padding: 0.85rem; border-radius: 8px; border: 1px dashed #D6C7B2; margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <label style="font-weight: 700; color: #2C2825; margin-bottom: 0;">⚡ Quick Edition Switch</label>
+                <span style="font-size: 0.72rem; color: #78716C;">1-click auto-updates edition, price &amp; badge</span>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('luxe')">
+                  ✨ Make Luxe Edition (₹2,990)
+                </button>
+                <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('premium')">
+                  🌿 Make Premium Edition (₹2,490)
+                </button>
+                <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('other')">
+                  👜 Move to Other Line
+                </button>
+              </div>
+            </div>
+
             <div class="form-grid-2">
               <div class="form-group">
-                <label for="editTier">Collection Tier</label>
-                <select id="editTier" class="form-control">
-                  <option value="luxe">Luxe Edition (₹2,990)</option>
-                  <option value="premium">Premium Edition (₹2,490)</option>
-                  <option value="other">Other Catalogue Category</option>
+                <label for="editTier">Collection Edition / Category</label>
+                <select id="editTier" class="form-control" onchange="onTierSelectChange(this.value)">
+                  <option value="luxe">✨ Luxe Edition (₹2,990)</option>
+                  <option value="premium">🌿 Premium Edition (₹2,490)</option>
+                  <option value="other">👜 Other Catalogue Category</option>
                 </select>
               </div>
 
@@ -363,7 +382,7 @@
             <input type="number" id="newProdPrice" class="form-control" value="2990">
           </div>
           <div class="form-group">
-            <label for="newProdTier">Category Tier</label>
+            <label for="newProdTier">Collection Edition</label>
             <select id="newProdTier" class="form-control">
               <option value="luxe">✨ Luxe Edition (₹2,990)</option>
               <option value="premium">🌿 Premium Edition (₹2,490)</option>
