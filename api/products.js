@@ -2,7 +2,10 @@
 import { neon } from '@neondatabase/serverless';
 
 function getDb() {
-  const connectionString = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+  const connectionString = process.env.POSTGRES_URL 
+    || process.env.DATABASE_URL 
+    || process.env.POSTGRES_PRISMA_URL 
+    || process.env.POSTGRES_URL_NON_POOLING;
   if (!connectionString) {
     throw new Error('Database connection string is missing (POSTGRES_URL or DATABASE_URL).');
   }
@@ -54,13 +57,17 @@ export default async function handler(req, res) {
       let updatedAt = null;
 
       for (const row of rows) {
+        let parsed = row.data;
+        if (typeof parsed === 'string') {
+          try { parsed = JSON.parse(parsed); } catch (e) {}
+        }
         if (row.key === 'prints') {
-          prints = row.data;
+          prints = parsed;
           updatedAt = row.updated_at;
         } else if (row.key === 'other_products') {
-          otherProducts = row.data;
+          otherProducts = parsed;
         } else if (row.key === 'edition_pricing') {
-          editionPricing = row.data;
+          editionPricing = parsed;
         }
       }
 
@@ -87,33 +94,36 @@ export default async function handler(req, res) {
     }
 
     try {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+      let body = req.body;
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body); } catch (e) {}
+      }
       const { prints, other_products, edition_pricing } = body || {};
 
       if (prints && Array.isArray(prints)) {
         await sql`
           INSERT INTO catalogue (key, data, updated_at)
-          VALUES ('prints', ${JSON.stringify(prints)}, NOW())
+          VALUES ('prints', ${JSON.stringify(prints)}::jsonb, NOW())
           ON CONFLICT (key) DO UPDATE
-          SET data = ${JSON.stringify(prints)}, updated_at = NOW();
+          SET data = ${JSON.stringify(prints)}::jsonb, updated_at = NOW();
         `;
       }
 
       if (other_products && Array.isArray(other_products)) {
         await sql`
           INSERT INTO catalogue (key, data, updated_at)
-          VALUES ('other_products', ${JSON.stringify(other_products)}, NOW())
+          VALUES ('other_products', ${JSON.stringify(other_products)}::jsonb, NOW())
           ON CONFLICT (key) DO UPDATE
-          SET data = ${JSON.stringify(other_products)}, updated_at = NOW();
+          SET data = ${JSON.stringify(other_products)}::jsonb, updated_at = NOW();
         `;
       }
 
       if (edition_pricing && typeof edition_pricing === 'object') {
         await sql`
           INSERT INTO catalogue (key, data, updated_at)
-          VALUES ('edition_pricing', ${JSON.stringify(edition_pricing)}, NOW())
+          VALUES ('edition_pricing', ${JSON.stringify(edition_pricing)}::jsonb, NOW())
           ON CONFLICT (key) DO UPDATE
-          SET data = ${JSON.stringify(edition_pricing)}, updated_at = NOW();
+          SET data = ${JSON.stringify(edition_pricing)}::jsonb, updated_at = NOW();
         `;
       }
 

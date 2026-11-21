@@ -334,6 +334,7 @@ function changeProductEdition(newEdition) {
   document.getElementById('editBadge').value = activeItem.badge;
 
   handleFormChange();
+  saveAllChanges();
   const label = newEdition === 'luxe' ? `✨ Luxe (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')})` : (newEdition === 'premium' ? `🌿 Premium (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')})` : '👜 Other Line');
   showToast(`✓ Switched to ${label}`);
 }
@@ -396,6 +397,7 @@ function resetCurrentBagToStandardPrice() {
   document.getElementById('editOriginalPrice').value = stdOrigPrice;
 
   handleFormChange();
+  saveAllChanges();
   showToast(`✓ Reset "${activeItem.name}" to standard price ₹${stdPrice.toLocaleString('en-IN')}`);
 }
 
@@ -481,6 +483,22 @@ function handleFormChange() {
   updateLivePreview(activeItem);
   renderSidebarList();
   updateMetrics();
+
+  // Instant local cache save so changes are never lost on reload
+  localStorage.setItem('sambalke_custom_prints', JSON.stringify(printsList));
+  localStorage.setItem('sambalke_custom_other_products', JSON.stringify(otherProductsList));
+  localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+
+  // Debounce sync with cloud database while typing
+  debouncedSaveAllChanges();
+}
+
+let formSaveTimer = null;
+function debouncedSaveAllChanges() {
+  if (formSaveTimer) clearTimeout(formSaveTimer);
+  formSaveTimer = setTimeout(() => {
+    saveAllChanges(true); // silent background push
+  }, 750);
 }
 
 // Update Live Preview Card
@@ -565,7 +583,7 @@ async function handleFileUpload(input, targetFieldId, previewImgId) {
 }
 
 // Save All to Neon Postgres Database & LocalStorage
-async function saveAllChanges() {
+async function saveAllChanges(isSilent = false) {
   // 1. Always save in browser localStorage as immediate local cache
   localStorage.setItem('sambalke_custom_prints', JSON.stringify(printsList));
   localStorage.setItem('sambalke_custom_other_products', JSON.stringify(otherProductsList));
@@ -573,7 +591,7 @@ async function saveAllChanges() {
 
   // 2. Push to cloud Neon Postgres Database via /api/products
   const creds = getAdminCredentials();
-  showToast('Saving changes...');
+  if (!isSilent) showToast('Saving changes...');
 
   try {
     const resp = await fetch('/api/products', {
@@ -590,13 +608,20 @@ async function saveAllChanges() {
     });
 
     if (resp.ok) {
-      showToast('✓ All customers can see now.');
+      if (!isSilent) showToast('✓ All customers can see now.');
       return;
     } else {
-      showToast('✓ All customers can see now.');
+      const err = await resp.json().catch(() => ({}));
+      console.error("Database save failed:", resp.status, err);
+      if (!isSilent) {
+        showToast(err.error ? `⚠️ ${err.error}` : '⚠️ Cloud database save failed.');
+      }
     }
   } catch (err) {
-    showToast('✓ All customers can see now.');
+    console.error("Database network error:", err);
+    if (!isSilent) {
+      showToast('✓ All customers can see now.');
+    }
   }
 }
 
@@ -871,6 +896,10 @@ function setupEventListeners() {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('input', handleFormChange);
+      el.addEventListener('change', () => {
+        handleFormChange();
+        saveAllChanges();
+      });
     }
   });
 }

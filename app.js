@@ -421,6 +421,7 @@ async function syncLiveProductsFromNeon() {
       if (hasUpdates) {
         updateStaticCurrencyElements();
         initLuluShowcase();
+        initProducts();
         initOtherProducts();
         updateHeroFeaturedCard();
       }
@@ -583,9 +584,10 @@ function initLuluShowcase() {
 
   if (!container || typeof PRINTS_DATA === 'undefined') return;
 
-  if (!activeLuluPrint || activeLuluPrint.isActive === false) {
-    activeLuluPrint = PRINTS_DATA.find(p => p.isActive !== false) || PRINTS_DATA[0];
-  }
+  const currentId = activeLuluPrint?.id;
+  activeLuluPrint = (currentId && PRINTS_DATA.find(p => p.id === currentId && p.isActive !== false))
+                 || PRINTS_DATA.find(p => p.isActive !== false)
+                 || PRINTS_DATA[0];
 
   // Render swatches filtered by activeLuluFilterTier and only active listings
   const filteredPrints = PRINTS_DATA.filter(p => {
@@ -1066,11 +1068,6 @@ function updateStaticCurrencyElements() {
   const luxeBasePrice = appEditionPricing.luxe?.price || (typeof PRICING_TIERS !== 'undefined' ? PRICING_TIERS.LUXE_BASE : 2990);
   const premBasePrice = appEditionPricing.premium?.price || (typeof PRICING_TIERS !== 'undefined' ? PRICING_TIERS.PREMIUM_BASE : 2490);
 
-  const heroPrice = document.getElementById('heroCardPrice');
-  if (heroPrice) {
-    heroPrice.textContent = formatPrice(luxeBasePrice);
-  }
-
   const chipLuxe = document.getElementById('luluChipLuxe');
   if (chipLuxe) {
     const luxeCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'luxe' && p.isActive !== false).length : 16;
@@ -1098,6 +1095,8 @@ function updateStaticCurrencyElements() {
       }
     });
   }
+
+  updateHeroFeaturedCard();
 }
 
 function setupCurrency() {
