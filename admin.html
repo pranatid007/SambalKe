@@ -71,6 +71,11 @@
         Export data.js
       </button>
 
+      <button class="admin-btn admin-btn-outline" onclick="openEditionPricingModal()" title="Manage global base prices for Luxe and Premium editions">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Edition Pricing
+      </button>
+
       <button class="admin-btn admin-btn-primary" onclick="saveAllChanges()" title="Save changes directly to browser local storage">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
         Save Changes
@@ -89,12 +94,12 @@
       <span>Total Products:</span>
       <strong id="metricTotal">45</strong>
     </div>
-    <div class="metric-item">
-      <span>✨ Luxe Edition (₹2,990):</span>
+    <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage global edition pricing">
+      <span id="metricLuxeLabel">✨ Luxe Edition (₹2,990):</span>
       <strong id="metricLuxe">16</strong>
     </div>
-    <div class="metric-item">
-      <span>🌿 Premium Edition (₹2,490):</span>
+    <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage global edition pricing">
+      <span id="metricPremiumLabel">🌿 Premium Edition (₹2,490):</span>
       <strong id="metricPremium">20</strong>
     </div>
     <div class="metric-item">
@@ -185,6 +190,17 @@
               </div>
             </div>
 
+            <!-- Bag Price Override Status Indicator -->
+            <div id="priceOverrideBox" style="background: #FDFBF7; border: 1px solid #E7DFC6; border-radius: 8px; padding: 0.55rem 0.85rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span id="priceOverrideBadge" style="font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 12px; background: #EBF4EC; color: #2E7D32;">✓ Standard Edition Price</span>
+                <span id="priceOverrideNote" style="font-size: 0.8rem; color: #57534E;">Matches global edition base price</span>
+              </div>
+              <button type="button" class="admin-btn admin-btn-outline" id="btnResetToStandard" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; display: none;" onclick="resetCurrentBagToStandardPrice()">
+                ↺ Reset to Standard Edition Price
+              </button>
+            </div>
+
             <!-- Quick Edition Switch Bar -->
             <div class="form-group" style="background: #FAF7F2; padding: 0.85rem; border-radius: 8px; border: 1px dashed #D6C7B2; margin-bottom: 1rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
@@ -192,10 +208,10 @@
                 <span style="font-size: 0.72rem; color: #78716C;">1-click auto-updates edition, price &amp; badge</span>
               </div>
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('luxe')">
+                <button type="button" class="admin-btn admin-btn-outline" id="quickLuxeBtn" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('luxe')">
                   ✨ Make Luxe Edition (₹2,990)
                 </button>
-                <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('premium')">
+                <button type="button" class="admin-btn admin-btn-outline" id="quickPremiumBtn" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('premium')">
                   🌿 Make Premium Edition (₹2,490)
                 </button>
                 <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('other')">
@@ -208,8 +224,8 @@
               <div class="form-group">
                 <label for="editTier">Collection Edition / Category</label>
                 <select id="editTier" class="form-control" onchange="onTierSelectChange(this.value)">
-                  <option value="luxe">✨ Luxe Edition (₹2,990)</option>
-                  <option value="premium">🌿 Premium Edition (₹2,490)</option>
+                  <option value="luxe" id="optLuxe">✨ Luxe Edition (₹2,990)</option>
+                  <option value="premium" id="optPremium">🌿 Premium Edition (₹2,490)</option>
                   <option value="other">👜 Other Catalogue Category</option>
                 </select>
               </div>
@@ -394,6 +410,80 @@
       <div class="modal-footer">
         <button class="admin-btn admin-btn-outline" onclick="closeAddProductModal()">Cancel</button>
         <button class="admin-btn admin-btn-primary" onclick="confirmAddNewProduct()">Create &amp; Edit Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Edition Pricing Settings Modal -->
+  <div class="modal-backdrop" id="editionPricingModal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 0.5rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Global Edition Pricing Manager
+        </h3>
+        <button class="modal-close" onclick="closeEditionPricingModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: #57534E; margin-bottom: 1.25rem; line-height: 1.5;">
+          Set global base prices for each collection edition. You can apply new edition prices across all bags, or preserve specific bags that have custom price overrides.
+        </p>
+
+        <!-- Luxe Edition Settings -->
+        <div style="background: #FDF4E5; border: 1px solid #F5E1B5; border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <strong style="color: #925C05; font-size: 0.95rem;">✨ Luxe Edition Base Pricing</strong>
+            <span class="tier-pill luxe" id="globalLuxeCount">16 Products</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="globalLuxePrice">Base Selling Price (₹)</label>
+              <input type="number" id="globalLuxePrice" class="form-control" value="2990" oninput="updatePricingModalCalculations()">
+            </div>
+            <div class="form-group">
+              <label for="globalLuxeOrigPrice">Strikethrough Price (₹)</label>
+              <input type="number" id="globalLuxeOrigPrice" class="form-control" value="3590">
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: #FFF;" onclick="applyEditionPriceToAllBags('luxe', false)">
+              Update All Non-Overridden Luxe Bags
+            </button>
+            <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: #FFF;" onclick="applyEditionPriceToAllBags('luxe', true)">
+              Force Update All Luxe Bags
+            </button>
+          </div>
+        </div>
+
+        <!-- Premium Edition Settings -->
+        <div style="background: #EBF4EC; border: 1px solid #CFE6D2; border-radius: 8px; padding: 1rem; margin-bottom: 0.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <strong style="color: #1E6B24; font-size: 0.95rem;">🌿 Premium Edition Base Pricing</strong>
+            <span class="tier-pill premium" id="globalPremiumCount">20 Products</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="globalPremiumPrice">Base Selling Price (₹)</label>
+              <input type="number" id="globalPremiumPrice" class="form-control" value="2490" oninput="updatePricingModalCalculations()">
+            </div>
+            <div class="form-group">
+              <label for="globalPremiumOrigPrice">Strikethrough Price (₹)</label>
+              <input type="number" id="globalPremiumOrigPrice" class="form-control" value="2990">
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: #FFF;" onclick="applyEditionPriceToAllBags('premium', false)">
+              Update All Non-Overridden Premium Bags
+            </button>
+            <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.7rem; background: #FFF;" onclick="applyEditionPriceToAllBags('premium', true)">
+              Force Update All Premium Bags
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="admin-btn admin-btn-outline" onclick="closeEditionPricingModal()">Close</button>
+        <button class="admin-btn admin-btn-primary" onclick="saveGlobalEditionPricing()">Save Edition Pricing</button>
       </div>
     </div>
   </div>

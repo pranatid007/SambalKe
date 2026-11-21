@@ -50,6 +50,7 @@ export default async function handler(req, res) {
       const rows = await sql`SELECT key, data, updated_at FROM catalogue;`;
       let prints = null;
       let otherProducts = null;
+      let editionPricing = null;
       let updatedAt = null;
 
       for (const row of rows) {
@@ -58,12 +59,15 @@ export default async function handler(req, res) {
           updatedAt = row.updated_at;
         } else if (row.key === 'other_products') {
           otherProducts = row.data;
+        } else if (row.key === 'edition_pricing') {
+          editionPricing = row.data;
         }
       }
 
       return res.status(200).json({
         prints: prints || null,
         other_products: otherProducts || null,
+        edition_pricing: editionPricing || null,
         updated_at: updatedAt
       });
     } catch (err) {
@@ -84,7 +88,7 @@ export default async function handler(req, res) {
 
     try {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-      const { prints, other_products } = body || {};
+      const { prints, other_products, edition_pricing } = body || {};
 
       if (prints && Array.isArray(prints)) {
         await sql`
@@ -101,6 +105,15 @@ export default async function handler(req, res) {
           VALUES ('other_products', ${JSON.stringify(other_products)}, NOW())
           ON CONFLICT (key) DO UPDATE
           SET data = ${JSON.stringify(other_products)}, updated_at = NOW();
+        `;
+      }
+
+      if (edition_pricing && typeof edition_pricing === 'object') {
+        await sql`
+          INSERT INTO catalogue (key, data, updated_at)
+          VALUES ('edition_pricing', ${JSON.stringify(edition_pricing)}, NOW())
+          ON CONFLICT (key) DO UPDATE
+          SET data = ${JSON.stringify(edition_pricing)}, updated_at = NOW();
         `;
       }
 

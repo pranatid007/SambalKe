@@ -350,8 +350,28 @@ function showToast(message) {
   }, 2400);
 }
 
+let appEditionPricing = {
+  luxe: { price: 2990, originalPrice: 3590 },
+  premium: { price: 2490, originalPrice: 2990 }
+};
+
+function loadAppEditionPricing() {
+  const saved = localStorage.getItem('sambalke_edition_pricing');
+  if (saved) {
+    try {
+      appEditionPricing = JSON.parse(saved);
+    } catch (e) {}
+  } else if (typeof PRICING_TIERS !== 'undefined') {
+    appEditionPricing.premium.price = PRICING_TIERS.PREMIUM_BASE || 2490;
+    appEditionPricing.premium.originalPrice = PRICING_TIERS.PREMIUM_ORIGINAL || 2990;
+    appEditionPricing.luxe.price = PRICING_TIERS.LUXE_BASE || 2990;
+    appEditionPricing.luxe.originalPrice = PRICING_TIERS.LUXE_ORIGINAL || 3590;
+  }
+}
+
 // DOM Content Loaded Initializer
 document.addEventListener('DOMContentLoaded', () => {
+  loadAppEditionPricing();
   loadSavedState(); // Restore from browser cache & cookies first!
   initLuluShowcase(); // Lululemon-style interactive bag studio
   initReels();
@@ -378,6 +398,12 @@ async function syncLiveProductsFromNeon() {
       const data = await resp.json();
       let hasUpdates = false;
 
+      if (data.edition_pricing && typeof data.edition_pricing === 'object') {
+        appEditionPricing = data.edition_pricing;
+        localStorage.setItem('sambalke_edition_pricing', JSON.stringify(data.edition_pricing));
+        hasUpdates = true;
+      }
+
       if (data.prints && Array.isArray(data.prints) && data.prints.length > 0) {
         PRINTS_DATA.length = 0;
         data.prints.forEach(p => PRINTS_DATA.push(p));
@@ -392,6 +418,7 @@ async function syncLiveProductsFromNeon() {
       }
 
       if (hasUpdates) {
+        updateStaticCurrencyElements();
         initLuluShowcase();
         initOtherProducts();
         if (typeof renderHeroImagePrice === 'function') renderHeroImagePrice();
@@ -635,7 +662,7 @@ function updateLuluUI() {
   }
 
   if (waBtn) {
-    const editionName = isLuxe ? `Luxe Edition (${formatPrice(2990)})` : `Premium Edition (${formatPrice(2490)})`;
+    const editionName = isLuxe ? 'Luxe Edition' : 'Premium Edition';
     const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${editionName} - ${priceFormatted}). Could you confirm availability?`;
     waBtn.href = `https://wa.me/918971188019?text=${msg}`;
   }
@@ -969,19 +996,24 @@ function resetFilters() {
 // 3. Currency Selector Implementation
 // ==========================================================================
 function updateStaticCurrencyElements() {
+  const luxeBasePrice = appEditionPricing.luxe?.price || (typeof PRICING_TIERS !== 'undefined' ? PRICING_TIERS.LUXE_BASE : 2990);
+  const premBasePrice = appEditionPricing.premium?.price || (typeof PRICING_TIERS !== 'undefined' ? PRICING_TIERS.PREMIUM_BASE : 2490);
+
   const heroPrice = document.getElementById('heroCardPrice');
   if (heroPrice) {
-    heroPrice.textContent = formatPrice(2990);
+    heroPrice.textContent = formatPrice(luxeBasePrice);
   }
 
   const chipLuxe = document.getElementById('luluChipLuxe');
   if (chipLuxe) {
-    chipLuxe.innerHTML = `✨ Luxe Edition (16) • <span class="chip-price">${formatPrice(2990)}</span>`;
+    const luxeCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'luxe').length : 16;
+    chipLuxe.innerHTML = `✨ Luxe Edition (${luxeCount}) • <span class="chip-price">${formatPrice(luxeBasePrice)}</span>`;
   }
 
   const chipPrem = document.getElementById('luluChipPremium');
   if (chipPrem) {
-    chipPrem.innerHTML = `🌿 Premium Edition (20) • <span class="chip-price">${formatPrice(2490)}</span>`;
+    const premCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'premium').length : 20;
+    chipPrem.innerHTML = `🌿 Premium Edition (${premCount}) • <span class="chip-price">${formatPrice(premBasePrice)}</span>`;
   }
 
   const giftPriceEl = document.getElementById('giftPriceDisplay');
@@ -1141,7 +1173,7 @@ function updateWishlistUI() {
         <div class="drawer-item-details" style="flex: 1; min-width: 0;">
           <div style="display: flex; gap: 0.35rem; align-items: center; margin-bottom: 0.2rem;">
             <span style="font-size: 0.68rem; font-weight: 700; color: ${isLuxe ? '#8C6203' : '#2F5A35'}; background: ${isLuxe ? '#FAF2DA' : '#EBF3EB'}; padding: 0.12rem 0.45rem; border-radius: var(--radius-full);">
-              ${isLuxe ? `✨ Luxe Edition (${formatPrice(2990)})` : `🌿 Premium Edition (${formatPrice(2490)})`}
+              ${isLuxe ? `✨ Luxe Edition (${formatPrice(item.price)})` : `🌿 Premium Edition (${formatPrice(item.price)})`}
             </span>
           </div>
           <h4 class="drawer-item-title" style="font-family: var(--font-serif); font-size: 0.95rem; margin-bottom: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary);">${item.name}</h4>
@@ -1520,7 +1552,7 @@ function openProductModal(prodId) {
             Choose From All 36 Weaves: <strong>${prod.motif.split('(')[0].trim()}</strong>
           </label>
           <span style="font-size: 0.75rem; font-weight: 700; color: ${prod.tier === 'luxe' ? '#8C6203' : '#2F5A35'}; background: ${prod.tier === 'luxe' ? '#FAF2DA' : '#EBF3EB'}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
-            ${prod.tier === 'luxe' ? `✨ Luxe Edition (${formatPrice(2990)})` : `🌿 Premium Edition (${formatPrice(2490)})`}
+            ${prod.tier === 'luxe' ? `✨ Luxe Edition (${formatPrice(prod.price)})` : `🌿 Premium Edition (${formatPrice(prod.price)})`}
           </span>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; max-height: 120px; overflow-y: auto; padding: 0.25rem;">

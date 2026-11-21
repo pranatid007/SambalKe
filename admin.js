@@ -63,6 +63,12 @@ let activeItem = null;
 let activeCategoryFilter = 'all';
 let searchQuery = '';
 
+// Global Edition Base Pricing
+let editionPricing = {
+  luxe: { price: 2990, originalPrice: 3590 },
+  premium: { price: 2490, originalPrice: 2990 }
+};
+
 // Initialize Dashboard
 document.addEventListener('DOMContentLoaded', () => {
   checkAuthStatus();
@@ -77,6 +83,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Load Data from LocalStorage, Neon Postgres, or Fallback to data.js
 async function loadCatalogueData() {
+  // Load saved edition pricing
+  const savedPricing = localStorage.getItem('sambalke_edition_pricing');
+  if (savedPricing) {
+    try {
+      editionPricing = JSON.parse(savedPricing);
+    } catch (e) {
+      console.warn("Could not parse saved edition pricing", e);
+    }
+  } else if (typeof PRICING_TIERS !== 'undefined') {
+    editionPricing.premium.price = PRICING_TIERS.PREMIUM_BASE || 2490;
+    editionPricing.premium.originalPrice = PRICING_TIERS.PREMIUM_ORIGINAL || Math.round(editionPricing.premium.price * 1.2);
+    editionPricing.luxe.price = PRICING_TIERS.LUXE_BASE || 2990;
+    editionPricing.luxe.originalPrice = PRICING_TIERS.LUXE_ORIGINAL || Math.round(editionPricing.luxe.price * 1.2);
+  }
+
   const savedPrints = localStorage.getItem('sambalke_custom_prints');
   if (savedPrints) {
     try {
@@ -105,6 +126,12 @@ async function loadCatalogueData() {
     if (resp.ok) {
       const cloudData = await resp.json();
       let updated = false;
+
+      if (cloudData.edition_pricing && typeof cloudData.edition_pricing === 'object') {
+        editionPricing = cloudData.edition_pricing;
+        localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+        updated = true;
+      }
 
       if (cloudData.prints && Array.isArray(cloudData.prints) && cloudData.prints.length > 0) {
         printsList = cloudData.prints;
@@ -142,6 +169,22 @@ function updateMetrics() {
   document.getElementById('metricLuxe').textContent = luxe;
   document.getElementById('metricPremium').textContent = premium;
   document.getElementById('metricOther').textContent = other;
+
+  const luxeLabel = document.getElementById('metricLuxeLabel');
+  if (luxeLabel) luxeLabel.textContent = `✨ Luxe Edition (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')}):`;
+  const premLabel = document.getElementById('metricPremiumLabel');
+  if (premLabel) premLabel.textContent = `🌿 Premium Edition (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')}):`;
+
+  const quickLuxe = document.getElementById('quickLuxeBtn');
+  if (quickLuxe) quickLuxe.textContent = `✨ Make Luxe Edition (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')})`;
+  const quickPrem = document.getElementById('quickPremiumBtn');
+  if (quickPrem) quickPrem.textContent = `🌿 Make Premium Edition (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')})`;
+
+  const optL = document.getElementById('optLuxe');
+  if (optL) optL.textContent = `✨ Luxe Edition (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')})`;
+  const optP = document.getElementById('optPremium');
+  if (optP) optP.textContent = `🌿 Premium Edition (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')})`;
+
   document.getElementById('sidebarCount').textContent = `Showing ${getFilteredItems().length} of ${total} products`;
 }
 
@@ -191,13 +234,14 @@ function renderSidebarList() {
     const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
     const editionName = item.tier === 'luxe' ? 'Luxe Edition' : (item.tier === 'premium' ? 'Premium Edition' : 'Line');
     const thumbSrc = item.image || 'images/brand_logo.jpg';
+    const overrideIndicator = item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.72rem; margin-left: 0.2rem;">⚡</span>' : '';
 
     li.innerHTML = `
       <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='images/brand_logo.jpg'">
       <div class="item-info">
         <div class="item-title">${item.name}</div>
         <div class="item-meta">
-          <span class="item-price">₹${(item.price || 0).toLocaleString('en-IN')}</span>
+          <span class="item-price">₹${(item.price || 0).toLocaleString('en-IN')}${overrideIndicator}</span>
           <span class="tier-pill ${tierClass}">${editionName}</span>
         </div>
       </div>
@@ -223,13 +267,15 @@ function changeProductEdition(newEdition) {
   if (selectEl) selectEl.value = newEdition;
 
   if (newEdition === 'luxe') {
-    activeItem.price = 2990;
-    activeItem.originalPrice = 3590;
+    activeItem.price = editionPricing.luxe.price || 2990;
+    activeItem.originalPrice = editionPricing.luxe.originalPrice || 3590;
     activeItem.badge = '✨ Luxe Edition';
+    delete activeItem.isPriceOverridden;
   } else if (newEdition === 'premium') {
-    activeItem.price = 2490;
-    activeItem.originalPrice = 2990;
+    activeItem.price = editionPricing.premium.price || 2490;
+    activeItem.originalPrice = editionPricing.premium.originalPrice || 2990;
     activeItem.badge = '🌿 Premium Edition';
+    delete activeItem.isPriceOverridden;
   } else if (newEdition === 'other') {
     activeItem.badge = 'Heritage Line';
   }
@@ -253,13 +299,69 @@ function changeProductEdition(newEdition) {
   document.getElementById('editBadge').value = activeItem.badge;
 
   handleFormChange();
-  const label = newEdition === 'luxe' ? '✨ Luxe Edition (₹2,990)' : (newEdition === 'premium' ? '🌿 Premium Edition (₹2,490)' : '👜 Other Line');
+  const label = newEdition === 'luxe' ? `✨ Luxe Edition (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')})` : (newEdition === 'premium' ? `🌿 Premium Edition (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')})` : '👜 Other Line');
   showToast(`✓ Switched to ${label}`);
 }
 
 function onTierSelectChange(newEdition) {
   if (!activeItem) return;
   changeProductEdition(newEdition);
+}
+
+// Check and Update Price Override Status for Selected Bag
+function updatePriceOverrideStatus(item) {
+  if (!item) return;
+  const box = document.getElementById('priceOverrideBox');
+  const badge = document.getElementById('priceOverrideBadge');
+  const note = document.getElementById('priceOverrideNote');
+  const btnReset = document.getElementById('btnResetToStandard');
+  if (!box || !badge || !note || !btnReset) return;
+
+  if (item.tier === 'other') {
+    box.style.display = 'flex';
+    badge.textContent = '👜 Custom Line Price';
+    badge.style.background = '#ECEFF1';
+    badge.style.color = '#455A64';
+    note.textContent = 'Unique product from general catalogue collection.';
+    btnReset.style.display = 'none';
+    return;
+  }
+
+  const stdPrice = editionPricing[item.tier]?.price || (item.tier === 'luxe' ? 2990 : 2490);
+  const isOverridden = Number(item.price) !== Number(stdPrice);
+
+  box.style.display = 'flex';
+  if (isOverridden) {
+    badge.textContent = '⚡ Custom Price Override Active';
+    badge.style.background = '#FEF3C7';
+    badge.style.color = '#92400E';
+    note.textContent = `Specific bag price: ₹${(item.price || 0).toLocaleString('en-IN')} (Standard ${item.tier === 'luxe' ? 'Luxe' : 'Premium'} base is ₹${stdPrice.toLocaleString('en-IN')})`;
+    btnReset.style.display = 'inline-flex';
+    btnReset.textContent = `↺ Reset to Standard (₹${stdPrice.toLocaleString('en-IN')})`;
+  } else {
+    badge.textContent = '✓ Standard Edition Price';
+    badge.style.background = '#EBF4EC';
+    badge.style.color = '#2E7D32';
+    note.textContent = `Matches global ${item.tier === 'luxe' ? 'Luxe' : 'Premium'} base price (₹${stdPrice.toLocaleString('en-IN')})`;
+    btnReset.style.display = 'none';
+  }
+}
+
+// Reset Current Bag to Standard Edition Price
+function resetCurrentBagToStandardPrice() {
+  if (!activeItem || activeItem.tier === 'other') return;
+  const stdPrice = editionPricing[activeItem.tier]?.price || (activeItem.tier === 'luxe' ? 2990 : 2490);
+  const stdOrigPrice = editionPricing[activeItem.tier]?.originalPrice || Math.round(stdPrice * 1.2);
+
+  activeItem.price = stdPrice;
+  activeItem.originalPrice = stdOrigPrice;
+  delete activeItem.isPriceOverridden;
+
+  document.getElementById('editPrice').value = stdPrice;
+  document.getElementById('editOriginalPrice').value = stdOrigPrice;
+
+  handleFormChange();
+  showToast(`✓ Reset "${activeItem.name}" to standard edition price ₹${stdPrice.toLocaleString('en-IN')}`);
 }
 
 // Populate Editor Form
@@ -287,6 +389,9 @@ function populateForm(item) {
   document.getElementById('activeProductNameDisplay').textContent = item.name || 'Untitled Product';
   const editionLabel = item.tier === 'luxe' ? 'Luxe Edition' : (item.tier === 'premium' ? 'Premium Edition' : 'Catalogue Line');
   document.getElementById('activeProductIdDisplay').textContent = `ID: ${item.id} • ${item.badge || editionLabel}`;
+
+  // Update Price Override Status Indicator
+  updatePriceOverrideStatus(item);
 }
 
 // Live Form Input Handling
@@ -313,6 +418,18 @@ function handleFormChange() {
 
   // Update Displays
   document.getElementById('activeProductNameDisplay').textContent = activeItem.name;
+
+  // Detect and update price override status
+  if (activeItem.tier !== 'other') {
+    const stdPrice = editionPricing[activeItem.tier]?.price;
+    if (stdPrice && Number(activeItem.price) !== Number(stdPrice)) {
+      activeItem.isPriceOverridden = true;
+    } else if (stdPrice && Number(activeItem.price) === Number(stdPrice)) {
+      delete activeItem.isPriceOverridden;
+    }
+  }
+  updatePriceOverrideStatus(activeItem);
+
   updateLivePreview(activeItem);
   renderSidebarList();
   updateMetrics();
@@ -397,6 +514,7 @@ async function saveAllChanges() {
   // 1. Always save in browser localStorage as immediate local cache
   localStorage.setItem('sambalke_custom_prints', JSON.stringify(printsList));
   localStorage.setItem('sambalke_custom_other_products', JSON.stringify(otherProductsList));
+  localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
 
   // 2. Push to cloud Neon Postgres Database via /api/products
   const creds = getAdminCredentials();
@@ -411,7 +529,8 @@ async function saveAllChanges() {
       },
       body: JSON.stringify({
         prints: printsList,
-        other_products: otherProductsList
+        other_products: otherProductsList,
+        edition_pricing: editionPricing
       })
     });
 
@@ -434,6 +553,7 @@ function resetToDefaults() {
   }
   localStorage.removeItem('sambalke_custom_prints');
   localStorage.removeItem('sambalke_custom_other_products');
+  localStorage.removeItem('sambalke_edition_pricing');
   loadCatalogueData();
   renderSidebarList();
   if (printsList.length > 0) selectProduct(printsList[0]);
@@ -518,6 +638,14 @@ function deleteActiveProduct() {
 
 // Export Updated data.js File
 function exportDataJs() {
+  const pricingData = {
+    "PREMIUM_BASE": editionPricing.premium.price || 2490,
+    "PREMIUM_ORIGINAL": editionPricing.premium.originalPrice || 2990,
+    "LUXE_BASE": editionPricing.luxe.price || 2990,
+    "LUXE_ORIGINAL": editionPricing.luxe.originalPrice || 3590,
+    "LUXE_MULTIPLIER": 1.2
+  };
+
   const fullCode = `// SambalKe Official Data - Updated from Studio Admin Manager
 const BRAND_DATA = ${JSON.stringify(typeof BRAND_DATA !== 'undefined' ? BRAND_DATA : {}, null, 2)};
 
@@ -527,7 +655,7 @@ const GIFT_PACKAGING = ${JSON.stringify(typeof GIFT_PACKAGING !== 'undefined' ? 
 
 const REELS_DATA = ${JSON.stringify(typeof REELS_DATA !== 'undefined' ? REELS_DATA : [], null, 2)};
 
-const PRICING_TIERS = ${JSON.stringify(typeof PRICING_TIERS !== 'undefined' ? PRICING_TIERS : {}, null, 2)};
+const PRICING_TIERS = ${JSON.stringify(pricingData, null, 2)};
 
 const PRINTS_DATA = ${JSON.stringify(printsList, null, 2)};
 
@@ -548,6 +676,100 @@ const ARTISAN_STORIES = ${JSON.stringify(typeof ARTISAN_STORIES !== 'undefined' 
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
   showToast('✓ Downloaded updated data.js ready to save!');
+}
+
+// Edition Pricing Settings Modal Handlers
+function openEditionPricingModal() {
+  document.getElementById('globalLuxePrice').value = editionPricing.luxe.price || 2990;
+  document.getElementById('globalLuxeOrigPrice').value = editionPricing.luxe.originalPrice || 3590;
+  document.getElementById('globalPremiumPrice').value = editionPricing.premium.price || 2490;
+  document.getElementById('globalPremiumOrigPrice').value = editionPricing.premium.originalPrice || 2990;
+
+  const luxeCount = printsList.filter(p => p.tier === 'luxe').length;
+  const premCount = printsList.filter(p => p.tier === 'premium').length;
+  const luxeOverridden = printsList.filter(p => p.tier === 'luxe' && p.isPriceOverridden).length;
+  const premOverridden = printsList.filter(p => p.tier === 'premium' && p.isPriceOverridden).length;
+
+  document.getElementById('globalLuxeCount').textContent = `${luxeCount} Products${luxeOverridden > 0 ? ` (${luxeOverridden} custom)` : ''}`;
+  document.getElementById('globalPremiumCount').textContent = `${premCount} Products${premOverridden > 0 ? ` (${premOverridden} custom)` : ''}`;
+
+  document.getElementById('editionPricingModal').classList.add('active');
+}
+
+function closeEditionPricingModal() {
+  document.getElementById('editionPricingModal').classList.remove('active');
+}
+
+function updatePricingModalCalculations() {
+  const lPrice = parseFloat(document.getElementById('globalLuxePrice').value) || 0;
+  const pPrice = parseFloat(document.getElementById('globalPremiumPrice').value) || 0;
+  if (lPrice > 0) {
+    document.getElementById('globalLuxeOrigPrice').value = Math.round(lPrice * 1.2);
+  }
+  if (pPrice > 0) {
+    document.getElementById('globalPremiumOrigPrice').value = Math.round(pPrice * 1.2);
+  }
+}
+
+function saveGlobalEditionPricing() {
+  const lPrice = parseFloat(document.getElementById('globalLuxePrice').value) || 2990;
+  const lOrig = parseFloat(document.getElementById('globalLuxeOrigPrice').value) || Math.round(lPrice * 1.2);
+  const pPrice = parseFloat(document.getElementById('globalPremiumPrice').value) || 2490;
+  const pOrig = parseFloat(document.getElementById('globalPremiumOrigPrice').value) || Math.round(pPrice * 1.2);
+
+  editionPricing.luxe.price = lPrice;
+  editionPricing.luxe.originalPrice = lOrig;
+  editionPricing.premium.price = pPrice;
+  editionPricing.premium.originalPrice = pOrig;
+
+  localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+  updateMetrics();
+  if (activeItem) {
+    populateForm(activeItem);
+    updateLivePreview(activeItem);
+  }
+  saveAllChanges();
+  closeEditionPricingModal();
+  showToast(`✓ Global edition pricing updated! Luxe: ₹${lPrice.toLocaleString('en-IN')}, Premium: ₹${pPrice.toLocaleString('en-IN')}`);
+}
+
+function applyEditionPriceToAllBags(tier, forceOverride) {
+  const newPrice = tier === 'luxe' 
+    ? (parseFloat(document.getElementById('globalLuxePrice').value) || 2990)
+    : (parseFloat(document.getElementById('globalPremiumPrice').value) || 2490);
+  const newOrig = tier === 'luxe'
+    ? (parseFloat(document.getElementById('globalLuxeOrigPrice').value) || Math.round(newPrice * 1.2))
+    : (parseFloat(document.getElementById('globalPremiumOrigPrice').value) || Math.round(newPrice * 1.2));
+
+  let updatedCount = 0;
+  printsList.forEach(p => {
+    if (p.tier === tier) {
+      if (forceOverride || !p.isPriceOverridden) {
+        p.price = newPrice;
+        p.originalPrice = newOrig;
+        if (forceOverride) delete p.isPriceOverridden;
+        updatedCount++;
+      }
+    }
+  });
+
+  // Update editionPricing base
+  editionPricing[tier].price = newPrice;
+  editionPricing[tier].originalPrice = newOrig;
+  localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+
+  renderSidebarList();
+  if (activeItem) {
+    const refreshed = printsList.find(p => p.id === activeItem.id) || activeItem;
+    selectProduct(refreshed);
+  }
+  updateMetrics();
+  saveAllChanges();
+
+  const msg = forceOverride 
+    ? `✓ Force updated all ${updatedCount} ${tier === 'luxe' ? 'Luxe' : 'Premium'} bags to ₹${newPrice.toLocaleString('en-IN')}!`
+    : `✓ Updated ${updatedCount} standard ${tier === 'luxe' ? 'Luxe' : 'Premium'} bags to ₹${newPrice.toLocaleString('en-IN')} (custom overrides preserved)!`;
+  showToast(msg);
 }
 
 // Toast Feedback Notification
