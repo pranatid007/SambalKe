@@ -394,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Asynchronously sync live products and pricing from Neon Database
 async function syncLiveProductsFromNeon() {
   try {
-    const resp = await fetch('/api/products');
+    const resp = await fetch(`/api/products?t=${Date.now()}`);
     if (resp.ok) {
       const data = await resp.json();
       let hasUpdates = false;
@@ -419,6 +419,7 @@ async function syncLiveProductsFromNeon() {
       }
 
       if (hasUpdates) {
+        loadAppEditionPricing();
         updateStaticCurrencyElements();
         initLuluShowcase();
         initProducts();

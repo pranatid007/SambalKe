@@ -81,6 +81,34 @@ document.addEventListener('DOMContentLoaded', () => {
   updateMetrics();
 });
 
+// Live Cloud Database Status Indicator
+function updateDbBadge(status, text) {
+  const badge = document.getElementById('cloudDbBadge');
+  const dot = document.getElementById('cloudDbDot');
+  const label = document.getElementById('cloudDbText');
+  if (!badge || !dot || !label) return;
+
+  if (status === 'connected') {
+    badge.style.background = '#DCFCE7';
+    badge.style.color = '#166534';
+    badge.style.borderColor = '#86EFAC';
+    dot.style.background = '#16A34A';
+    label.textContent = text || 'Cloud DB: Connected';
+  } else if (status === 'saving') {
+    badge.style.background = '#FEF3C7';
+    badge.style.color = '#92400E';
+    badge.style.borderColor = '#FCD34D';
+    dot.style.background = '#D97706';
+    label.textContent = text || 'Saving to Cloud...';
+  } else if (status === 'error') {
+    badge.style.background = '#FEE2E2';
+    badge.style.color = '#991B1B';
+    badge.style.borderColor = '#FCA5A5';
+    dot.style.background = '#DC2626';
+    label.textContent = text || 'Cloud DB: Offline';
+  }
+}
+
 // Load Data from LocalStorage, Neon Postgres, or Fallback to data.js
 async function loadCatalogueData() {
   // Load saved edition pricing
@@ -120,9 +148,9 @@ async function loadCatalogueData() {
     otherProductsList = JSON.parse(JSON.stringify(typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : []));
   }
 
-  // Asynchronously fetch live catalogue from Neon Postgres API
+  // Asynchronously fetch live catalogue from Neon Postgres API (cache-busted)
   try {
-    const resp = await fetch('/api/products');
+    const resp = await fetch(`/api/products?t=${Date.now()}`);
     if (resp.ok) {
       const cloudData = await resp.json();
       let updated = false;
@@ -144,17 +172,26 @@ async function loadCatalogueData() {
         updated = true;
       }
 
+      updateDbBadge('connected', 'Cloud DB: Connected & Synced');
+
       if (updated) {
         renderSidebarList();
-        if (printsList.length > 0 && (!activeItem || !printsList.find(p => p.id === activeItem.id))) {
+        if (activeItem) {
+          const fresh = printsList.find(p => p.id === activeItem.id) || otherProductsList.find(p => p.id === activeItem.id);
+          if (fresh) selectProduct(fresh);
+        } else if (printsList.length > 0) {
           selectProduct(printsList[0]);
         }
         updateMetrics();
-        console.log("Connected and synced with Neon Database.");
       }
+    } else {
+      const err = await resp.json().catch(() => ({}));
+      console.warn("Neon Database status:", resp.status, err);
+      updateDbBadge('error', 'Cloud DB: ' + (err.error || `HTTP ${resp.status}`));
     }
   } catch (err) {
     console.log("Using local/cached catalogue data (offline or local preview)", err);
+    updateDbBadge('error', 'Cloud DB: Offline / Local Mode');
   }
 }
 
@@ -592,9 +629,10 @@ async function saveAllChanges(isSilent = false) {
   // 2. Push to cloud Neon Postgres Database via /api/products
   const creds = getAdminCredentials();
   if (!isSilent) showToast('Saving changes...');
+  updateDbBadge('saving', 'Saving to Cloud...');
 
   try {
-    const resp = await fetch('/api/products', {
+    const resp = await fetch(`/api/products?t=${Date.now()}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -608,19 +646,23 @@ async function saveAllChanges(isSilent = false) {
     });
 
     if (resp.ok) {
+      updateDbBadge('connected', 'Cloud DB: Saved & Synced');
       if (!isSilent) showToast('✓ All customers can see now.');
       return;
     } else {
       const err = await resp.json().catch(() => ({}));
       console.error("Database save failed:", resp.status, err);
+      const errMsg = err.error || `HTTP ${resp.status}`;
+      updateDbBadge('error', `Cloud Save: ${errMsg}`);
       if (!isSilent) {
-        showToast(err.error ? `⚠️ ${err.error}` : '⚠️ Cloud database save failed.');
+        showToast(`⚠️ Cloud Sync: ${errMsg}`);
       }
     }
   } catch (err) {
     console.error("Database network error:", err);
+    updateDbBadge('error', 'Cloud DB: Network Offline');
     if (!isSilent) {
-      showToast('✓ All customers can see now.');
+      showToast('✓ Saved locally in browser.');
     }
   }
 }

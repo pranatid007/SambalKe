@@ -5,15 +5,16 @@ function getDb() {
   const connectionString = process.env.POSTGRES_URL 
     || process.env.DATABASE_URL 
     || process.env.POSTGRES_PRISMA_URL 
-    || process.env.POSTGRES_URL_NON_POOLING;
+    || process.env.POSTGRES_URL_NON_POOLING
+    || process.env.NEON_DATABASE_URL;
   if (!connectionString) {
-    throw new Error('Database connection string is missing (POSTGRES_URL or DATABASE_URL).');
+    throw new Error('Database connection string is missing (POSTGRES_URL or DATABASE_URL). Check Vercel project environment variables.');
   }
   return neon(connectionString);
 }
 
 export default async function handler(req, res) {
-  // CORS configuration
+  // CORS configuration & Cache Control
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
@@ -21,6 +22,9 @@ export default async function handler(req, res) {
     'Access-Control-Allow-Headers',
     'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization, x-admin-key'
   );
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
