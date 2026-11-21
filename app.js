@@ -206,12 +206,12 @@ function resolveItemById(id) {
           motif: print.name,
           fabric: 'Authentic Sambalpuri Handloom Ikat Weave',
           tier: print.tier,
-          tag: print.tier === 'luxe' ? '✨ Luxe Edition' : '🌿 Premium Edition',
+          tag: print.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium',
           origin: 'Bargarh, Odisha, India',
           rating: 4.9,
           reviewsCount: 38,
           dimensions: '12in W x 8.5in H x 3.5in D',
-          description: `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${print.tier === 'luxe' ? 'Luxe' : 'Premium'} edition.`,
+          description: `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${print.tier === 'luxe' ? 'Luxe' : 'Premium'}.`,
           highlights: [
             'Authentic Sambalpuri Handloom Ikat Weave',
             'Supple vegan black leather shoulder strap',
@@ -236,12 +236,12 @@ function resolveItemById(id) {
         motif: print.name,
         fabric: 'Authentic Sambalpuri Handloom Ikat Weave',
         tier: print.tier,
-        tag: print.tier === 'luxe' ? '✨ Luxe Edition' : '🌿 Premium Edition',
+        tag: print.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium',
         origin: 'Bargarh, Odisha, India',
         rating: 4.9,
         reviewsCount: 24,
         dimensions: '12in W x 8.5in H x 3.5in D',
-        description: `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${print.tier === 'luxe' ? 'Luxe' : 'Premium'} edition.`,
+        description: `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${print.tier === 'luxe' ? 'Luxe' : 'Premium'}.`,
         highlights: [
           'Authentic Sambalpuri Handloom Ikat Weave',
           'Supple vegan black leather shoulder strap',
@@ -525,7 +525,7 @@ function attachHoverZoom(container, img, zoomScale = 2.2) {
 // ==========================================================================
 // Lululemon-Style Interactive Bag Studio
 // ==========================================================================
-let activeLuluPrint = (typeof PRINTS_DATA !== 'undefined' && PRINTS_DATA.length > 0) ? PRINTS_DATA[0] : null;
+let activeLuluPrint = (typeof PRINTS_DATA !== 'undefined' && PRINTS_DATA.length > 0) ? (PRINTS_DATA.find(p => p.isActive !== false) || PRINTS_DATA[0]) : null;
 let activeLuluFilterTier = 'all';
 
 function initLuluShowcase() {
@@ -535,12 +535,13 @@ function initLuluShowcase() {
 
   if (!container || typeof PRINTS_DATA === 'undefined') return;
 
-  if (!activeLuluPrint) {
-    activeLuluPrint = PRINTS_DATA[0];
+  if (!activeLuluPrint || activeLuluPrint.isActive === false) {
+    activeLuluPrint = PRINTS_DATA.find(p => p.isActive !== false) || PRINTS_DATA[0];
   }
 
-  // Render swatches filtered by activeLuluFilterTier
+  // Render swatches filtered by activeLuluFilterTier and only active listings
   const filteredPrints = PRINTS_DATA.filter(p => {
+    if (p.isActive === false) return false;
     if (activeLuluFilterTier === 'all') return true;
     return p.tier === activeLuluFilterTier;
   });
@@ -636,17 +637,17 @@ function updateLuluUI() {
   if (titleEl) titleEl.textContent = activeLuluPrint.name;
 
   if (tierBadge) {
-    tierBadge.textContent = isLuxe ? '✨ Luxe Edition' : '🌿 Premium Edition';
+    tierBadge.textContent = isLuxe ? '✨ Luxe' : '🌿 Premium';
     tierBadge.className = `lulu-tier-badge ${isLuxe ? 'luxe' : 'premium'}`;
   }
 
   if (tierIndicator) {
-    tierIndicator.textContent = isLuxe ? 'Luxe Edition' : 'Premium Edition';
+    tierIndicator.textContent = isLuxe ? 'Luxe' : 'Premium';
     tierIndicator.className = `lulu-tier-indicator ${isLuxe ? 'luxe' : 'premium'}`;
   }
 
   if (tierNote) {
-    tierNote.textContent = isLuxe ? 'Luxe Edition • 20% Rich Ikat Weave' : 'Premium Handloom Collection';
+    tierNote.textContent = isLuxe ? 'Luxe • 20% Rich Ikat Weave' : 'Premium Handloom Collection';
     tierNote.className = `lulu-tier-note ${isLuxe ? 'luxe' : 'premium'}`;
   }
 
@@ -662,7 +663,7 @@ function updateLuluUI() {
   }
 
   if (waBtn) {
-    const editionName = isLuxe ? 'Luxe Edition' : 'Premium Edition';
+    const editionName = isLuxe ? 'Luxe' : 'Premium';
     const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${editionName} - ${priceFormatted}). Could you confirm availability?`;
     waBtn.href = `https://wa.me/918971188019?text=${msg}`;
   }
@@ -700,7 +701,9 @@ function initOtherProducts() {
   const container = document.getElementById('otherProductsContainer');
   if (!container || typeof OTHER_PRODUCTS_DATA === 'undefined') return;
 
-  container.innerHTML = OTHER_PRODUCTS_DATA.map(item => {
+  const activeOtherProducts = OTHER_PRODUCTS_DATA.filter(item => item.isActive !== false);
+
+  container.innerHTML = activeOtherProducts.map(item => {
     const isWish = wishlist.has(item.id);
     const waUrl = `https://wa.me/918971188019?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(item.name)}%20(${encodeURIComponent(formatPrice(item.price))}).`;
 
@@ -744,7 +747,7 @@ function initOtherProducts() {
   }).join('');
 
   // Attach hover zoom to each other product card image
-  OTHER_PRODUCTS_DATA.forEach(item => {
+  activeOtherProducts.forEach(item => {
     const wrap = document.getElementById(`wrap-${item.id}`);
     if (wrap) {
       const img = wrap.querySelector('img');
@@ -761,8 +764,8 @@ function changeCardSwatch(prodId, swatchId) {
   prod.image = swatch.image;
   prod.price = swatch.price;
   prod.originalPrice = swatch.originalPrice;
-  prod.motif = `${swatch.name} (${swatch.tier === 'luxe' ? 'Luxe Edition' : 'Premium Edition'})`;
-  prod.tag = swatch.tier === 'luxe' ? '✨ Luxe Edition' : '🌿 Premium Edition';
+  prod.motif = `${swatch.name} (${swatch.tier === 'luxe' ? 'Luxe' : 'Premium'})`;
+  prod.tag = swatch.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium';
 
   initProducts();
 }
@@ -807,7 +810,7 @@ function initReels() {
 // 2. Product Catalog & Filtering
 // ==========================================================================
 function getFilteredProducts() {
-  let list = PRODUCTS_DATA.slice();
+  let list = PRODUCTS_DATA.filter(p => p.isActive !== false);
 
   // Category / Tier Filter
   if (activeCategory !== 'all') {
@@ -1006,14 +1009,14 @@ function updateStaticCurrencyElements() {
 
   const chipLuxe = document.getElementById('luluChipLuxe');
   if (chipLuxe) {
-    const luxeCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'luxe').length : 16;
-    chipLuxe.innerHTML = `✨ Luxe Edition (${luxeCount}) • <span class="chip-price">${formatPrice(luxeBasePrice)}</span>`;
+    const luxeCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'luxe' && p.isActive !== false).length : 16;
+    chipLuxe.innerHTML = `✨ Luxe (${luxeCount}) • <span class="chip-price">${formatPrice(luxeBasePrice)}</span>`;
   }
 
   const chipPrem = document.getElementById('luluChipPremium');
   if (chipPrem) {
-    const premCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'premium').length : 20;
-    chipPrem.innerHTML = `🌿 Premium Edition (${premCount}) • <span class="chip-price">${formatPrice(premBasePrice)}</span>`;
+    const premCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'premium' && p.isActive !== false).length : 20;
+    chipPrem.innerHTML = `🌿 Premium (${premCount}) • <span class="chip-price">${formatPrice(premBasePrice)}</span>`;
   }
 
   const giftPriceEl = document.getElementById('giftPriceDisplay');
@@ -1173,7 +1176,7 @@ function updateWishlistUI() {
         <div class="drawer-item-details" style="flex: 1; min-width: 0;">
           <div style="display: flex; gap: 0.35rem; align-items: center; margin-bottom: 0.2rem;">
             <span style="font-size: 0.68rem; font-weight: 700; color: ${isLuxe ? '#8C6203' : '#2F5A35'}; background: ${isLuxe ? '#FAF2DA' : '#EBF3EB'}; padding: 0.12rem 0.45rem; border-radius: var(--radius-full);">
-              ${isLuxe ? `✨ Luxe Edition (${formatPrice(item.price)})` : `🌿 Premium Edition (${formatPrice(item.price)})`}
+              ${isLuxe ? `✨ Luxe (${formatPrice(item.price)})` : `🌿 Premium (${formatPrice(item.price)})`}
             </span>
           </div>
           <h4 class="drawer-item-title" style="font-family: var(--font-serif); font-size: 0.95rem; margin-bottom: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary);">${item.name}</h4>
@@ -1494,7 +1497,7 @@ function openProductModal(prodId) {
 
   const isWishlisted = wishlist.has(prod.id);
   const discount = Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100);
-  const badgeText = prod.tag || (prod.tier === 'luxe' ? '✨ Luxe Edition' : '🌿 Premium Edition');
+  const badgeText = prod.tag || (prod.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium');
   const highlights = (prod.highlights && prod.highlights.length > 0) ? prod.highlights : [
     "100% Authentic Sambalpuri double ikat handloom weave",
     "Ergonomic crescent curve designed for comfortable all-day wear",
@@ -1552,11 +1555,11 @@ function openProductModal(prodId) {
             Choose From All 36 Weaves: <strong>${prod.motif.split('(')[0].trim()}</strong>
           </label>
           <span style="font-size: 0.75rem; font-weight: 700; color: ${prod.tier === 'luxe' ? '#8C6203' : '#2F5A35'}; background: ${prod.tier === 'luxe' ? '#FAF2DA' : '#EBF3EB'}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
-            ${prod.tier === 'luxe' ? `✨ Luxe Edition (${formatPrice(prod.price)})` : `🌿 Premium Edition (${formatPrice(prod.price)})`}
+            ${prod.tier === 'luxe' ? `✨ Luxe (${formatPrice(prod.price)})` : `🌿 Premium (${formatPrice(prod.price)})`}
           </span>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; max-height: 120px; overflow-y: auto; padding: 0.25rem;">
-          ${PRINTS_DATA.map(sw => `
+          ${PRINTS_DATA.filter(sw => sw.isActive !== false).map(sw => `
             <span class="swatch-circle ${sw.image === prod.image ? 'active' : ''}" 
                   style="width: 30px; height: 30px; background-image: url('${sw.swatch}');"
                   title="${sw.name} (${sw.tier === 'luxe' ? 'Luxe • ' + formatPrice(sw.price) : 'Premium • ' + formatPrice(sw.price)})"
