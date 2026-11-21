@@ -1,0 +1,14 @@
+{
+  "name": "sambalke-storefront",
+  "version": "1.0.0",
+  "description": "SambalKe Luxury Handbags e-commerce storefront with Vercel Blob & Neon Database",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "@vercel/blob": "^0.27.1"
+  }
+}

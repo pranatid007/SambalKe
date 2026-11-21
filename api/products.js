@@ -1,0 +1,119 @@
+// Vercel Serverless Function: Manage Products in Neon Postgres Database
+import { neon } from '@neondatabase/serverless';
+
+function getDb() {
+  const connectionString = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error('Database connection string is missing (POSTGRES_URL or DATABASE_URL).');
+  }
+  return neon(connectionString);
+}
+
+export default async function handler(req, res) {
+  // CORS configuration
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization, x-admin-key'
+  );
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  let sql;
+  try {
+    sql = getDb();
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+
+  // Ensure table exists on first run
+  try {
+    await sql`
+      CREATE TABLE IF NOT EXISTS catalogue (
+        key VARCHAR(50) PRIMARY KEY,
+        data JSONB NOT NULL,
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+  } catch (err) {
+    console.error('Neon table initialization error:', err);
+    return res.status(500).json({ error: 'Failed to initialize catalogue table in Neon database.' });
+  }
+
+  // GET: Fetch products from database
+  if (req.method === 'GET') {
+    try {
+      const rows = await sql`SELECT key, data, updated_at FROM catalogue;`;
+      let prints = null;
+      let otherProducts = null;
+      let updatedAt = null;
+
+      for (const row of rows) {
+        if (row.key === 'prints') {
+          prints = row.data;
+          updatedAt = row.updated_at;
+        } else if (row.key === 'other_products') {
+          otherProducts = row.data;
+        }
+      }
+
+      return res.status(200).json({
+        prints: prints || null,
+        other_products: otherProducts || null,
+        updated_at: updatedAt
+      });
+    } catch (err) {
+      console.error('Fetch products error:', err);
+      return res.status(500).json({ error: err.message });
+    }
+  }
+
+  // POST / PUT: Update products (Secured with Admin key)
+  if (req.method === 'POST' || req.method === 'PUT') {
+    const authHeader = req.headers['authorization'] || req.headers['x-admin-key'];
+    const validKey = process.env.ADMIN_PASSWORD || 'sambalke2026';
+    const provided = (authHeader || '').replace(/^Bearer\s+/i, '').trim();
+
+    if (provided !== validKey) {
+      return res.status(401).json({ error: 'Unauthorized: Invalid admin key.' });
+    }
+
+    try {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+      const { prints, other_products } = body || {};
+
+      if (prints && Array.isArray(prints)) {
+        await sql`
+          INSERT INTO catalogue (key, data, updated_at)
+          VALUES ('prints', ${JSON.stringify(prints)}, NOW())
+          ON CONFLICT (key) DO UPDATE
+          SET data = ${JSON.stringify(prints)}, updated_at = NOW();
+        `;
+      }
+
+      if (other_products && Array.isArray(other_products)) {
+        await sql`
+          INSERT INTO catalogue (key, data, updated_at)
+          VALUES ('other_products', ${JSON.stringify(other_products)}, NOW())
+          ON CONFLICT (key) DO UPDATE
+          SET data = ${JSON.stringify(other_products)}, updated_at = NOW();
+        `;
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: 'Catalogue updated in Neon database successfully.',
+        updated_at: new Date().toISOString()
+      });
+    } catch (err) {
+      console.error('Save products error:', err);
+      return res.status(500).json({ error: err.message });
+    }
+  }
+
+  return res.status(405).json({ error: 'Method not allowed.' });
+}

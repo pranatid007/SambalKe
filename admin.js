@@ -75,8 +75,8 @@ document.addEventListener('DOMContentLoaded', () => {
   updateMetrics();
 });
 
-// Load Data from LocalStorage or Fallback to data.js
-function loadCatalogueData() {
+// Load Data from LocalStorage, Neon Postgres, or Fallback to data.js
+async function loadCatalogueData() {
   const savedPrints = localStorage.getItem('sambalke_custom_prints');
   if (savedPrints) {
     try {
@@ -97,6 +97,37 @@ function loadCatalogueData() {
     }
   } else {
     otherProductsList = JSON.parse(JSON.stringify(typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : []));
+  }
+
+  // Asynchronously fetch live catalogue from Neon Postgres API
+  try {
+    const resp = await fetch('/api/products');
+    if (resp.ok) {
+      const cloudData = await resp.json();
+      let updated = false;
+
+      if (cloudData.prints && Array.isArray(cloudData.prints) && cloudData.prints.length > 0) {
+        printsList = cloudData.prints;
+        localStorage.setItem('sambalke_custom_prints', JSON.stringify(printsList));
+        updated = true;
+      }
+      if (cloudData.other_products && Array.isArray(cloudData.other_products) && cloudData.other_products.length > 0) {
+        otherProductsList = cloudData.other_products;
+        localStorage.setItem('sambalke_custom_other_products', JSON.stringify(otherProductsList));
+        updated = true;
+      }
+
+      if (updated) {
+        renderSidebarList();
+        if (printsList.length > 0 && (!activeItem || !printsList.find(p => p.id === activeItem.id))) {
+          selectProduct(printsList[0]);
+        }
+        updateMetrics();
+        console.log("Connected and synced with Neon Database.");
+      }
+    }
+  } catch (err) {
+    console.log("Using local/cached catalogue data (offline or local preview)", err);
   }
 }
 
@@ -262,28 +293,89 @@ function updateLivePreview(item) {
   document.getElementById('previewOrigin').textContent = item.origin || 'Master Weavers of Bargarh, Odisha';
 }
 
-// File Upload Handler (Converts local file to DataURL)
-function handleFileUpload(input, targetFieldId, previewImgId) {
+// File Upload Handler (Streams to Vercel Blob with local fallback)
+async function handleFileUpload(input, targetFieldId, previewImgId) {
   if (!input.files || !input.files[0]) return;
   const file = input.files[0];
+
+  // 1. Instant local image preview
   const reader = new FileReader();
-
   reader.onload = function(e) {
-    const dataUrl = e.target.result;
-    document.getElementById(targetFieldId).value = dataUrl;
-    document.getElementById(previewImgId).src = dataUrl;
-    handleFormChange();
-    showToast(`Uploaded ${file.name}`);
+    document.getElementById(previewImgId).src = e.target.result;
   };
+  reader.readAsDataURL(file);
 
+  // 2. Stream to Vercel Blob via /api/upload
+  showToast(`Uploading ${file.name} to Vercel Blob CDN...`);
+  const creds = getAdminCredentials();
+
+  try {
+    const resp = await fetch(`/api/upload?filename=${encodeURIComponent(file.name)}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${creds.password}`,
+        'x-filename': file.name
+      },
+      body: file
+    });
+
+    if (resp.ok) {
+      const result = await resp.json();
+      if (result.url) {
+        document.getElementById(targetFieldId).value = result.url;
+        document.getElementById(previewImgId).src = result.url;
+        handleFormChange();
+        showToast(`✓ Image uploaded to Vercel Blob CDN!`);
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn("Vercel Blob upload endpoint not reachable, saving local dataUrl", err);
+  }
+
+  // Fallback if running offline / without Blob token
+  reader.onload = function(e) {
+    document.getElementById(targetFieldId).value = e.target.result;
+    document.getElementById(previewImgId).src = e.target.result;
+    handleFormChange();
+    showToast(`✓ Image loaded locally: ${file.name}`);
+  };
   reader.readAsDataURL(file);
 }
 
-// Save All to LocalStorage
-function saveAllChanges() {
+// Save All to Neon Postgres Database & LocalStorage
+async function saveAllChanges() {
+  // 1. Always save in browser localStorage as immediate local cache
   localStorage.setItem('sambalke_custom_prints', JSON.stringify(printsList));
   localStorage.setItem('sambalke_custom_other_products', JSON.stringify(otherProductsList));
-  showToast('✓ Saved! All updates are immediately live on your storefront.');
+
+  // 2. Push to cloud Neon Postgres Database via /api/products
+  const creds = getAdminCredentials();
+  showToast('Saving to Neon Database...');
+
+  try {
+    const resp = await fetch('/api/products', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${creds.password}`
+      },
+      body: JSON.stringify({
+        prints: printsList,
+        other_products: otherProductsList
+      })
+    });
+
+    if (resp.ok) {
+      showToast('✓ Saved to Neon Database! All customers worldwide now see this.');
+      return;
+    } else {
+      const err = await resp.json().catch(() => ({}));
+      showToast(`Saved locally (Neon Sync: ${err.error || 'Check DB credentials'})`);
+    }
+  } catch (err) {
+    showToast('✓ Saved locally in browser (Offline mode).');
+  }
 }
 
 // Reset to Factory Default Data

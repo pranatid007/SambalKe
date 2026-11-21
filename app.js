@@ -367,7 +367,40 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCartUI();
   initOtherProducts(); // Products from official catalogue
   setupImageHoverZoom(); // Interactive Hover Zoom on Hero & Studio Showcase
+  syncLiveProductsFromNeon(); // Asynchronously sync with Neon Postgres cloud database
 });
+
+// Asynchronously sync live products and pricing from Neon Database
+async function syncLiveProductsFromNeon() {
+  try {
+    const resp = await fetch('/api/products');
+    if (resp.ok) {
+      const data = await resp.json();
+      let hasUpdates = false;
+
+      if (data.prints && Array.isArray(data.prints) && data.prints.length > 0) {
+        PRINTS_DATA.length = 0;
+        data.prints.forEach(p => PRINTS_DATA.push(p));
+        localStorage.setItem('sambalke_custom_prints', JSON.stringify(data.prints));
+        hasUpdates = true;
+      }
+      if (data.other_products && Array.isArray(data.other_products) && data.other_products.length > 0) {
+        OTHER_PRODUCTS_DATA.length = 0;
+        data.other_products.forEach(p => OTHER_PRODUCTS_DATA.push(p));
+        localStorage.setItem('sambalke_custom_other_products', JSON.stringify(data.other_products));
+        hasUpdates = true;
+      }
+
+      if (hasUpdates) {
+        initLuluShowcase();
+        initOtherProducts();
+        if (typeof renderHeroImagePrice === 'function') renderHeroImagePrice();
+      }
+    }
+  } catch (e) {
+    // Silent fallback to local catalogue
+  }
+}
 
 // ==========================================================================
 // Product Image Interactive Hover Zoom (Hero & Studio Showcase)
