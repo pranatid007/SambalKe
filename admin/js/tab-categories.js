@@ -42,20 +42,20 @@ function renderCategoriesTab() {
           </div>
 
           <div class="tier-prices-row">
-            <div class="tier-price-group">
-              <div class="tier-price-header">
-                <label>Base Price</label>
-              </div>
+            <div class="tier-price-header-left">
+              <label>Base Price</label>
+            </div>
+            <div class="tier-price-header-right">
+              <label>Original Price</label>
+              <span class="tier-discount-badge" id="tierDiscount_${key}" style="${discountPct > 0 ? '' : 'display: none;'}">${discountPct}% OFF</span>
+            </div>
+            <div class="tier-price-input-col-left">
               <div class="price-input-addon-wrap">
                 <span class="price-addon-symbol">₹</span>
                 <input type="number" class="tier-price-input" data-key="${key}" value="${tier.price || 0}" oninput="updateTierCalculations('${key}', 'price')" onblur="saveTierFromCard('${key}')" onchange="saveTierFromCard('${key}')" placeholder="2490">
               </div>
             </div>
-            <div class="tier-price-group">
-              <div class="tier-price-header">
-                <label>Original Price</label>
-                <span class="tier-discount-badge" id="tierDiscount_${key}" style="${discountPct > 0 ? '' : 'display: none;'}">${discountPct}% OFF</span>
-              </div>
+            <div class="tier-price-input-col-right">
               <div class="price-input-addon-wrap">
                 <span class="price-addon-symbol">₹</span>
                 <input type="number" class="tier-orig-price-input" data-key="${key}" value="${tier.originalPrice || 0}" oninput="updateTierCalculations('${key}', 'orig')" onblur="saveTierFromCard('${key}')" onchange="saveTierFromCard('${key}')" placeholder="2990">
