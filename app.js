@@ -2,6 +2,28 @@
 // SambalKe Official Application Logic
 // ==========================================================================
 
+const VERCEL_BLOB_BASE = 'https://svmvajktxq5173vq.public.blob.vercel-storage.com';
+
+function resolveCdnUrl(url) {
+  if (!url || typeof url !== 'string') return `${VERCEL_BLOB_BASE}/images/brand_logo.jpg`;
+  if (url.startsWith('images/')) return `${VERCEL_BLOB_BASE}/${url}`;
+  return url;
+}
+
+function sanitizeProductItemImages(item) {
+  if (!item) return item;
+  if (item.image) item.image = resolveCdnUrl(item.image);
+  if (item.swatch) item.swatch = resolveCdnUrl(item.swatch);
+  if (item.views) {
+    if (item.views.studio) item.views.studio = resolveCdnUrl(item.views.studio);
+    if (item.views.front) item.views.front = resolveCdnUrl(item.views.front);
+    if (item.views.back) item.views.back = resolveCdnUrl(item.views.back);
+    if (item.views.side) item.views.side = resolveCdnUrl(item.views.side);
+    if (item.views.bottom) item.views.bottom = resolveCdnUrl(item.views.bottom);
+  }
+  return item;
+}
+
 let appEditionPricing = {
   luxe: { name: 'Luxe Edition', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave', price: 2990, originalPrice: 3590 },
   premium: { name: 'Premium Edition', emoji: '🌿', tagline: 'Premium Handloom Collection', price: 2490, originalPrice: 2990 }
@@ -22,7 +44,11 @@ function checkAdminOverrides() {
       const parsed = JSON.parse(customPrints);
       if (Array.isArray(parsed) && parsed.length > 0) {
         PRINTS_DATA.length = 0;
-        parsed.forEach(p => PRINTS_DATA.push(p));
+        parsed.forEach(p => {
+          sanitizeProductItemImages(p);
+          PRINTS_DATA.push(p);
+        });
+        localStorage.setItem('sambalke_custom_prints', JSON.stringify(PRINTS_DATA));
       }
     }
     const customOther = localStorage.getItem('sambalke_custom_other_products');
@@ -30,7 +56,11 @@ function checkAdminOverrides() {
       const parsedOther = JSON.parse(customOther);
       if (Array.isArray(parsedOther) && parsedOther.length > 0) {
         OTHER_PRODUCTS_DATA.length = 0;
-        parsedOther.forEach(p => OTHER_PRODUCTS_DATA.push(p));
+        parsedOther.forEach(p => {
+          sanitizeProductItemImages(p);
+          OTHER_PRODUCTS_DATA.push(p);
+        });
+        localStorage.setItem('sambalke_custom_other_products', JSON.stringify(OTHER_PRODUCTS_DATA));
       }
     }
   } catch (err) {

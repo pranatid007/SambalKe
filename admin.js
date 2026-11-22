@@ -2,6 +2,28 @@
 // SambalKe Studio Manager & Admin Panel Logic
 // ==========================================================================
 
+const VERCEL_BLOB_BASE = 'https://svmvajktxq5173vq.public.blob.vercel-storage.com';
+
+function resolveCdnUrl(url) {
+  if (!url || typeof url !== 'string') return `${VERCEL_BLOB_BASE}/images/brand_logo.jpg`;
+  if (url.startsWith('images/')) return `${VERCEL_BLOB_BASE}/${url}`;
+  return url;
+}
+
+function sanitizeProductItemImages(item) {
+  if (!item) return item;
+  if (item.image) item.image = resolveCdnUrl(item.image);
+  if (item.swatch) item.swatch = resolveCdnUrl(item.swatch);
+  if (item.views) {
+    if (item.views.studio) item.views.studio = resolveCdnUrl(item.views.studio);
+    if (item.views.front) item.views.front = resolveCdnUrl(item.views.front);
+    if (item.views.back) item.views.back = resolveCdnUrl(item.views.back);
+    if (item.views.side) item.views.side = resolveCdnUrl(item.views.side);
+    if (item.views.bottom) item.views.bottom = resolveCdnUrl(item.views.bottom);
+  }
+  return item;
+}
+
 // Authentication Configuration
 const DEFAULT_AUTH = {
   username: "admin",
@@ -160,6 +182,7 @@ async function loadCatalogueData() {
   } else {
     printsList = JSON.parse(JSON.stringify(typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA : []));
   }
+  printsList.forEach(p => sanitizeProductItemImages(p));
 
   const savedOther = localStorage.getItem('sambalke_custom_other_products');
   if (savedOther) {
@@ -171,7 +194,10 @@ async function loadCatalogueData() {
   } else {
     otherProductsList = JSON.parse(JSON.stringify(typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : []));
   }
-  otherProductsList.forEach(p => { if (!p.tier) p.tier = 'other'; });
+  otherProductsList.forEach(p => {
+    sanitizeProductItemImages(p);
+    if (!p.tier) p.tier = 'other';
+  });
 
   // Guarantee single highlighted product by default if none set yet
   if (![...printsList, ...otherProductsList].some(p => p.isHighlighted === true) && printsList.length > 0) {
