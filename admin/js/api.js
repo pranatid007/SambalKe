@@ -1,0 +1,299 @@
+/**
+ * SambalKe Studio Manager — API, Cloud Database & Blob Storage Client
+ */
+
+// Toast Notifications
+let toastTimer = null;
+function showToast(msg, duration = 3000) {
+  let toast = document.getElementById('adminToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'adminToast';
+    toast.className = 'admin-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.classList.add('show');
+
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, duration);
+}
+
+// Live Cloud Database Status Indicator
+function updateDbBadge(status, text) {
+  const badge = document.getElementById('cloudDbBadge');
+  const dot = document.getElementById('cloudDbDot');
+  const label = document.getElementById('cloudDbText');
+  window.AdminState.dbStatus = status;
+
+  if (!badge || !dot || !label) return;
+
+  if (status === 'connected') {
+    badge.style.background = '#DCFCE7';
+    badge.style.color = '#166534';
+    badge.style.borderColor = '#86EFAC';
+    dot.style.background = '#16A34A';
+    label.textContent = text || 'Cloud DB: Connected';
+  } else if (status === 'saving') {
+    badge.style.background = '#FEF3C7';
+    badge.style.color = '#92400E';
+    badge.style.borderColor = '#FCD34D';
+    dot.style.background = '#D97706';
+    label.textContent = text || 'Saving to Cloud...';
+  } else if (status === 'error') {
+    badge.style.background = '#FEE2E2';
+    badge.style.color = '#991B1B';
+    badge.style.borderColor = '#FCA5A5';
+    dot.style.background = '#DC2626';
+    label.textContent = text || 'Cloud DB: Offline';
+  }
+}
+
+// Load Data from LocalStorage, Neon Postgres, or Fallback to data.js
+async function loadCatalogueData() {
+  // 1. Load saved edition pricing
+  const savedPricing = localStorage.getItem('sambalke_edition_pricing');
+  if (savedPricing) {
+    try {
+      window.AdminState.editionPricing = JSON.parse(savedPricing);
+    } catch (e) {
+      console.warn("Could not parse saved edition pricing", e);
+    }
+  } else if (typeof PRICING_TIERS !== 'undefined') {
+    window.AdminState.editionPricing.premium.price = PRICING_TIERS.PREMIUM_BASE || 2490;
+    window.AdminState.editionPricing.premium.originalPrice = PRICING_TIERS.PREMIUM_ORIGINAL || Math.round(window.AdminState.editionPricing.premium.price * 1.2);
+    window.AdminState.editionPricing.luxe.price = PRICING_TIERS.LUXE_BASE || 2990;
+    window.AdminState.editionPricing.luxe.originalPrice = PRICING_TIERS.LUXE_ORIGINAL || Math.round(window.AdminState.editionPricing.luxe.price * 1.2);
+    if (PRICING_TIERS.ALL_TIERS && typeof PRICING_TIERS.ALL_TIERS === 'object') {
+      window.AdminState.editionPricing = { ...window.AdminState.editionPricing, ...PRICING_TIERS.ALL_TIERS };
+    }
+  }
+  normalizeEditionPricing();
+
+  // 2. Load Prints
+  const savedPrints = localStorage.getItem('sambalke_custom_prints');
+  if (savedPrints) {
+    try {
+      window.AdminState.printsList = JSON.parse(savedPrints);
+    } catch (e) {
+      window.AdminState.printsList = JSON.parse(JSON.stringify(typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA : []));
+    }
+  } else {
+    window.AdminState.printsList = JSON.parse(JSON.stringify(typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA : []));
+  }
+  window.AdminState.printsList.forEach(p => sanitizeProductItemImages(p));
+
+  // 3. Load Other Products
+  const savedOther = localStorage.getItem('sambalke_custom_other_products');
+  if (savedOther) {
+    try {
+      window.AdminState.otherProductsList = JSON.parse(savedOther);
+    } catch (e) {
+      window.AdminState.otherProductsList = JSON.parse(JSON.stringify(typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : []));
+    }
+  } else {
+    window.AdminState.otherProductsList = JSON.parse(JSON.stringify(typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : []));
+  }
+  window.AdminState.otherProductsList.forEach(p => {
+    sanitizeProductItemImages(p);
+    if (!p.tier) p.tier = 'other';
+  });
+
+  // 4. Load Storefront Settings
+  const savedStorefront = localStorage.getItem('sambalke_storefront_settings');
+  if (savedStorefront) {
+    try {
+      window.AdminState.storefrontSettings = { ...window.AdminState.storefrontSettings, ...JSON.parse(savedStorefront) };
+    } catch (e) {}
+  }
+
+  // Highlight check
+  if (![...window.AdminState.printsList, ...window.AdminState.otherProductsList].some(p => p.isHighlighted === true) && window.AdminState.printsList.length > 0) {
+    const defaultHighlight = window.AdminState.printsList.find(p => p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') || window.AdminState.printsList[0];
+    if (defaultHighlight) defaultHighlight.isHighlighted = true;
+  }
+
+  // 5. Asynchronously fetch live catalogue from Neon Postgres API (cache-busted)
+  try {
+    const resp = await fetch(`/api/products?t=${Date.now()}`);
+    if (resp.ok) {
+      const cloudData = await resp.json();
+      let updated = false;
+
+      if (cloudData.edition_pricing && typeof cloudData.edition_pricing === 'object') {
+        window.AdminState.editionPricing = { ...window.AdminState.editionPricing, ...cloudData.edition_pricing };
+        normalizeEditionPricing();
+        localStorage.setItem('sambalke_edition_pricing', JSON.stringify(window.AdminState.editionPricing));
+        updated = true;
+      }
+
+      if (cloudData.prints && Array.isArray(cloudData.prints) && cloudData.prints.length > 0) {
+        window.AdminState.printsList = cloudData.prints;
+        window.AdminState.printsList.forEach(p => sanitizeProductItemImages(p));
+        localStorage.setItem('sambalke_custom_prints', JSON.stringify(window.AdminState.printsList));
+        updated = true;
+      }
+
+      if (cloudData.other_products && Array.isArray(cloudData.other_products) && cloudData.other_products.length > 0) {
+        window.AdminState.otherProductsList = cloudData.other_products;
+        window.AdminState.otherProductsList.forEach(p => {
+          sanitizeProductItemImages(p);
+          if (!p.tier) p.tier = 'other';
+        });
+        localStorage.setItem('sambalke_custom_other_products', JSON.stringify(window.AdminState.otherProductsList));
+        updated = true;
+      }
+
+      if (cloudData.storefront_settings && typeof cloudData.storefront_settings === 'object') {
+        window.AdminState.storefrontSettings = { ...window.AdminState.storefrontSettings, ...cloudData.storefront_settings };
+        localStorage.setItem('sambalke_storefront_settings', JSON.stringify(window.AdminState.storefrontSettings));
+        updated = true;
+      }
+
+      window.AdminState.lastSyncTime = cloudData.updated_at || new Date().toISOString();
+      updateDbBadge('connected', 'Cloud DB: Connected & Synced');
+
+      if (updated) {
+        if (typeof renderSidebarList === 'function') renderSidebarList();
+        if (typeof renderAllTierDropdownsAndButtons === 'function') renderAllTierDropdownsAndButtons();
+        if (typeof renderCategoriesTab === 'function') renderCategoriesTab();
+        if (typeof renderStorefrontTab === 'function') renderStorefrontTab();
+        if (typeof updateMetrics === 'function') updateMetrics();
+
+        if (window.AdminState.activeItem) {
+          const fresh = window.AdminState.printsList.find(p => p.id === window.AdminState.activeItem.id) ||
+                        window.AdminState.otherProductsList.find(p => p.id === window.AdminState.activeItem.id);
+          if (fresh && typeof selectProduct === 'function') selectProduct(fresh);
+        } else if (window.AdminState.printsList.length > 0 && typeof selectProduct === 'function') {
+          selectProduct(window.AdminState.printsList[0]);
+        }
+      }
+    } else {
+      const err = await resp.json().catch(() => ({}));
+      updateDbBadge('error', 'Cloud DB: ' + (err.error || `HTTP ${resp.status}`));
+    }
+  } catch (err) {
+    console.log("Using local/cached catalogue data (offline or local preview)", err);
+    updateDbBadge('error', 'Cloud DB: Offline / Local Mode');
+  }
+}
+
+// Push All Changes to Neon Postgres & LocalStorage
+async function saveAllChanges(isSilent = false) {
+  // 1. Always save in browser localStorage as immediate local cache
+  localStorage.setItem('sambalke_custom_prints', JSON.stringify(window.AdminState.printsList));
+  localStorage.setItem('sambalke_custom_other_products', JSON.stringify(window.AdminState.otherProductsList));
+  localStorage.setItem('sambalke_edition_pricing', JSON.stringify(window.AdminState.editionPricing));
+  localStorage.setItem('sambalke_storefront_settings', JSON.stringify(window.AdminState.storefrontSettings));
+
+  // 2. Push to cloud Neon Postgres Database via /api/products
+  const creds = getAdminCredentials();
+  if (!isSilent) showToast('Saving changes to cloud...');
+  updateDbBadge('saving', 'Saving to Cloud...');
+
+  try {
+    const resp = await fetch(`/api/products?t=${Date.now()}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${creds.password}`
+      },
+      body: JSON.stringify({
+        prints: window.AdminState.printsList,
+        other_products: window.AdminState.otherProductsList,
+        edition_pricing: window.AdminState.editionPricing,
+        storefront_settings: window.AdminState.storefrontSettings
+      })
+    });
+
+    if (resp.ok) {
+      window.AdminState.lastSyncTime = new Date().toISOString();
+      updateDbBadge('connected', 'Cloud DB: Saved & Synced');
+      if (!isSilent) showToast('✓ Changes saved and live on storefront.');
+    } else {
+      const err = await resp.json().catch(() => ({}));
+      const errMsg = err.error || `HTTP ${resp.status}`;
+      updateDbBadge('error', `Cloud Save: ${errMsg}`);
+      if (!isSilent) showToast(`⚠️ Cloud Sync: ${errMsg}`);
+    }
+  } catch (err) {
+    updateDbBadge('error', 'Cloud DB: Network Offline');
+    if (!isSilent) showToast('⚠️ Offline: Changes saved locally in browser.');
+  }
+}
+
+// Debounced Auto-Save
+let formSaveTimer = null;
+function debouncedSaveAllChanges() {
+  if (formSaveTimer) clearTimeout(formSaveTimer);
+  formSaveTimer = setTimeout(() => {
+    saveAllChanges(true); // silent background push
+  }, 750);
+}
+
+// Stream File Upload directly to Vercel Blob via /api/upload
+async function uploadFileToBlob(file) {
+  const creds = getAdminCredentials();
+  const resp = await fetch(`/api/upload?filename=${encodeURIComponent(file.name)}`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${creds.password}`,
+      'x-filename': file.name
+    },
+    body: file
+  });
+
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err.error || `Upload failed with HTTP ${resp.status}`);
+  }
+
+  const result = await resp.json();
+  return result.url;
+}
+
+// Export updated data.js to download & commit to Git
+function exportDataJs() {
+  const pricingData = {
+    PREMIUM_BASE: window.AdminState.editionPricing.premium?.price || 2490,
+    PREMIUM_ORIGINAL: window.AdminState.editionPricing.premium?.originalPrice || 2990,
+    LUXE_BASE: window.AdminState.editionPricing.luxe?.price || 2990,
+    LUXE_ORIGINAL: window.AdminState.editionPricing.luxe?.originalPrice || 3590,
+    ALL_TIERS: window.AdminState.editionPricing
+  };
+
+  const fileContent = `// SambalKe Handcrafted Luxury — Product & Brand Database
+// Auto-generated from Studio Manager on ${new Date().toLocaleString()}
+
+const BRAND_DATA = ${JSON.stringify(typeof BRAND_DATA !== 'undefined' ? BRAND_DATA : {}, null, 2)};
+
+const CURRENCIES = ${JSON.stringify(typeof CURRENCIES !== 'undefined' ? CURRENCIES : {}, null, 2)};
+
+const GIFT_PACKAGING = ${JSON.stringify(typeof GIFT_PACKAGING !== 'undefined' ? GIFT_PACKAGING : {}, null, 2)};
+
+const REELS_DATA = ${JSON.stringify(typeof REELS_DATA !== 'undefined' ? REELS_DATA : [], null, 2)};
+
+const PRICING_TIERS = ${JSON.stringify(pricingData, null, 2)};
+
+const PRINTS_DATA = ${JSON.stringify(window.AdminState.printsList, null, 2)};
+
+const PRODUCTS_DATA = PRINTS_DATA;
+
+const OTHER_PRODUCTS_DATA = ${JSON.stringify(window.AdminState.otherProductsList, null, 2)};
+
+const ARTISAN_STORIES = ${JSON.stringify(typeof ARTISAN_STORIES !== 'undefined' ? ARTISAN_STORIES : {}, null, 2)};
+`;
+
+  const blob = new Blob([fileContent], { type: 'text/javascript;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'data.js';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('✓ data.js downloaded. Commit to Git repository to make changes permanent offline.');
+}

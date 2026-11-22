@@ -1,0 +1,78 @@
+/* ==========================================================================
+   SambalKe Studio Manager — Storefront & Banners Tab Styles
+   ========================================================================== */
+
+.storefront-container {
+  padding: 1.75rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.storefront-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.storefront-intro h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--admin-primary);
+  margin-bottom: 0.35rem;
+}
+
+.storefront-intro p {
+  color: var(--admin-text-muted);
+  font-size: 0.88rem;
+  max-width: 650px;
+}
+
+.storefront-section-card {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.storefront-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #F4EFE6;
+  padding-bottom: 0.75rem;
+}
+
+.storefront-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+
+/* Announcement Banner Visual Preview */
+.banner-live-preview {
+  background: #8B1E2B;
+  color: #FFFFFF;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 1.25rem;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 2px 6px rgba(139, 30, 43, 0.2);
+}

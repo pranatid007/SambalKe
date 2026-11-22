@@ -496,6 +496,11 @@ async function syncLiveProductsFromNeon() {
         hasUpdates = true;
       }
 
+      if (data.storefront_settings && typeof data.storefront_settings === 'object') {
+        localStorage.setItem('sambalke_storefront_settings', JSON.stringify(data.storefront_settings));
+        applyStorefrontSettings(data.storefront_settings);
+      }
+
       if (hasUpdates) {
         loadAppEditionPricing();
         renderLuluTierFilterChips();
@@ -508,6 +513,19 @@ async function syncLiveProductsFromNeon() {
     }
   } catch (e) {
     // Silent fallback to local catalogue
+  }
+}
+
+function applyStorefrontSettings(s) {
+  if (!s || typeof s !== 'object') return;
+  const bar = document.querySelector('.announcement-bar');
+  const content = document.querySelector('.announcement-content');
+  if (bar && s.announcementEnabled === false) {
+    bar.style.display = 'none';
+  } else if (bar && content && s.announcementText) {
+    bar.style.display = 'block';
+    content.innerHTML = `<span>${s.announcementText}</span>` + 
+      (s.announcementLink ? ` <a href="${s.announcementLink}" class="announcement-link">Explore →</a>` : '');
   }
 }
 

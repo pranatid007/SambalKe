@@ -1,0 +1,95 @@
+/* ==========================================================================
+   SambalKe Studio Manager — Settings & Database Tab Styles
+   ========================================================================== */
+
+.settings-container {
+  padding: 1.75rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.settings-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.settings-intro h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--admin-primary);
+  margin-bottom: 0.35rem;
+}
+
+.settings-intro p {
+  color: var(--admin-text-muted);
+  font-size: 0.88rem;
+  max-width: 650px;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.settings-card {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.5rem;
+  box-shadow: var(--admin-shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #F4EFE6;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.settings-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+
+.health-stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.health-stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 0.85rem;
+  background: #FAF7F2;
+  border-radius: 8px;
+  font-size: 0.84rem;
+}
+
+.health-stat-label {
+  color: var(--admin-text-muted);
+  font-weight: 500;
+}
+
+.health-stat-val {
+  font-weight: 700;
+  color: var(--admin-text-main);
+}

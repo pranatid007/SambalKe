@@ -1,0 +1,306 @@
+/* ==========================================================================
+   SambalKe Studio Manager — Layout & WordPress-Style Vertical Navigation
+   ========================================================================== */
+
+/* App Shell Wrapper */
+.admin-wp-app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: var(--admin-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Vertical Left Sidebar (WordPress Dashboard Style)
+   -------------------------------------------------------------------------- */
+.admin-wp-sidebar {
+  width: 240px;
+  min-width: 240px;
+  max-width: 240px;
+  background: #1C1917;
+  color: #E7E5E4;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
+  z-index: 100;
+  transition: transform 0.25s ease;
+}
+
+/* Sidebar Brand Header */
+.wp-sidebar-brand {
+  padding: 1.25rem 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.wp-sidebar-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1.5px solid var(--admin-gold);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.wp-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.wp-brand-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.wp-brand-subtitle {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-gold);
+}
+
+/* Nav Menu Items */
+.wp-sidebar-menu {
+  flex: 1;
+  padding: 1rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow-y: auto;
+}
+
+.wp-nav-heading {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #78716C;
+  padding: 0.5rem 0.75rem 0.25rem 0.75rem;
+}
+
+.wp-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  color: #A8A29E;
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+
+.wp-nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.wp-nav-item.active {
+  background: rgba(139, 30, 43, 0.35);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-color: rgba(197, 155, 39, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.wp-nav-item.active .wp-nav-icon {
+  color: var(--admin-gold);
+  transform: scale(1.08);
+}
+
+.wp-nav-icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.wp-nav-badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #E7E5E4;
+  font-weight: 700;
+}
+
+.wp-nav-item.active .wp-nav-badge {
+  background: var(--admin-gold);
+  color: #1C1917;
+}
+
+/* Sidebar Footer */
+.wp-sidebar-footer {
+  padding: 1rem 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.wp-footer-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  color: #D6D3D1;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+.wp-footer-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.wp-footer-link.danger:hover {
+  background: rgba(220, 38, 38, 0.2);
+  color: #F87171;
+}
+
+/* --------------------------------------------------------------------------
+   Main Dashboard Stage Area
+   -------------------------------------------------------------------------- */
+.admin-wp-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--admin-bg);
+  min-width: 0; /* Prevents flex children from causing overflow */
+}
+
+/* Stage Header Bar */
+.wp-stage-header {
+  height: 60px;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--admin-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.wp-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.wp-mobile-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  cursor: pointer;
+  color: var(--admin-text-main);
+}
+
+.wp-stage-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.wp-stage-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--admin-text-main);
+  margin: 0;
+}
+
+.wp-stage-breadcrumb {
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+  font-weight: 500;
+}
+
+.wp-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Content Container & Tab Panels */
+.wp-stage-content {
+  flex: 1;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+  position: relative;
+}
+
+.admin-tab-panel {
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.admin-tab-panel.active {
+  display: block;
+  opacity: 1;
+}
+
+/* For Tab 1 (Products) which needs full-height split flex layout */
+.admin-tab-panel#tab-products.active {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .admin-wp-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+  }
+
+  .admin-wp-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .wp-mobile-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+}

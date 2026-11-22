@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SambalKe Studio Manager — Product & Catalogue Admin</title>
+  <title>SambalKe Studio Manager — CMS Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=3.3">
+  
+  <!-- Master Stylesheet & Modular CSS -->
+  <link rel="stylesheet" href="admin.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/layout.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/products.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/categories.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/media.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/storefront.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/settings.css?v=4.0">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 </head>
 <body>
@@ -17,7 +25,7 @@
     <div class="admin-auth-card">
       <img src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="SambalKe" class="auth-logo">
       <h2 class="auth-title">Studio Manager</h2>
-      <p class="auth-subtitle">Please enter your admin credentials to access product management</p>
+      <p class="auth-subtitle">Please enter your credentials to access SambalKe Studio Manager</p>
 
       <div class="auth-error" id="authErrorMsg">Invalid username or password. Please try again.</div>
 
@@ -42,337 +50,704 @@
       </form>
 
       <div class="auth-footer">
-        <a href="index.html" style="color: var(--admin-text-muted); text-decoration: none;">← Return to Storefront</a>
+        <a href="index.html" style="color: var(--admin-text-muted); text-decoration: none;">← Return to Live Storefront</a>
       </div>
     </div>
   </div>
 
-  <!-- Top Navigation Bar -->
-  <header class="admin-navbar">
-    <div class="admin-nav-brand">
-      <img src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="SambalKe" class="admin-nav-logo">
-      <span class="admin-nav-title">SambalKe Studio Manager</span>
-    </div>
+  <!-- WordPress-Style Dashboard Shell -->
+  <div class="admin-wp-app">
 
-    <div class="admin-nav-actions">
-      <!-- Cloud Database Live Status Badge -->
-      <div id="cloudDbBadge" style="display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;" title="Real-time Neon Postgres Database Sync Status">
-        <span id="cloudDbDot" style="width: 8px; height: 8px; border-radius: 50%; background: #D97706; display: inline-block;"></span>
-        <span id="cloudDbText">Checking Database...</span>
-      </div>
-
-      <a href="index.html" class="admin-btn admin-btn-outline" target="_blank" title="Open live customer storefront">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        View Storefront
-      </a>
-
-      <button class="admin-btn admin-btn-outline" onclick="exportDataJs()" title="Download updated data.js to commit to Git">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Export data.js
-      </button>
-
-      <button class="admin-btn admin-btn-danger" onclick="adminLogout()" title="Lock dashboard and log out">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Logout
-      </button>
-    </div>
-  </header>
-
-  <!-- Metrics Bar -->
-  <div class="admin-metrics-bar" id="adminMetricsBar">
-    <div class="metric-item">
-      <span>Total Products:</span>
-      <strong id="metricTotal">45</strong>
-    </div>
-    <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage tier names, taglines &amp; categories">
-      <span>Total Category:</span>
-      <strong id="metricCategories" style="color: #925C05; text-decoration: underline;">3 ⚙️ (Edit)</strong>
-    </div>
-  </div>
-
-  <!-- Main Container -->
-  <div class="admin-container">
-
-    <!-- Left Sidebar: Product List & Search -->
-    <aside class="admin-sidebar">
-      <div class="sidebar-search-box">
-        <div class="search-input-wrapper">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="searchInput" class="search-input" placeholder="Search weaves by name, motif, id...">
+    <!-- Persistent Vertical Left Sidebar -->
+    <aside class="admin-wp-sidebar" id="wpSidebar">
+      <!-- Brand Header -->
+      <div class="wp-sidebar-brand">
+        <img src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="SambalKe Logo" class="wp-sidebar-logo">
+        <div class="wp-brand-text">
+          <span class="wp-brand-title">SambalKe</span>
+          <span class="wp-brand-subtitle">Studio Manager</span>
         </div>
       </div>
 
-      <div class="sidebar-filters" id="sidebarFilters">
-        <button class="filter-chip active" data-filter="all">All Items</button>
-        <button class="filter-chip" data-filter="active">✓ Active Only</button>
-        <button class="filter-chip" data-filter="inactive">Hidden (Inactive)</button>
-        <button class="filter-chip" data-filter="luxe">✨ Luxe</button>
-        <button class="filter-chip" data-filter="premium">🌿 Premium</button>
-        <button class="filter-chip" data-filter="other">👜 Other Lines</button>
-      </div>
+      <!-- Navigation Menu -->
+      <nav class="wp-sidebar-menu">
+        <div class="wp-nav-heading">Store Catalogue</div>
+        <button class="wp-nav-item active" data-tab="products" onclick="switchAdminTab('products')">
+          <span class="wp-nav-icon">🛍️</span>
+          <span>Products</span>
+          <span class="wp-nav-badge" id="navProductCount">...</span>
+        </button>
 
-      <div class="sidebar-actions">
-        <span class="sidebar-count" id="sidebarCount">Showing 45 products</span>
-        <button class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.65rem; font-size: 0.78rem;" onclick="openAddProductModal()">
-          + Add Product
+        <button class="wp-nav-item" data-tab="categories" onclick="switchAdminTab('categories')">
+          <span class="wp-nav-icon">🏷️</span>
+          <span>Categories &amp; Tiers</span>
+        </button>
+
+        <div class="wp-nav-heading" style="margin-top: 0.5rem;">Assets &amp; Branding</div>
+        <button class="wp-nav-item" data-tab="media" onclick="switchAdminTab('media')">
+          <span class="wp-nav-icon">🖼️</span>
+          <span>Media Library</span>
+        </button>
+
+        <button class="wp-nav-item" data-tab="storefront" onclick="switchAdminTab('storefront')">
+          <span class="wp-nav-icon">✨</span>
+          <span>Storefront &amp; Banners</span>
+        </button>
+
+        <div class="wp-nav-heading" style="margin-top: 0.5rem;">System</div>
+        <button class="wp-nav-item" data-tab="settings" onclick="switchAdminTab('settings')">
+          <span class="wp-nav-icon">⚙️</span>
+          <span>Settings &amp; Database</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="wp-sidebar-footer">
+        <!-- Live Neon Postgres Status Badge -->
+        <div id="cloudDbBadge" style="display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.65rem; border-radius: 20px; font-size: 0.72rem; font-weight: 700; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;" title="Real-time Neon Postgres Database Sync Status">
+          <span id="cloudDbDot" style="width: 8px; height: 8px; border-radius: 50%; background: #D97706; display: inline-block;"></span>
+          <span id="cloudDbText">Connecting...</span>
+        </div>
+
+        <a href="index.html" class="wp-footer-link" target="_blank" title="Open customer storefront in new tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          View Storefront ↗
+        </a>
+
+        <button class="wp-footer-link danger" onclick="adminLogout()" title="Log out of Studio Manager">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
         </button>
       </div>
-
-      <ul class="product-list" id="productList">
-        <!-- Rendered dynamically via JavaScript -->
-      </ul>
     </aside>
 
-    <!-- Right Main: Product Editor & Live Preview -->
-    <main class="admin-main">
-      <div class="editor-header">
-        <div class="editor-title-group">
-          <h2 id="activeProductNameDisplay">Select a product</h2>
-          <p id="activeProductIdDisplay">Choose any handbag from the left directory to modify</p>
+    <!-- Main Dashboard Stage -->
+    <main class="admin-wp-stage">
+      
+      <!-- Top Stage Header -->
+      <header class="wp-stage-header">
+        <div class="wp-header-left">
+          <button class="wp-mobile-toggle" onclick="toggleMobileSidebar()" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="wp-stage-title-wrap">
+            <h1 class="wp-stage-title" id="stageTitle">Products &amp; Catalogue</h1>
+            <span class="wp-stage-breadcrumb" id="stageBreadcrumb">Catalogue / Handbags &amp; Weaves</span>
+          </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-          <!-- Active / Inactive Listing Toggle Checkbox -->
-          <label class="active-toggle-pill" for="editActive" style="display: flex; align-items: center; gap: 0.55rem; background: #FFF; padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid #D6C7B2; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; user-select: none;" title="Toggle whether this product is visible to customers on the storefront">
-            <span class="switch">
-              <input type="checkbox" id="editActive" checked onchange="toggleActiveStatus(this.checked)">
-              <span class="slider"></span>
-            </span>
-            <span id="activeStatusLabel" style="font-weight: 700; font-size: 0.8rem; color: #166534;">Active (Visible to Customers)</span>
-          </label>
 
-          <button class="admin-btn admin-btn-danger" onclick="deleteActiveProduct()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            Delete Product
+        <div class="wp-header-right">
+          <button class="admin-btn admin-btn-outline" onclick="exportDataJs()" title="Download updated data.js to commit to Git">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export data.js
           </button>
         </div>
-      </div>
+      </header>
 
-      <div class="editor-body">
-        
-        <!-- Left: Form Controls -->
-        <div class="editor-form-col">
+      <!-- Stage Content (Tab Panels Container) -->
+      <div class="wp-stage-content">
 
-          <!-- Core Details -->
-          <div class="editor-card">
-            <h3 class="editor-card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              Basic Information & Pricing
-            </h3>
-
-            <!-- Highlight on Page Box (Single Selection) -->
-            <div id="highlightCallout" style="background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 8px; padding: 0.65rem 0.95rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-              <label for="editHighlightForm" style="margin: 0; display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 700; color: #92400E; font-size: 0.88rem;">
-                <input type="checkbox" id="editHighlightForm" onchange="toggleHighlightStatus(this.checked)" style="width: 18px; height: 18px; accent-color: #D97706; cursor: pointer;">
-                <span id="highlightFormText">Highlight on page</span>
-              </label>
-              <span id="highlightHelpText" style="font-size: 0.78rem; color: #B45309; font-weight: 600;">Only 1 product can be highlighted at a time (featured in Hero &amp; Studio showcase)</span>
+        <!-- ===================================================================
+             TAB 1: PRODUCTS & CATALOGUE
+             =================================================================== -->
+        <section class="admin-tab-panel active" id="tab-products">
+          
+          <!-- Metrics Bar -->
+          <div class="admin-metrics-bar" id="adminMetricsBar">
+            <div class="metric-item">
+              <span>Total Products:</span>
+              <strong id="metricTotal">...</strong>
             </div>
-
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="editTitle">Product Title / Weave Name</label>
-                <input type="text" id="editTitle" class="form-control" placeholder="e.g. Crimson Passapalli">
-              </div>
-
-              <div class="form-group">
-                <label for="editId">System ID <span class="label-hint">(read-only)</span></label>
-                <input type="text" id="editId" class="form-control" readonly style="background: #F4EFE6; cursor: not-allowed;">
-              </div>
+            <div class="metric-item" onclick="switchAdminTab('categories')" style="cursor: pointer;" title="Manage tier names, taglines &amp; pricing">
+              <span>Tiers &amp; Categories:</span>
+              <strong id="metricCategories" style="color: #925C05; text-decoration: underline;">...</strong>
             </div>
+          </div>
 
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="editPrice">Selling Price (₹ INR)</label>
-                <input type="number" id="editPrice" class="form-control" placeholder="2990">
+          <!-- Product Split Layout -->
+          <div class="admin-container">
+
+            <!-- Left Sub-Sidebar: Product List & Search -->
+            <aside class="admin-sidebar">
+              <div class="sidebar-search-box">
+                <div class="search-input-wrapper">
+                  <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="searchInput" class="search-input" placeholder="Search weaves by name, motif, id...">
+                </div>
               </div>
 
-              <div class="form-group">
-                <label for="editOriginalPrice">Original Strikethrough Price (₹ INR)</label>
-                <input type="number" id="editOriginalPrice" class="form-control" placeholder="3590">
+              <div class="sidebar-filters" id="sidebarFilters">
+                <!-- Rendered dynamically via renderSidebarFilterChips() -->
               </div>
-            </div>
 
-            <!-- Bag Price Override Status Indicator -->
-            <div id="priceOverrideBox" style="background: #FDFBF7; border: 1px solid #E7DFC6; border-radius: 8px; padding: 0.55rem 0.85rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-              <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <span id="priceOverrideBadge" style="font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 12px; background: #EBF4EC; color: #2E7D32;">✓ Standard Price</span>
-                <span id="priceOverrideNote" style="font-size: 0.8rem; color: #57534E;">Matches global base price</span>
+              <div class="sidebar-actions">
+                <span class="sidebar-count" id="sidebarCount">Showing products</span>
+                <button class="admin-btn admin-btn-outline" style="padding: 0.35rem 0.65rem; font-size: 0.78rem;" onclick="openAddProductModal()">
+                  + Add Product
+                </button>
               </div>
-              <button type="button" class="admin-btn admin-btn-outline" id="btnResetToStandard" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; display: none;" onclick="resetCurrentBagToStandardPrice()">
-                ↺ Reset to Standard Price
+
+              <ul class="product-list" id="productList">
+                <!-- Rendered dynamically via renderSidebarList() -->
+              </ul>
+            </aside>
+
+            <!-- Center/Right: Product Editor & Live Preview -->
+            <main class="admin-main">
+              <div class="editor-header">
+                <div class="editor-title-group">
+                  <h2 id="activeProductNameDisplay">Select a product</h2>
+                  <p id="activeProductIdDisplay">Choose any handbag from the left directory to modify</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                  <!-- Active / Inactive Listing Toggle Checkbox -->
+                  <label class="active-toggle-pill" for="editActive" style="display: flex; align-items: center; gap: 0.55rem; background: #FFF; padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid #D6C7B2; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; user-select: none;" title="Toggle whether this product is visible to customers on the storefront">
+                    <span class="switch">
+                      <input type="checkbox" id="editActive" checked onchange="toggleActiveStatus(this.checked)">
+                      <span class="slider"></span>
+                    </span>
+                    <span id="activeStatusLabel" style="font-weight: 700; font-size: 0.8rem; color: #166534;">Active (Visible to Customers)</span>
+                  </label>
+
+                  <button class="admin-btn admin-btn-danger" onclick="deleteActiveProduct()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    Delete Product
+                  </button>
+                </div>
+              </div>
+
+              <div class="editor-body">
+                
+                <!-- Left: Form Controls -->
+                <div class="editor-form-col">
+
+                  <!-- Core Details -->
+                  <div class="editor-card">
+                    <h3 class="editor-card-title">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      Basic Information &amp; Pricing
+                    </h3>
+
+                    <!-- Highlight on Page Box -->
+                    <div id="highlightCallout" style="background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 8px; padding: 0.65rem 0.95rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+                      <label for="editHighlightForm" style="margin: 0; display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 700; color: #92400E; font-size: 0.88rem;">
+                        <input type="checkbox" id="editHighlightForm" onchange="toggleHighlightStatus(this.checked)" style="width: 18px; height: 18px; accent-color: #D97706; cursor: pointer;">
+                        <span id="highlightFormText">Highlight on page</span>
+                      </label>
+                      <span id="highlightHelpText" style="font-size: 0.78rem; color: #B45309; font-weight: 600;">Only 1 product can be highlighted at a time (featured in Hero)</span>
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="editTitle">Product Title / Weave Name</label>
+                        <input type="text" id="editTitle" class="form-control" placeholder="e.g. Crimson Passapalli">
+                      </div>
+
+                      <div class="form-group">
+                        <label for="editId">System ID <span class="label-hint">(read-only)</span></label>
+                        <input type="text" id="editId" class="form-control" readonly style="background: #F4EFE6; cursor: not-allowed;">
+                      </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="editPrice">Selling Price (₹ INR)</label>
+                        <input type="number" id="editPrice" class="form-control" placeholder="2990">
+                      </div>
+
+                      <div class="form-group">
+                        <label for="editOriginalPrice">Original Strikethrough Price (₹ INR)</label>
+                        <input type="number" id="editOriginalPrice" class="form-control" placeholder="3590">
+                      </div>
+                    </div>
+
+                    <!-- Bag Price Override Status Indicator -->
+                    <div id="priceOverrideBox" style="background: #FDFBF7; border: 1px solid #E7DFC6; border-radius: 8px; padding: 0.55rem 0.85rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+                      <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span id="priceOverrideBadge" style="font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 12px; background: #EBF4EC; color: #2E7D32;">✓ Standard Price</span>
+                        <span id="priceOverrideNote" style="font-size: 0.8rem; color: #57534E;">Matches global base price</span>
+                      </div>
+                      <button type="button" class="admin-btn admin-btn-outline" id="btnResetToStandard" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; display: none;" onclick="resetCurrentBagToStandardPrice()">
+                        ↺ Reset to Standard Price
+                      </button>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="editTier">Category / Line</label>
+                      <select id="editTier" class="form-control" onchange="onTierSelectChange(this.value)">
+                        <!-- Populated dynamically via renderTierSelectOptions() -->
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Imagery & Photos (Drag & Drop to Vercel Blob) -->
+                  <div class="editor-card">
+                    <h3 class="editor-card-title">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                      Product Photography &amp; Swatches
+                    </h3>
+
+                    <!-- Main Bag Image -->
+                    <div class="form-group">
+                      <label style="font-weight: 700; margin-bottom: 0.45rem; display: block;">Main Showcase Photo (Travertine Plinth Staging)</label>
+                      <input type="hidden" id="editImage">
+
+                      <div class="image-dropzone" id="mainImageDropzone"
+                           ondragover="handleDragOver(event)" 
+                           ondragleave="handleDragLeave(event)" 
+                           ondrop="handleFileDrop(event, 'editImage', 'mainImgPreview', 'mainImageDropzone')"
+                           onclick="document.getElementById('mainFileInput').click()"
+                           title="Click or drag &amp; drop to upload a new bag photo">
+                        <div class="dropzone-preview">
+                          <img id="mainImgPreview" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Bag Preview">
+                          <span class="preview-tag">Current Photo</span>
+                        </div>
+                        <div class="dropzone-content">
+                          <div class="dropzone-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                          </div>
+                          <div class="dropzone-text">
+                            <span class="dropzone-title">Drag &amp; drop new photo here, or <span class="dropzone-browse">browse</span></span>
+                            <span class="dropzone-sub">Auto-uploads to Vercel Blob CDN • JPG, PNG, WebP</span>
+                          </div>
+                          <input type="file" id="mainFileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(this, 'editImage', 'mainImgPreview', 'mainImageDropzone')">
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Swatch Circle Image -->
+                    <div class="form-group" style="margin-top: 1.25rem;">
+                      <label style="font-weight: 700; margin-bottom: 0.45rem; display: block;">Circular Studio Swatch Photo</label>
+                      <input type="hidden" id="editSwatch">
+
+                      <div class="image-dropzone" id="swatchImageDropzone"
+                           ondragover="handleDragOver(event)" 
+                           ondragleave="handleDragLeave(event)" 
+                           ondrop="handleFileDrop(event, 'editSwatch', 'swatchImgPreview', 'swatchImageDropzone')"
+                           onclick="document.getElementById('swatchFileInput').click()"
+                           title="Click or drag &amp; drop to upload a circular swatch photo">
+                        <div class="dropzone-preview swatch-circle">
+                          <img id="swatchImgPreview" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Swatch Preview">
+                          <span class="preview-tag">Swatch</span>
+                        </div>
+                        <div class="dropzone-content">
+                          <div class="dropzone-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                          </div>
+                          <div class="dropzone-text">
+                            <span class="dropzone-title">Drag &amp; drop swatch photo here, or <span class="dropzone-browse">browse</span></span>
+                            <span class="dropzone-sub">Used for circular color swatch selector pills</span>
+                          </div>
+                          <input type="file" id="swatchFileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(this, 'editSwatch', 'swatchImgPreview', 'swatchImageDropzone')">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Artisan Lore, Craft & Descriptions -->
+                  <div class="editor-card">
+                    <h3 class="editor-card-title">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                      Artisan Lore &amp; Specifications
+                    </h3>
+
+                    <div class="form-group">
+                      <label for="editShortDesc">Short Tagline / Storefront Description</label>
+                      <input type="text" id="editShortDesc" class="form-control" placeholder="e.g. Classic heritage checkered royal red and ivory double ikat weave">
+                    </div>
+
+                    <div class="form-group">
+                      <label for="editDescription">Deep Artisan Lore &amp; Heritage Story</label>
+                      <textarea id="editDescription" class="form-control" rows="3" placeholder="Explain the historical cultural significance, tie-dye technique, and loom tradition..."></textarea>
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="editMotif">Motif Inspiration</label>
+                        <input type="text" id="editMotif" class="form-control" placeholder="e.g. Royal Passapalli Chessboard Weave">
+                      </div>
+
+                      <div class="form-group">
+                        <label for="editFabric">Fabric &amp; Materials</label>
+                        <input type="text" id="editFabric" class="form-control" placeholder="e.g. Double Ikat Silk-Cotton Bandha">
+                      </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                      <div class="form-group">
+                        <label for="editOrigin">Artisan Weaving Region</label>
+                        <input type="text" id="editOrigin" class="form-control" placeholder="e.g. Master Weavers of Bargarh, Odisha">
+                      </div>
+
+                      <div class="form-group">
+                        <label for="editDimensions">Bag Dimensions</label>
+                        <input type="text" id="editDimensions" class="form-control" placeholder="12in W x 8.5in H x 3.5in D">
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Right: Live Storefront Card Preview -->
+                <div class="editor-preview-col">
+                  <div class="preview-sticky">
+                    <h3 style="font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 0.8rem; color: var(--admin-primary); display: flex; align-items: center; gap: 0.5rem;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      Live Customer Storefront Preview
+                    </h3>
+
+                    <div class="live-preview-card">
+                      <div id="previewInactiveBanner" style="display: none; background: #DC2626; color: #FFFFFF; font-size: 0.78rem; font-weight: 700; text-align: center; padding: 0.5rem 0.75rem; border-radius: 6px; margin-bottom: 0.85rem; letter-spacing: 0.02em; box-shadow: 0 2px 5px rgba(220,38,38,0.25);">
+                        🔒 Hidden from Customers (Listing Inactive)
+                      </div>
+                      <div class="preview-badge-row">
+                        <span class="tier-pill luxe" id="previewBadge">✨ Luxe</span>
+                        <span style="font-size: 0.75rem; color: #78716C;">Travertine Stone Staging</span>
+                      </div>
+
+                      <div class="preview-plinth-canvas">
+                        <img id="previewBagImg" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Live Bag Preview" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
+                        <img id="previewSwatchImg" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Swatch" class="preview-swatch-floating" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
+                      </div>
+
+                      <div class="preview-details">
+                        <h4 class="preview-title" id="previewTitle">Crimson Passapalli</h4>
+                        <div class="preview-pricing">
+                          <span class="preview-price-current" id="previewPrice">₹2,990</span>
+                          <span class="preview-price-original" id="previewOrigPrice">₹3,590</span>
+                          <span class="discount-badge" id="previewDiscountBadge" style="margin-left: 0.35rem; display: none;">17% OFF</span>
+                        </div>
+                        <p id="previewShortDesc" style="font-size: 0.85rem; color: #57534E; line-height: 1.4;">
+                          Classic heritage checkered royal red and ivory double ikat weave
+                        </p>
+
+                        <div class="preview-lore-box">
+                          <div style="font-weight: 700; margin-bottom: 0.2rem;" id="previewMotif">Royal Passapalli Chessboard Weave</div>
+                          <div style="color: #78716C; font-size: 0.78rem;" id="previewFabric">Double Ikat Silk-Cotton Bandha</div>
+                          <div style="color: #78716C; font-size: 0.78rem;" id="previewOrigin">Master Weavers of Bargarh, Odisha</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style="margin-top: 1rem; text-align: center;">
+                      <p style="font-size: 0.78rem; color: var(--admin-text-muted);">
+                        ⚡ Edits auto-save immediately to your cloud database &amp; storefront.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </main>
+
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 2: CATEGORIES & TIERS
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-categories">
+          <div class="categories-container">
+            <div class="categories-header-section">
+              <div class="categories-intro">
+                <h2>Categories &amp; Collection Tiers</h2>
+                <p>Manage edition names, icons, base pricing, and taglines. Changes here apply globally across your collection.</p>
+              </div>
+              <button class="admin-btn admin-btn-primary" onclick="saveGlobalEditionPricing()">
+                💾 Save Tier Settings
               </button>
             </div>
 
-            <div class="form-group">
-              <label for="editTier">Category / Line</label>
-              <select id="editTier" class="form-control" onchange="onTierSelectChange(this.value)">
-                <option value="luxe" id="optLuxe">✨ Luxe (₹2,990)</option>
-                <option value="premium" id="optPremium">🌿 Premium (₹2,490)</option>
-                <option value="other">👜 Other Catalogue Category</option>
-              </select>
+            <!-- Tiers Grid Container -->
+            <div class="tiers-grid" id="tiersGridContainer">
+              <!-- Rendered dynamically via renderCategoriesTab() -->
+            </div>
+
+            <!-- Add New Tier Panel -->
+            <div class="add-tier-panel">
+              <h3>➕ Add New Collection Tier</h3>
+              <p style="font-size: 0.82rem; color: var(--admin-text-muted); margin-bottom: 1.25rem;">Create a custom edition line with its own icon and base pricing structure.</p>
+
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="newTierName">Tier Display Name *</label>
+                  <input type="text" id="newTierName" class="form-control" placeholder="e.g. Heritage, Festive, Royal">
+                </div>
+                <div class="form-group">
+                  <label for="newTierEmoji">Emoji Icon</label>
+                  <input type="text" id="newTierEmoji" class="form-control" placeholder="e.g. 👑, 🎨, ⭐" maxlength="4">
+                </div>
+                <div class="form-group">
+                  <label for="newTierTagline">Collection Tagline</label>
+                  <input type="text" id="newTierTagline" class="form-control" placeholder="e.g. Handcrafted Silk &amp; Zari Edition">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="newTierBasePrice">Base Selling Price (₹) *</label>
+                  <input type="number" id="newTierBasePrice" class="form-control" placeholder="2490" oninput="calculateNewTierOrigPrice(this.value)">
+                </div>
+                <div class="form-group">
+                  <label for="newTierOrigPrice">Strikethrough Price (₹)</label>
+                  <input type="number" id="newTierOrigPrice" class="form-control" placeholder="2990">
+                </div>
+              </div>
+
+              <button type="button" class="admin-btn admin-btn-primary" onclick="addNewTier()">
+                + Create &amp; Add Tier
+              </button>
             </div>
           </div>
+        </section>
 
-          <!-- Imagery & Photos -->
-          <div class="editor-card">
-            <h3 class="editor-card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              Product Photography &amp; Swatches
-            </h3>
+        <!-- ===================================================================
+             TAB 3: MEDIA LIBRARY (VERCEL BLOB CDN)
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-media">
+          <div class="media-container">
+            <div class="media-header-section">
+              <div class="media-intro">
+                <h2>Media Library</h2>
+                <p>Browse, upload, and manage images hosted on your Vercel Blob CDN. Click any asset to copy its permanent link.</p>
+              </div>
+              <button class="admin-btn admin-btn-outline" onclick="loadMediaLibrary()">
+                ↺ Refresh Media
+              </button>
+            </div>
 
-            <!-- Main Bag Image -->
-            <div class="form-group">
-              <label style="font-weight: 700; margin-bottom: 0.45rem; display: block;">Main Showcase Photo (Travertine Stone Staging)</label>
+            <!-- Bulk Upload Dropzone -->
+            <div class="media-bulk-dropzone" id="mediaBulkDropzone"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="event.preventDefault(); handleDragLeave(event); handleBulkMediaFiles(event.dataTransfer.files);"
+                 onclick="document.getElementById('mediaFileInput').click()">
+              <div class="media-bulk-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="media-bulk-title">Drag &amp; drop images here to upload to Vercel Blob CDN</div>
+              <div class="media-bulk-sub">Upload single or multiple JPG, PNG, or WebP files • Stored permanently on cloud CDN</div>
+              <input type="file" id="mediaFileInput" accept="image/*" multiple style="display: none;" onchange="handleBulkMediaFiles(this.files)">
+            </div>
+
+            <!-- Toolbar: Search & Filter Chips -->
+            <div class="media-toolbar">
+              <div class="media-search-box">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="mediaSearchInput" class="media-search-input" placeholder="Search files by name..." oninput="onMediaSearchInput(this.value)">
+              </div>
+
+              <div class="media-filter-chips">
+                <button class="media-filter-chip active" onclick="filterMedia('all', this)">All Assets</button>
+                <button class="media-filter-chip" onclick="filterMedia('bags', this)">👜 Bag Photography</button>
+                <button class="media-filter-chip" onclick="filterMedia('swatches', this)">🔘 Swatches</button>
+                <button class="media-filter-chip" onclick="filterMedia('brand', this)">🏷️ Brand &amp; Logos</button>
+              </div>
+
+              <span id="mediaCount" style="font-size: 0.8rem; font-weight: 700; color: var(--admin-text-muted);">Loading assets...</span>
+            </div>
+
+            <!-- Media Grid -->
+            <div class="media-grid" id="mediaGrid">
+              <!-- Rendered dynamically via loadMediaLibrary() -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 4: STOREFRONT & BANNERS
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-storefront">
+          <div class="storefront-container">
+            <div class="storefront-header-section">
+              <div class="storefront-intro">
+                <h2>Storefront &amp; Banners</h2>
+                <p>Customize the messages, promo banners, and hero headlines that customers see on the live website.</p>
+              </div>
+              <button class="admin-btn admin-btn-primary" onclick="saveStorefrontSettings()">
+                💾 Save Storefront Settings
+              </button>
+            </div>
+
+            <!-- Announcement Bar Section -->
+            <div class="storefront-section-card">
+              <div class="storefront-card-header">
+                <div class="storefront-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  Top Announcement Bar
+                </div>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
+                  <input type="checkbox" id="settingAnnEnabled" onchange="updateBannerLivePreview()" style="width: 16px; height: 16px; accent-color: var(--admin-primary);">
+                  Show Announcement Bar
+                </label>
+              </div>
+
+              <!-- Live Preview of Announcement Bar -->
+              <div class="banner-live-preview" id="bannerPreviewBox">
+                <span id="bannerLivePreviewText">✨ Handcrafted in Odisha • Free Express Shipping Across India • 100% Pure Silk &amp; Cotton</span>
+              </div>
+
+              <div class="form-group">
+                <label for="settingAnnText">Announcement Banner Text</label>
+                <input type="text" id="settingAnnText" class="form-control" oninput="updateBannerLivePreview()" placeholder="e.g. ✨ Free Express Shipping Across India on all orders this week">
+              </div>
+
+              <div class="form-group">
+                <label for="settingAnnLink">Click Action Link / Anchor</label>
+                <input type="text" id="settingAnnLink" class="form-control" placeholder="#catalogue">
+              </div>
+            </div>
+
+            <!-- Hero Section Messaging -->
+            <div class="storefront-section-card">
+              <div class="storefront-card-header">
+                <div class="storefront-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  Hero Section Headlines
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="settingHeroHead">Hero Title / Headline</label>
+                <input type="text" id="settingHeroHead" class="form-control" placeholder="Artisan Heritage, Woven for Tomorrow">
+              </div>
+
+              <div class="form-group">
+                <label for="settingHeroSub">Hero Subhead / Lore Summary</label>
+                <textarea id="settingHeroSub" class="form-control" rows="2" placeholder="Limited edition Ikat &amp; Bandha handbags handcrafted by master weavers of Western Odisha."></textarea>
+              </div>
+            </div>
+
+            <!-- Contact & Social Details -->
+            <div class="storefront-section-card">
+              <div class="storefront-card-header">
+                <div class="storefront-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  Customer Support &amp; Social Links
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="settingPhone">WhatsApp / Phone</label>
+                  <input type="text" id="settingPhone" class="form-control" placeholder="+91 98765 43210">
+                </div>
+                <div class="form-group">
+                  <label for="settingEmail">Support Email</label>
+                  <input type="email" id="settingEmail" class="form-control" placeholder="care@sambalke.com">
+                </div>
+                <div class="form-group">
+                  <label for="settingInsta">Instagram Handle</label>
+                  <input type="text" id="settingInsta" class="form-control" placeholder="@sambalke.official">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 5: SETTINGS & DATABASE
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-settings">
+          <div class="settings-container">
+            <div class="settings-header-section">
+              <div class="settings-intro">
+                <h2>Settings &amp; Database Health</h2>
+                <p>Monitor live Neon Postgres synchronization, cloud assets, and manage credentials.</p>
+              </div>
+              <button class="admin-btn admin-btn-primary" onclick="forceCloudSync()">
+                ⚡ Force Cloud Sync Now
+              </button>
+            </div>
+
+            <div class="settings-grid">
               
-              <!-- Hidden underlying URL input kept for state & auto-sync -->
-              <input type="hidden" id="editImage">
-
-              <div class="image-dropzone" id="mainImageDropzone"
-                   ondragover="handleDragOver(event)" 
-                   ondragleave="handleDragLeave(event)" 
-                   ondrop="handleFileDrop(event, 'editImage', 'mainImgPreview', 'mainImageDropzone')"
-                   onclick="document.getElementById('mainFileInput').click()"
-                   title="Click or drag &amp; drop to upload a new bag photo">
-                <div class="dropzone-preview">
-                  <img id="mainImgPreview" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Bag Preview">
-                  <span class="preview-tag">Current Photo</span>
+              <!-- Database Health Card -->
+              <div class="settings-card">
+                <div class="settings-card-header">
+                  <div class="settings-card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                    Neon Postgres Cloud Database
+                  </div>
+                  <span id="settingStatDbStatus" style="font-size: 0.78rem; font-weight: 700;">Checking...</span>
                 </div>
-                <div class="dropzone-content">
-                  <div class="dropzone-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+
+                <div class="health-stat-list">
+                  <div class="health-stat-item">
+                    <span class="health-stat-label">Total Handbags &amp; Products</span>
+                    <span class="health-stat-val" id="settingStatTotal">...</span>
                   </div>
-                  <div class="dropzone-text">
-                    <span class="dropzone-title">Drag &amp; drop new photo here, or <span class="dropzone-browse">browse</span></span>
-                    <span class="dropzone-sub">Auto-uploads to Vercel Blob CDN • JPG, PNG, WebP</span>
+                  <div class="health-stat-item">
+                    <span class="health-stat-label">Visible Storefront Listings</span>
+                    <span class="health-stat-val" id="settingStatActive" style="color: #16A34A;">...</span>
                   </div>
-                  <input type="file" id="mainFileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(this, 'editImage', 'mainImgPreview', 'mainImageDropzone')">
+                  <div class="health-stat-item">
+                    <span class="health-stat-label">Hidden / Draft Listings</span>
+                    <span class="health-stat-val" id="settingStatHidden" style="color: #DC2626;">...</span>
+                  </div>
+                  <div class="health-stat-item">
+                    <span class="health-stat-label">Collection Tiers</span>
+                    <span class="health-stat-val" id="settingStatTiers">...</span>
+                  </div>
+                  <div class="health-stat-item">
+                    <span class="health-stat-label">Last Database Sync</span>
+                    <span class="health-stat-val" id="settingStatLastSync">...</span>
+                  </div>
+                </div>
+
+                <button class="admin-btn admin-btn-outline" style="width: 100%; justify-content: center;" onclick="forceCloudSync()">
+                  ↺ Pull &amp; Synchronize Cloud Data
+                </button>
+              </div>
+
+              <!-- Storage & Cache Tools Card -->
+              <div class="settings-card">
+                <div class="settings-card-header">
+                  <div class="settings-card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Backups &amp; Local Cache
+                  </div>
+                </div>
+
+                <div style="font-size: 0.85rem; color: var(--admin-text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
+                  Export your live catalogue as a static <code>data.js</code> file to commit to your GitHub repository for offline redundancy.
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: auto;">
+                  <button class="admin-btn admin-btn-primary" style="justify-content: center;" onclick="exportDataJs()">
+                    💾 Download data.js Backup
+                  </button>
+
+                  <button class="admin-btn admin-btn-outline" style="justify-content: center; color: #DC2626; border-color: #FCA5A5;" onclick="clearLocalCache()">
+                    🗑️ Clear Local Browser Cache &amp; Reload
+                  </button>
                 </div>
               </div>
-            </div>
 
-            <!-- Swatch Circle Image -->
-            <div class="form-group" style="margin-top: 1.25rem;">
-              <label style="font-weight: 700; margin-bottom: 0.45rem; display: block;">Circular Studio Swatch Photo</label>
-              
-              <!-- Hidden underlying URL input kept for state & auto-sync -->
-              <input type="hidden" id="editSwatch">
-
-              <div class="image-dropzone" id="swatchImageDropzone"
-                   ondragover="handleDragOver(event)" 
-                   ondragleave="handleDragLeave(event)" 
-                   ondrop="handleFileDrop(event, 'editSwatch', 'swatchImgPreview', 'swatchImageDropzone')"
-                   onclick="document.getElementById('swatchFileInput').click()"
-                   title="Click or drag &amp; drop to upload a circular swatch photo">
-                <div class="dropzone-preview swatch-circle">
-                  <img id="swatchImgPreview" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Swatch Preview">
-                  <span class="preview-tag">Swatch</span>
+              <!-- Security Credentials Card -->
+              <div class="settings-card" style="grid-column: 1 / -1;">
+                <div class="settings-card-header">
+                  <div class="settings-card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Studio Security &amp; Access Control
+                  </div>
                 </div>
-                <div class="dropzone-content">
-                  <div class="dropzone-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                  <div>
+                    <div style="font-size: 0.9rem; font-weight: 700; color: var(--admin-text-main);">Admin Password Protection</div>
+                    <div style="font-size: 0.82rem; color: var(--admin-text-muted);">Access to product edits and cloud image upload is gated by this credential.</div>
                   </div>
-                  <div class="dropzone-text">
-                    <span class="dropzone-title">Drag &amp; drop swatch photo here, or <span class="dropzone-browse">browse</span></span>
-                    <span class="dropzone-sub">Used for the round circular color swatch selector pills</span>
-                  </div>
-                  <input type="file" id="swatchFileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(this, 'editSwatch', 'swatchImgPreview', 'swatchImageDropzone')">
+                  <button class="admin-btn admin-btn-outline" onclick="changeAdminPassword()">
+                    🔑 Change Admin Password
+                  </button>
                 </div>
               </div>
+
             </div>
           </div>
-
-          <!-- Artisan Lore, Craft & Descriptions -->
-          <div class="editor-card">
-            <h3 class="editor-card-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              Artisan Lore & Specifications
-            </h3>
-
-            <div class="form-group">
-              <label for="editShortDesc">Short Tagline / Storefront Description</label>
-              <input type="text" id="editShortDesc" class="form-control" placeholder="e.g. Classic heritage checkered royal red and ivory double ikat weave">
-            </div>
-
-            <div class="form-group">
-              <label for="editDescription">Deep Artisan Lore & Heritage Story</label>
-              <textarea id="editDescription" class="form-control" rows="3" placeholder="Explain the historical cultural significance, tie-dye technique, and loom tradition..."></textarea>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="editMotif">Motif Inspiration</label>
-                <input type="text" id="editMotif" class="form-control" placeholder="e.g. Royal Passapalli Chessboard Weave">
-              </div>
-
-              <div class="form-group">
-                <label for="editFabric">Fabric & Materials</label>
-                <input type="text" id="editFabric" class="form-control" placeholder="e.g. Double Ikat Silk-Cotton Bandha">
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="editOrigin">Artisan Weaving Region</label>
-                <input type="text" id="editOrigin" class="form-control" placeholder="e.g. Master Weavers of Bargarh, Odisha">
-              </div>
-
-              <div class="form-group">
-                <label for="editDimensions">Bag Dimensions</label>
-                <input type="text" id="editDimensions" class="form-control" placeholder="12in W x 8.5in H x 3.5in D">
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Right: Live Storefront Card Preview -->
-        <div class="editor-preview-col">
-          <div class="preview-sticky">
-            <h3 style="font-family: 'Playfair Display', serif; font-size: 1.1rem; margin-bottom: 0.8rem; color: var(--admin-primary); display: flex; align-items: center; gap: 0.5rem;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              Live Customer Storefront Preview
-            </h3>
-
-            <div class="live-preview-card">
-              <div id="previewInactiveBanner" style="display: none; background: #DC2626; color: #FFFFFF; font-size: 0.78rem; font-weight: 700; text-align: center; padding: 0.5rem 0.75rem; border-radius: 6px; margin-bottom: 0.85rem; letter-spacing: 0.02em; box-shadow: 0 2px 5px rgba(220,38,38,0.25);">
-                🔒 Hidden from Customers (Listing Inactive)
-              </div>
-              <div class="preview-badge-row">
-                <span class="tier-pill luxe" id="previewBadge">✨ Luxe</span>
-                <span style="font-size: 0.75rem; color: #78716C;">Travertine Stone Staging</span>
-              </div>
-
-              <div class="preview-plinth-canvas">
-                <img id="previewBagImg" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Live Bag Preview" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
-                <img id="previewSwatchImg" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Swatch" class="preview-swatch-floating" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
-              </div>
-
-              <div class="preview-details">
-                <h4 class="preview-title" id="previewTitle">Crimson Passapalli</h4>
-                <div class="preview-pricing">
-                  <span class="preview-price-current" id="previewPrice">₹2,990</span>
-                  <span class="preview-price-original" id="previewOrigPrice">₹3,590</span>
-                  <span class="discount-badge" id="previewDiscountBadge" style="margin-left: 0.35rem; display: none;">17% OFF</span>
-                </div>
-                <p id="previewShortDesc" style="font-size: 0.85rem; color: #57534E; line-height: 1.4;">
-                  Classic heritage checkered royal red and ivory double ikat weave
-                </p>
-
-                <div class="preview-lore-box">
-                  <div style="font-weight: 700; margin-bottom: 0.2rem;" id="previewMotif">Royal Passapalli Chessboard Weave</div>
-                  <div style="color: #78716C; font-size: 0.78rem;" id="previewFabric">Double Ikat Silk-Cotton Bandha</div>
-                  <div style="color: #78716C; font-size: 0.78rem;" id="previewOrigin">Master Weavers of Bargarh, Odisha</div>
-                </div>
-              </div>
-            </div>
-
-            <div style="margin-top: 1rem; text-align: center;">
-              <p style="font-size: 0.78rem; color: var(--admin-text-muted);">
-                ⚡ All edits auto-save immediately to your cloud database &amp; storefront.
-              </p>
-            </div>
-          </div>
-        </div>
+        </section>
 
       </div>
     </main>
@@ -398,10 +773,8 @@
           </div>
           <div class="form-group">
             <label for="newProdTier">Category / Line</label>
-            <select id="newProdTier" class="form-control" onchange="onNewProdTierChange(this.value)">
-              <option value="luxe">✨ Luxe (₹2,990)</option>
-              <option value="premium">🌿 Premium (₹2,490)</option>
-              <option value="other">👜 Other Product Line</option>
+            <select id="newProdTier" class="form-control">
+              <!-- Rendered dynamically -->
             </select>
           </div>
         </div>
@@ -413,77 +786,20 @@
     </div>
   </div>
 
-  <!-- Global Tier & Pricing Settings Modal -->
-  <div class="modal-backdrop" id="editionPricingModal">
-    <div class="modal-content" style="max-width: 680px; width: 95%;">
-      <div class="modal-header">
-        <div>
-          <h3 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            Tier &amp; Pricing Manager
-          </h3>
-          <p style="font-size: 0.82rem; color: var(--admin-text-muted); margin: 0;">
-            Manage base pricing across product editions and create new custom tiers for your collection.
-          </p>
-        </div>
-        <button class="modal-close" onclick="closeEditionPricingModal()">&times;</button>
-      </div>
-      <div class="modal-body" style="max-height: 65vh; overflow-y: auto; padding: 1.25rem;">
-        <!-- Dynamic Tiers List Container -->
-        <div id="tiersListContainer">
-          <!-- Rendered dynamically via openEditionPricingModal() -->
-        </div>
+  <!-- Toast Container -->
+  <div class="admin-toast" id="adminToast"></div>
 
-        <!-- Add New Tier Card -->
-        <div style="background: #FAF7F2; border: 1.5px dashed #D6C7B2; border-radius: 8px; padding: 1.15rem; margin-top: 1rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-            <strong style="color: #2C2825; font-size: 0.92rem; display: flex; align-items: center; gap: 0.4rem;">
-              <span>➕</span> Add New Product Tier
-            </strong>
-            <span style="font-size: 0.75rem; color: #78716C;">Creates a new edition with global base pricing</span>
-          </div>
-
-          <div class="form-grid-2" style="margin-bottom: 0.75rem;">
-            <div class="form-group">
-              <label for="newTierName" style="font-size: 0.78rem; font-weight: 700;">Tier Display Name *</label>
-              <input type="text" id="newTierName" class="form-control" placeholder="e.g. Classic, Heritage, Signature">
-            </div>
-            <div class="form-group">
-              <label for="newTierEmoji" style="font-size: 0.78rem; font-weight: 700;">Emoji Icon</label>
-              <input type="text" id="newTierEmoji" class="form-control" placeholder="e.g. 👑, 🎨, ⭐, 💎" maxlength="4" style="max-width: 130px;">
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-bottom: 0.75rem;">
-            <label for="newTierTagline" style="font-size: 0.78rem; font-weight: 700;">Tag Line / Collection Subtitle</label>
-            <input type="text" id="newTierTagline" class="form-control" placeholder="e.g. Pure Handloom Silk &amp; Golden Zari Edition">
-          </div>
-
-          <div class="form-grid-2" style="margin-bottom: 0.85rem;">
-            <div class="form-group">
-              <label for="newTierBasePrice" style="font-size: 0.78rem; font-weight: 700;">Base Selling Price (₹) *</label>
-              <input type="number" id="newTierBasePrice" class="form-control" placeholder="e.g. 1990" oninput="calculateNewTierOrigPrice(this.value)">
-            </div>
-            <div class="form-group">
-              <label for="newTierOrigPrice" style="font-size: 0.78rem; font-weight: 700;">Strikethrough Price (₹)</label>
-              <input type="number" id="newTierOrigPrice" class="form-control" placeholder="e.g. 2390">
-            </div>
-          </div>
-
-          <button type="button" class="admin-btn admin-btn-primary" style="width: 100%; justify-content: center; font-weight: 700;" onclick="addNewTier()">
-            + Create &amp; Add Tier
-          </button>
-        </div>
-      </div>
-      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
-        <button class="admin-btn admin-btn-outline" onclick="closeEditionPricingModal()">Close</button>
-        <button class="admin-btn admin-btn-primary" onclick="saveGlobalEditionPricing()">💾 Save All Tier Names, Taglines &amp; Pricing</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Scripts -->
-  <script src="data.js?v=3.4"></script>
-  <script src="admin.js?v=3.4"></script>
+  <!-- Scripts (Loaded in modular dependency order) -->
+  <script src="data.js?v=4.0"></script>
+  <script src="admin/js/state.js?v=4.0"></script>
+  <script src="admin/js/auth.js?v=4.0"></script>
+  <script src="admin/js/api.js?v=4.0"></script>
+  <script src="admin/js/navigation.js?v=4.0"></script>
+  <script src="admin/js/tab-products.js?v=4.0"></script>
+  <script src="admin/js/tab-categories.js?v=4.0"></script>
+  <script src="admin/js/tab-media.js?v=4.0"></script>
+  <script src="admin/js/tab-storefront.js?v=4.0"></script>
+  <script src="admin/js/tab-settings.js?v=4.0"></script>
+  <script src="admin/js/main.js?v=4.0"></script>
 </body>
 </html>

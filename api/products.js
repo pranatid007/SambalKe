@@ -58,6 +58,7 @@ export default async function handler(req, res) {
       let prints = null;
       let otherProducts = null;
       let editionPricing = null;
+      let storefrontSettings = null;
       let updatedAt = null;
 
       for (const row of rows) {
@@ -72,6 +73,8 @@ export default async function handler(req, res) {
           otherProducts = parsed;
         } else if (row.key === 'edition_pricing') {
           editionPricing = parsed;
+        } else if (row.key === 'storefront_settings') {
+          storefrontSettings = parsed;
         }
       }
 
@@ -79,6 +82,7 @@ export default async function handler(req, res) {
         prints: prints || null,
         other_products: otherProducts || null,
         edition_pricing: editionPricing || null,
+        storefront_settings: storefrontSettings || null,
         updated_at: updatedAt
       });
     } catch (err) {
@@ -102,7 +106,7 @@ export default async function handler(req, res) {
       if (typeof body === 'string') {
         try { body = JSON.parse(body); } catch (e) {}
       }
-      const { prints, other_products, edition_pricing } = body || {};
+      const { prints, other_products, edition_pricing, storefront_settings } = body || {};
 
       if (prints && Array.isArray(prints)) {
         await sql`
@@ -128,6 +132,15 @@ export default async function handler(req, res) {
           VALUES ('edition_pricing', ${JSON.stringify(edition_pricing)}::jsonb, NOW())
           ON CONFLICT (key) DO UPDATE
           SET data = ${JSON.stringify(edition_pricing)}::jsonb, updated_at = NOW();
+        `;
+      }
+
+      if (storefront_settings && typeof storefront_settings === 'object') {
+        await sql`
+          INSERT INTO catalogue (key, data, updated_at)
+          VALUES ('storefront_settings', ${JSON.stringify(storefront_settings)}::jsonb, NOW())
+          ON CONFLICT (key) DO UPDATE
+          SET data = ${JSON.stringify(storefront_settings)}::jsonb, updated_at = NOW();
         `;
       }
 

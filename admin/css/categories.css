@@ -1,0 +1,170 @@
+/* ==========================================================================
+   SambalKe Studio Manager — Categories & Tiers Tab Styles
+   ========================================================================== */
+
+.categories-container {
+  padding: 1.75rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.categories-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.categories-intro h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--admin-primary);
+  margin-bottom: 0.35rem;
+}
+
+.categories-intro p {
+  color: var(--admin-text-muted);
+  font-size: 0.88rem;
+  max-width: 650px;
+}
+
+/* Tier Cards Grid */
+.tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.tier-card {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.35rem;
+  box-shadow: var(--admin-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tier-card:hover {
+  box-shadow: var(--admin-shadow);
+  border-color: #D6C7B2;
+}
+
+.tier-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #F4EFE6;
+  padding-bottom: 0.75rem;
+}
+
+.tier-badge-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.tier-emoji-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.tier-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+
+.tier-count-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 12px;
+  background: #F4EFE6;
+  color: #78716C;
+}
+
+.tier-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tier-prices-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  background: #FAF7F2;
+  padding: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #EFE8DC;
+}
+
+.tier-price-group label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--admin-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.tier-price-input {
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--admin-text-main);
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+  background: #FFFFFF;
+}
+
+.tier-price-input:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+}
+
+.tier-tagline-input {
+  width: 100%;
+  font-size: 0.85rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  background: #FFFFFF;
+}
+
+.tier-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid #F4EFE6;
+}
+
+/* Add New Tier Box */
+.add-tier-panel {
+  background: #FFFFFF;
+  border: 2px dashed #D6C7B2;
+  border-radius: var(--admin-radius);
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+
+.add-tier-panel h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--admin-text-main);
+  margin-bottom: 0.35rem;
+}
