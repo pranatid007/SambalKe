@@ -198,7 +198,7 @@ function toggleSectionVisibility(idx) {
 function jumpToSectionConfig(sectionId) {
   if (sectionId === 'reels') {
     switchAdminTab('reels');
-  } else if (sectionId === 'heritage' || sectionId === 'reviews') {
+  } else if (sectionId === 'heritage' || sectionId === 'reviews' || sectionId === 'faq') {
     switchAdminTab('content');
   } else if (sectionId === 'collection' || sectionId === 'other-products') {
     switchAdminTab('products');

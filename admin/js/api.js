@@ -116,7 +116,8 @@ async function loadCatalogueData() {
       { id: 'other-products', name: 'Bags & Accessories by Category', icon: '🎒', visible: true, tag: 'Products' },
       { id: 'reels', name: 'Instagram Video Reels & Hooks', icon: '🎬', visible: true, tag: 'Engagement' },
       { id: 'heritage', name: 'Artisan Heritage & Craft Story', icon: '🧵', visible: true, tag: 'Story' },
-      { id: 'reviews', name: 'Customer Testimonials & Trust', icon: '⭐', visible: true, tag: 'Social Proof' },
+      { id: 'reviews', name: 'Customer Testimonials (Carried by Women)', icon: '⭐', visible: true, tag: 'Social Proof' },
+      { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' },
       { id: 'ig-feed', name: 'Live Instagram Feed & Community', icon: '📸', visible: true, tag: 'Community' }
     ];
   }

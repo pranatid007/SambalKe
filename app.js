@@ -593,6 +593,7 @@ function applyStorefrontSettings(s) {
       'reels': document.querySelector('#reels'),
       'heritage': document.querySelector('#heritage'),
       'reviews': document.querySelector('.reviews-section'),
+      'faq': document.querySelector('#faq') || document.querySelector('.faq-section'),
       'ig-feed': document.querySelector('.ig-feed-section')
     };
 
@@ -699,7 +700,7 @@ function applyBrandContent(c) {
 
   // Render Handloom Care & Customer FAQ Accordion
   const faqContainer = document.getElementById('storefrontFaqAccordion');
-  const faqSection = document.getElementById('storefrontFaqSection');
+  const faqSection = document.getElementById('faq') || document.getElementById('storefrontFaqSection');
   if (faqContainer && Array.isArray(c.faqs) && c.faqs.length > 0) {
     if (faqSection) faqSection.style.display = 'block';
     faqContainer.innerHTML = c.faqs.map((f, idx) => `
