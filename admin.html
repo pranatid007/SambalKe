@@ -101,9 +101,6 @@
       <span>👜 Other Lines:</span>
       <strong id="metricOther">9</strong>
     </div>
-    <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer; background: #FFF; border: 1px dashed var(--admin-border); border-radius: 6px; padding: 0.2rem 0.55rem; margin-left: auto;" title="Configure base pricing or add new tiers">
-      <span style="color: var(--admin-primary); font-weight: 700;">⚙️ Manage / + Add Tier</span>
-    </div>
   </div>
 
   <!-- Main Container -->
@@ -240,10 +237,7 @@
 
             <div class="form-grid-2">
               <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                  <label for="editTier" style="margin: 0;">Category / Line</label>
-                  <button type="button" onclick="openEditionPricingModal()" style="background: none; border: none; color: var(--admin-primary); font-size: 0.75rem; font-weight: 700; cursor: pointer; text-decoration: underline;" title="Manage tiers & pricing">+ Manage / Add Tier</button>
-                </div>
+                <label for="editTier">Category / Line</label>
                 <select id="editTier" class="form-control" onchange="onTierSelectChange(this.value)">
                   <option value="luxe" id="optLuxe">✨ Luxe (₹2,990)</option>
                   <option value="premium" id="optPremium">🌿 Premium (₹2,490)</option>

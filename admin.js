@@ -270,9 +270,6 @@ function updateMetrics() {
         <span>👜 Other Lines:</span>
         <strong id="metricOther">${otherCount}</strong>
       </div>
-      <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer; background: #FFF; border: 1px dashed var(--admin-border); border-radius: 6px; padding: 0.2rem 0.55rem; margin-left: auto;" title="Configure base pricing or add new tiers">
-        <span style="color: var(--admin-primary); font-weight: 700;">⚙️ Manage / + Add Tier</span>
-      </div>
     `;
 
     metricsBar.innerHTML = metricsHtml;
