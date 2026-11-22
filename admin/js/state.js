@@ -31,12 +31,15 @@ window.AdminState = {
     sections: [
       { id: 'announcement', name: 'Top Announcement Bar', icon: '📢', visible: true, tag: 'Header' },
       { id: 'hero', name: 'Hero Banner & Headline', icon: '✨', visible: true, tag: 'Hero' },
-      { id: 'collection', name: 'Core Edition Collections (Luxe & Premium)', icon: '👜', visible: true, tag: 'Products' },
-      { id: 'other-products', name: 'Bags & Accessories by Category', icon: '🎒', visible: true, tag: 'Products' },
-      { id: 'heritage', name: 'Artisan Heritage & Craft Story', icon: '🧵', visible: true, tag: 'Story' },
+      { id: 'collection', name: 'Everyday Crescent Studio', icon: '👜', visible: true, tag: 'Studio' },
+      { id: 'other-products', name: 'Beyond Crescent: Complete Catalogue', icon: '🎒', visible: true, tag: 'Catalogue' },
+      { id: 'bespoke-banner', name: 'Bespoke Artisan Customization Banner', icon: '✂️', visible: true, tag: 'Custom' },
+      { id: 'heritage', name: 'Brand Story & Name Heritage', icon: '📜', visible: true, tag: 'Brand Lore' },
+      { id: 'artisans', name: 'Master Artisans & Weavers Showcase', icon: '🧵', visible: true, tag: 'Artisans' },
+      { id: 'craft-process', name: 'Loom to Luxury Craft Stages', icon: '⚙️', visible: true, tag: 'Process' },
       { id: 'reviews', name: 'Customer Testimonials (Carried by Women)', icon: '⭐', visible: true, tag: 'Social Proof' },
       { id: 'ig-feed', name: 'Live Instagram Feed & Community', icon: '📸', visible: true, tag: 'Community' },
-      { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' },
+      { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '💌', visible: true, tag: 'Story' },
       { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' },
       { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' }
     ]

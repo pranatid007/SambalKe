@@ -108,31 +108,63 @@ async function loadCatalogueData() {
       window.AdminState.storefrontSettings = { ...window.AdminState.storefrontSettings, ...JSON.parse(savedStorefront) };
     } catch (e) {}
   }
-  if (!Array.isArray(window.AdminState.storefrontSettings.sections) || window.AdminState.storefrontSettings.sections.length === 0) {
-    window.AdminState.storefrontSettings.sections = [
-      { id: 'announcement', name: 'Top Announcement Bar', icon: '📢', visible: true, tag: 'Header' },
-      { id: 'hero', name: 'Hero Banner & Headline', icon: '✨', visible: true, tag: 'Hero' },
-      { id: 'collection', name: 'Core Edition Collections (Luxe & Premium)', icon: '👜', visible: true, tag: 'Products' },
-      { id: 'other-products', name: 'Bags & Accessories by Category', icon: '🎒', visible: true, tag: 'Products' },
-      { id: 'heritage', name: 'Artisan Heritage & Craft Story', icon: '🧵', visible: true, tag: 'Story' },
-      { id: 'reviews', name: 'Customer Testimonials (Carried by Women)', icon: '⭐', visible: true, tag: 'Social Proof' },
-      { id: 'ig-feed', name: 'Live Instagram Feed & Community', icon: '📸', visible: true, tag: 'Community' },
-      { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' },
-      { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' },
-      { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' }
-    ];
-  } else {
-    // Ensure gratitude is above reels, and faq is at the end
-    let secs = window.AdminState.storefrontSettings.sections;
-    const gratItem = secs.find(x => x.id === 'gratitude') || { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' };
-    const reelsItem = secs.find(x => x.id === 'reels') || { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' };
-    const faqItem = secs.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
-    secs = secs.filter(x => x.id !== 'gratitude' && x.id !== 'reels' && x.id !== 'faq');
-    secs.push(gratItem);
-    secs.push(reelsItem);
-    secs.push(faqItem);
-    window.AdminState.storefrontSettings.sections = secs;
+  // Helper to expand combined sections and guarantee granular modular blocks
+  function normalizeSectionsArray(rawSecs) {
+    if (!Array.isArray(rawSecs) || rawSecs.length === 0) {
+      return [
+        { id: 'announcement', name: 'Top Announcement Bar', icon: '📢', visible: true, tag: 'Header' },
+        { id: 'hero', name: 'Hero Banner & Headline', icon: '✨', visible: true, tag: 'Hero' },
+        { id: 'collection', name: 'Everyday Crescent Studio', icon: '👜', visible: true, tag: 'Studio' },
+        { id: 'other-products', name: 'Beyond Crescent: Complete Catalogue', icon: '🎒', visible: true, tag: 'Catalogue' },
+        { id: 'bespoke-banner', name: 'Bespoke Customization Banner', icon: '✂️', visible: true, tag: 'Custom' },
+        { id: 'heritage', name: 'Brand Story & Name Heritage', icon: '📜', visible: true, tag: 'Brand Lore' },
+        { id: 'artisans', name: 'Master Artisans & Weavers Showcase', icon: '🧵', visible: true, tag: 'Artisans' },
+        { id: 'craft-process', name: 'Loom to Luxury Craft Stages', icon: '⚙️', visible: true, tag: 'Process' },
+        { id: 'reviews', name: 'Customer Testimonials (Carried by Women)', icon: '⭐', visible: true, tag: 'Social Proof' },
+        { id: 'ig-feed', name: 'Live Instagram Feed & Community', icon: '📸', visible: true, tag: 'Community' },
+        { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '💌', visible: true, tag: 'Story' },
+        { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' },
+        { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' }
+      ];
+    }
+
+    let expanded = [];
+    rawSecs.forEach(sec => {
+      if (sec.id === 'collection') {
+        expanded.push({ id: 'collection', name: 'Everyday Crescent Studio', icon: '👜', visible: sec.visible !== false, tag: 'Studio' });
+      } else if (sec.id === 'other-products') {
+        expanded.push({ id: 'other-products', name: 'Beyond Crescent: Complete Catalogue', icon: '🎒', visible: sec.visible !== false, tag: 'Catalogue' });
+        if (!rawSecs.some(x => x.id === 'bespoke-banner')) {
+          expanded.push({ id: 'bespoke-banner', name: 'Bespoke Customization Banner', icon: '✂️', visible: true, tag: 'Custom' });
+        }
+      } else if (sec.id === 'bespoke-banner') {
+        expanded.push({ id: 'bespoke-banner', name: 'Bespoke Customization Banner', icon: '✂️', visible: sec.visible !== false, tag: 'Custom' });
+      } else if (sec.id === 'heritage') {
+        expanded.push({ id: 'heritage', name: 'Brand Story & Name Heritage', icon: '📜', visible: sec.visible !== false, tag: 'Brand Lore' });
+        if (!rawSecs.some(x => x.id === 'artisans')) {
+          expanded.push({ id: 'artisans', name: 'Master Artisans & Weavers Showcase', icon: '🧵', visible: true, tag: 'Artisans' });
+        }
+        if (!rawSecs.some(x => x.id === 'craft-process')) {
+          expanded.push({ id: 'craft-process', name: 'Loom to Luxury Craft Stages', icon: '⚙️', visible: true, tag: 'Process' });
+        }
+      } else if (sec.id === 'artisans' || sec.id === 'craft-process') {
+        expanded.push(sec);
+      } else {
+        expanded.push(sec);
+      }
+    });
+
+    const gratItem = expanded.find(x => x.id === 'gratitude') || { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '💌', visible: true, tag: 'Story' };
+    const reelsItem = expanded.find(x => x.id === 'reels') || { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' };
+    const faqItem = expanded.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+    expanded = expanded.filter(x => x.id !== 'gratitude' && x.id !== 'reels' && x.id !== 'faq');
+    expanded.push(gratItem);
+    expanded.push(reelsItem);
+    expanded.push(faqItem);
+    return expanded;
   }
+
+  window.AdminState.storefrontSettings.sections = normalizeSectionsArray(window.AdminState.storefrontSettings.sections);
 
   // 5. Load Instagram Reels
   const savedReels = localStorage.getItem('sambalke_custom_reels');
@@ -240,16 +272,8 @@ async function loadCatalogueData() {
 
       if (cloudData.storefront_settings && typeof cloudData.storefront_settings === 'object') {
         window.AdminState.storefrontSettings = { ...window.AdminState.storefrontSettings, ...cloudData.storefront_settings };
-        if (Array.isArray(window.AdminState.storefrontSettings.sections)) {
-          let secs = window.AdminState.storefrontSettings.sections;
-          const gratItem = secs.find(x => x.id === 'gratitude') || { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' };
-          const reelsItem = secs.find(x => x.id === 'reels') || { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' };
-          const faqItem = secs.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
-          secs = secs.filter(x => x.id !== 'gratitude' && x.id !== 'reels' && x.id !== 'faq');
-          secs.push(gratItem);
-          secs.push(reelsItem);
-          secs.push(faqItem);
-          window.AdminState.storefrontSettings.sections = secs;
+        if (typeof normalizeSectionsArray === 'function') {
+          window.AdminState.storefrontSettings.sections = normalizeSectionsArray(window.AdminState.storefrontSettings.sections);
         }
         localStorage.setItem('sambalke_storefront_settings', JSON.stringify(window.AdminState.storefrontSettings));
         updated = true;

@@ -1312,6 +1312,21 @@ button {
 /* ==========================================================================
    Artisans Community Showcase, Craft Timeline & Care FAQ Accordion
    ========================================================================== */
+.artisans-section {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-light);
+}
+
+.artisans-section .section-container {
+  padding: 4.5rem 1.5rem;
+}
+
+.artisans-section .artisan-community-showcase {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 .artisan-community-showcase {
   margin-top: 5rem;
   padding-top: 4rem;
@@ -1408,9 +1423,34 @@ button {
 
 /* "Loom to Luxury" Craft Stages */
 .craft-timeline-section {
-  margin-top: 5rem;
-  padding-top: 4rem;
+  background: var(--bg-primary);
   border-top: 1px solid var(--border-light);
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.craft-timeline-section .section-container {
+  padding: 4.5rem 1.5rem;
+}
+
+.craft-timeline-section .craft-timeline-wrap {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Standalone Bespoke Customization Banner Section */
+.bespoke-banner-section {
+  background: var(--bg-primary);
+}
+
+.bespoke-banner-section .section-container {
+  padding-top: 0;
+  padding-bottom: 4rem;
+}
+
+.bespoke-banner-section .catalogue-custom-banner {
+  margin-top: 0;
 }
 
 .craft-steps-grid {

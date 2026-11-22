@@ -198,9 +198,27 @@ function toggleSectionVisibility(idx) {
 function jumpToSectionConfig(sectionId) {
   if (sectionId === 'reels') {
     switchAdminTab('reels');
-  } else if (sectionId === 'heritage' || sectionId === 'reviews' || sectionId === 'faq' || sectionId === 'gratitude') {
+  } else if (sectionId === 'heritage' || sectionId === 'gratitude') {
     switchAdminTab('content');
-  } else if (sectionId === 'collection' || sectionId === 'other-products') {
+    const el = document.getElementById(sectionId === 'heritage' ? 'editStoryHeading' : 'editGratitudeText');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else if (sectionId === 'artisans') {
+    switchAdminTab('content');
+    const el = document.getElementById('artisansAdminGrid');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else if (sectionId === 'craft-process') {
+    switchAdminTab('content');
+    const el = document.getElementById('craftStepsContainer');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else if (sectionId === 'faq') {
+    switchAdminTab('content');
+    const el = document.getElementById('faqAccordionContainer');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else if (sectionId === 'reviews') {
+    switchAdminTab('content');
+  } else if (sectionId === 'collection' || sectionId === 'crescent-studio') {
+    switchAdminTab('products');
+  } else if (sectionId === 'other-products' || sectionId === 'bespoke-banner') {
     switchAdminTab('products');
   } else if (sectionId === 'hero' || sectionId === 'announcement') {
     const el = document.getElementById(sectionId === 'hero' ? 'settingHeroHead' : 'settingAnnText');
