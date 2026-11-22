@@ -148,6 +148,7 @@ async function loadCatalogueData() {
   } else {
     otherProductsList = JSON.parse(JSON.stringify(typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : []));
   }
+  otherProductsList.forEach(p => { if (!p.tier) p.tier = 'other'; });
 
   // Guarantee single highlighted product by default if none set yet
   if (![...printsList, ...otherProductsList].some(p => p.isHighlighted === true) && printsList.length > 0) {
@@ -175,6 +176,7 @@ async function loadCatalogueData() {
       }
       if (cloudData.other_products && Array.isArray(cloudData.other_products) && cloudData.other_products.length > 0) {
         otherProductsList = cloudData.other_products;
+        otherProductsList.forEach(p => { if (!p.tier) p.tier = 'other'; });
         localStorage.setItem('sambalke_custom_other_products', JSON.stringify(otherProductsList));
         updated = true;
       }
@@ -390,14 +392,23 @@ function toggleHighlightStatus(isHighlight) {
   if (isHighlight) {
     // Un-highlight every other product in the entire catalogue (enforcing single highlight)
     allItems.forEach(p => {
-      if (p.id !== activeItem.id) {
+      if (p.id === activeItem.id) {
+        p.isHighlighted = true;
+      } else {
         delete p.isHighlighted;
+        p.isHighlighted = false;
       }
     });
     activeItem.isHighlighted = true;
     showToast(`✓ "${activeItem.name}" is now Highlighted on the storefront page!`);
   } else {
     delete activeItem.isHighlighted;
+    activeItem.isHighlighted = false;
+    const target = allItems.find(p => p.id === activeItem.id);
+    if (target) {
+      delete target.isHighlighted;
+      target.isHighlighted = false;
+    }
     showToast(`"${activeItem.name}" is no longer highlighted.`);
   }
 
@@ -449,6 +460,7 @@ function setProductAsHighlight(productId) {
       p.isHighlighted = true;
     } else {
       delete p.isHighlighted;
+      p.isHighlighted = false;
     }
   });
 
@@ -457,6 +469,7 @@ function setProductAsHighlight(productId) {
     updateHighlightStatusLabel(true);
   } else if (activeItem) {
     delete activeItem.isHighlighted;
+    activeItem.isHighlighted = false;
     updateHighlightStatusLabel(false);
   }
 
@@ -614,7 +627,8 @@ function populateForm(item) {
   document.getElementById('editId').value = item.id || '';
   document.getElementById('editPrice').value = item.price || '';
   document.getElementById('editOriginalPrice').value = item.originalPrice || '';
-  document.getElementById('editTier').value = item.tier || 'luxe';
+  const isOther = item.tier === 'other' || otherProductsList.some(o => o.id === item.id);
+  document.getElementById('editTier').value = isOther ? 'other' : (item.tier || 'luxe');
   document.getElementById('editBadge').value = item.badge || '';
   document.getElementById('editFabric').value = item.fabric || '';
   document.getElementById('editOrigin').value = item.origin || '';

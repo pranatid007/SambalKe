@@ -932,6 +932,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-backpack",
     "name": "Sambalpuri Handloom Backpack",
+    "tier": "other",
     "category": "Backpack",
     "price": 3490,
     "originalPrice": 4290,
@@ -945,6 +946,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-mobile-pouch",
     "name": "Sambalpuri Mobile Pouch & Sling",
+    "tier": "other",
     "category": "Mobile Pouch",
     "price": 1490,
     "originalPrice": 1890,
@@ -958,6 +960,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-potlis",
     "name": "Handcrafted Festive Potli",
+    "tier": "other",
     "category": "Potlis",
     "price": 1690,
     "originalPrice": 2190,
@@ -971,6 +974,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-tote-bag",
     "name": "Signature Laptop Work Tote",
+    "tier": "other",
     "category": "Tote Bag",
     "price": 3290,
     "originalPrice": 3990,
@@ -984,6 +988,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-shoulder-bag",
     "name": "Everyday Baguette Shoulder Bag",
+    "tier": "other",
     "category": "Shoulder Bag",
     "price": 2790,
     "originalPrice": 3390,
@@ -997,6 +1002,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-sling-bags",
     "name": "Classic Crossbody Sling Bag",
+    "tier": "other",
     "category": "Sling Bags",
     "price": 2190,
     "originalPrice": 2690,
@@ -1010,6 +1016,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-utility-bag",
     "name": "Multi-Purpose Travel Utility Bag",
+    "tier": "other",
     "category": "Utility Bag",
     "price": 1290,
     "originalPrice": 1590,
@@ -1023,6 +1030,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-square-sling",
     "name": "Structured Square Box Sling",
+    "tier": "other",
     "category": "Square Sling Bags",
     "price": 2490,
     "originalPrice": 2990,
@@ -1036,6 +1044,7 @@ const OTHER_PRODUCTS_DATA = [
   {
     "id": "other-lunch-bag",
     "name": "Artisanal Insulated Lunch Bag",
+    "tier": "other",
     "category": "Lunch Bag",
     "price": 1590,
     "originalPrice": 1990,

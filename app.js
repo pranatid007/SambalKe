@@ -529,13 +529,17 @@ function attachHoverZoom(container, img, zoomScale = 2.2) {
 // Dynamic Hero Featured Card
 // ==========================================================================
 function updateHeroFeaturedCard() {
-  if (typeof PRINTS_DATA === 'undefined' || PRINTS_DATA.length === 0) return;
+  const allProducts = [
+    ...(typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA : []),
+    ...(typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : [])
+  ];
+  if (allProducts.length === 0) return;
 
-  // 1. Prioritize whichever product has isHighlighted === true set from admin
-  let heroBag = PRINTS_DATA.find(p => p.isHighlighted === true && p.isActive !== false)
-             || PRINTS_DATA.find(p => (p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') && p.isActive !== false)
-             || PRINTS_DATA.find(p => p.tier === 'luxe' && p.isActive !== false) 
-             || PRINTS_DATA.find(p => p.isActive !== false);
+  // 1. Prioritize whichever product has isHighlighted === true across ALL products (both Crescent & Other Lines!)
+  let heroBag = allProducts.find(p => p.isHighlighted === true && p.isActive !== false)
+             || allProducts.find(p => (p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') && p.isActive !== false)
+             || allProducts.find(p => p.tier === 'luxe' && p.isActive !== false) 
+             || allProducts.find(p => p.isActive !== false);
   if (!heroBag) return;
 
   const heroImg = document.getElementById('heroFeaturedImg');
@@ -543,13 +547,18 @@ function updateHeroFeaturedCard() {
     if (!heroImg.src.includes(heroBag.image)) {
       heroImg.src = heroBag.image;
     }
-    heroImg.alt = `SambalKe ${heroBag.name} Crescent Hobo`;
+    heroImg.alt = `SambalKe ${heroBag.name}`;
   }
+
+  const isOther = heroBag.tier === 'other' || heroBag.id?.startsWith('other-') || (typeof OTHER_PRODUCTS_DATA !== 'undefined' && OTHER_PRODUCTS_DATA.some(o => o.id === heroBag.id));
 
   const heroTag = document.querySelector('.hero-image-card .card-tag');
   if (heroTag) {
-    heroTag.textContent = heroBag.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium';
-    heroTag.className = `card-tag ${heroBag.tier === 'luxe' ? 'luxe' : 'premium'}`;
+    const tierText = heroBag.tier === 'luxe' 
+      ? '✨ Luxe' 
+      : (heroBag.tier === 'premium' ? '🌿 Premium' : (heroBag.badge || '👜 Heritage Collection'));
+    heroTag.textContent = tierText;
+    heroTag.className = `card-tag ${heroBag.tier === 'luxe' ? 'luxe' : (heroBag.tier === 'premium' ? 'premium' : 'other')}`;
   }
 
   const heroTitle = document.querySelector('.hero-image-card .card-title');
@@ -558,13 +567,26 @@ function updateHeroFeaturedCard() {
   }
 
   const heroSub = document.querySelector('.hero-image-card .card-sub');
-  if (heroSub && heroBag.motif) {
-    heroSub.textContent = `Authentic Sambalpuri Handloom • ${heroBag.motif}`;
+  if (heroSub) {
+    heroSub.textContent = heroBag.motif 
+      ? `Authentic Sambalpuri Handloom • ${heroBag.motif}` 
+      : (heroBag.desc ? (heroBag.desc.length > 55 ? heroBag.desc.slice(0, 52) + '...' : heroBag.desc) : 'Handcrafted Heritage Handloom');
   }
 
   const heroPrice = document.getElementById('heroCardPrice');
   if (heroPrice) {
     heroPrice.textContent = formatPrice(heroBag.price);
+  }
+
+  const actionBtn = document.querySelector('.hero-image-card .card-action-btn');
+  if (actionBtn) {
+    if (isOther) {
+      actionBtn.href = '#other-products';
+      actionBtn.textContent = 'View in Catalogue';
+    } else {
+      actionBtn.href = '#collection';
+      actionBtn.textContent = 'Explore Weaves';
+    }
   }
 }
 
@@ -792,15 +814,27 @@ function initOtherProducts() {
 
   const activeOtherProducts = OTHER_PRODUCTS_DATA.filter(item => item.isActive !== false);
 
-  container.innerHTML = activeOtherProducts.map(item => {
+  // If one of the Other Line products is highlighted on page, sort it to the very front!
+  const sortedProducts = [...activeOtherProducts].sort((a, b) => {
+    if (a.isHighlighted && !b.isHighlighted) return -1;
+    if (!a.isHighlighted && b.isHighlighted) return 1;
+    return 0;
+  });
+
+  container.innerHTML = sortedProducts.map(item => {
     const isWish = wishlist.has(item.id);
+    const isHighlighted = item.isHighlighted === true;
+    const highlightBadge = isHighlighted 
+      ? '<span class="other-card-highlight-badge" style="position: absolute; top: 12px; left: 12px; background: #FEF3C7; color: #92400E; border: 1.5px solid #FCD34D; font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 20px; z-index: 4; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">⭐ Highlighted on Page</span>' 
+      : '';
     const waUrl = `https://wa.me/918971188019?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(item.name)}%20(${encodeURIComponent(formatPrice(item.price))}).`;
 
     return `
-      <div class="other-product-card" id="card-${item.id}">
+      <div class="other-product-card ${isHighlighted ? 'is-highlighted-card' : ''}" id="card-${item.id}" style="${isHighlighted ? 'border: 2px solid #F59E0B; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);' : ''}">
         <div class="other-card-img-wrap" id="wrap-${item.id}">
           <img src="${item.image}" alt="${item.name}" loading="lazy">
-          <span class="other-card-badge">${item.badge}</span>
+          ${highlightBadge}
+          <span class="other-card-badge" style="${isHighlighted ? 'top: 42px;' : ''}">${item.badge}</span>
           <button class="other-card-wish-btn ${isWish ? 'active' : ''}" 
                   onclick="toggleWishlist('${item.id}'); this.classList.toggle('active');" 
                   aria-label="Save ${item.name} to wishlist">
@@ -836,7 +870,7 @@ function initOtherProducts() {
   }).join('');
 
   // Attach hover zoom to each other product card image
-  activeOtherProducts.forEach(item => {
+  sortedProducts.forEach(item => {
     const wrap = document.getElementById(`wrap-${item.id}`);
     if (wrap) {
       const img = wrap.querySelector('img');
