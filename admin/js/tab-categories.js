@@ -53,7 +53,7 @@ function renderCategoriesTab() {
             </div>
             <div class="tier-price-group">
               <div class="tier-price-header">
-                <label>Strikethrough</label>
+                <label>Original Price</label>
                 <span class="tier-discount-badge" id="tierDiscount_${key}" style="${discountPct > 0 ? '' : 'display: none;'}">${discountPct}% OFF</span>
               </div>
               <div class="price-input-addon-wrap">
