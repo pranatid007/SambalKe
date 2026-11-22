@@ -605,6 +605,30 @@ button {
   margin-bottom: 0.5rem;
 }
 
+.card-tag.luxe {
+  background: linear-gradient(135deg, #1C1917, #292524);
+  color: #F6D87C;
+  border: 1px solid #D4AF37;
+}
+
+.card-tag.premium {
+  background: #1E6B24;
+  color: #FFF;
+  border: 1px solid #CFE6D2;
+}
+
+.card-tag.custom {
+  background: #4338CA;
+  color: #EEF2FF;
+  border: 1px solid #818CF8;
+}
+
+.card-tag.other {
+  background: #78350F;
+  color: #FEF3C7;
+  border: 1px solid #FCD34D;
+}
+
 .card-title {
   font-family: var(--font-serif);
   font-size: 1.35rem;
@@ -2793,6 +2817,12 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
+.lulu-tier-badge.custom {
+  background: linear-gradient(135deg, #1E1B4B, #312E81);
+  color: #C7D2FE;
+  border: 1px solid #818CF8;
+}
+
 .lulu-wish-btn {
   position: absolute;
   top: 16px;
@@ -2927,6 +2957,16 @@ button {
   background: #EBF3EB;
   color: #2F5A35;
   border: 1px solid #BEDABE;
+}
+
+.lulu-tier-indicator.custom {
+  background: #EEF2FF;
+  color: #3730A3;
+  border: 1px solid #C7D2FE;
+}
+
+.lulu-tier-note.custom {
+  color: #4338CA;
 }
 
 /* Tier Filter Chips */

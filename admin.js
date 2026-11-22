@@ -781,7 +781,20 @@ function handleFormChange() {
   activeItem.name = document.getElementById('editTitle').value;
   activeItem.price = parseFloat(document.getElementById('editPrice').value) || 0;
   activeItem.originalPrice = parseFloat(document.getElementById('editOriginalPrice').value) || 0;
-  activeItem.tier = document.getElementById('editTier').value;
+  
+  const newTier = document.getElementById('editTier').value;
+  if (newTier === 'other' && printsList.some(p => p.id === activeItem.id)) {
+    printsList = printsList.filter(p => p.id !== activeItem.id);
+    activeItem.tier = 'other';
+    otherProductsList.unshift(activeItem);
+  } else if (newTier !== 'other' && otherProductsList.some(p => p.id === activeItem.id)) {
+    otherProductsList = otherProductsList.filter(p => p.id !== activeItem.id);
+    activeItem.tier = newTier;
+    printsList.unshift(activeItem);
+  } else {
+    activeItem.tier = newTier;
+  }
+
   activeItem.badge = document.getElementById('editBadge').value;
   activeItem.fabric = document.getElementById('editFabric').value;
   activeItem.origin = document.getElementById('editOrigin').value;
@@ -1010,17 +1023,20 @@ function confirmAddNewProduct() {
   const id = `${tier}-${slug}-${Date.now().toString().slice(-4)}`;
   const tierInfo = editionPricing[tier];
   const badgeText = tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : (tier === 'other' ? "Heritage Line" : "Catalogue Line");
+  const categoryText = tierInfo ? tierInfo.name : (tier === 'other' ? 'Other Line' : (tier === 'luxe' ? 'Luxe Edition' : 'Premium Edition'));
 
   const newProduct = {
     id: id,
     name: name,
     tier: tier,
+    category: categoryText,
     price: price,
     originalPrice: Math.round(price * 1.2),
     image: "images/brand_logo.jpg",
     swatch: "images/brand_logo.jpg",
     desc: `Handcrafted ${name} in authentic Sambalpuri handloom`,
     badge: badgeText,
+    tag: badgeText,
     fabric: "Pure Mulberry Silk & Cotton Handloom",
     origin: "Master Weavers of Bargarh, Odisha",
     dimensions: "12in W x 8.5in H x 3.5in D",

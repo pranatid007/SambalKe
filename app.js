@@ -2,9 +2,21 @@
 // SambalKe Official Application Logic
 // ==========================================================================
 
+let appEditionPricing = {
+  luxe: { name: 'Luxe Edition', emoji: '✨', price: 2990, originalPrice: 3590 },
+  premium: { name: 'Premium Edition', emoji: '🌿', price: 2490, originalPrice: 2990 }
+};
+
 // Check and apply custom admin overrides from localStorage if available
-(function checkAdminOverrides() {
+function checkAdminOverrides() {
   try {
+    const customPricing = localStorage.getItem('sambalke_edition_pricing');
+    if (customPricing) {
+      const parsedPricing = JSON.parse(customPricing);
+      if (parsedPricing && typeof parsedPricing === 'object') {
+        appEditionPricing = parsedPricing;
+      }
+    }
     const customPrints = localStorage.getItem('sambalke_custom_prints');
     if (customPrints && typeof PRINTS_DATA !== 'undefined') {
       const parsed = JSON.parse(customPrints);
@@ -24,7 +36,8 @@
   } catch (err) {
     console.warn("Could not load custom admin catalogue overrides", err);
   }
-})();
+}
+checkAdminOverrides();
 
 let activeCategory = 'all';
 let searchQuery = '';
@@ -197,22 +210,28 @@ function resolveItemById(id) {
     if (typeof PRINTS_DATA !== 'undefined') {
       const print = PRINTS_DATA.find(item => item.id === printId);
       if (print) {
+        const tierKey = print.tier || 'luxe';
+        const tierInfo = appEditionPricing[tierKey];
+        const tierName = tierInfo ? tierInfo.name : (tierKey === 'luxe' ? 'Luxe' : 'Premium');
+        const tierEmoji = tierInfo?.emoji || (tierKey === 'luxe' ? '✨' : '🌿');
+        const badgeText = print.badge || `${tierEmoji} ${tierName}`.trim();
         return {
           id: id,
           name: `Everyday Crescent Hobo (${print.name})`,
           price: print.price,
-          originalPrice: print.originalPrice,
-          image: print.image,
-          motif: print.name,
-          fabric: 'Authentic Sambalpuri Handloom Ikat Weave',
+          originalPrice: print.originalPrice || Math.round(print.price * 1.2),
+          image: print.image || 'images/brand_logo.jpg',
+          motif: print.motif || print.name,
+          fabric: print.fabric || 'Authentic Sambalpuri Handloom Ikat Weave',
           tier: print.tier,
-          tag: print.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium',
-          origin: 'Bargarh, Odisha, India',
-          rating: 4.9,
-          reviewsCount: 38,
-          dimensions: '12in W x 8.5in H x 3.5in D',
-          description: `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${print.tier === 'luxe' ? 'Luxe' : 'Premium'}.`,
-          highlights: [
+          tag: badgeText,
+          badge: badgeText,
+          origin: print.origin || 'Bargarh, Odisha, India',
+          rating: print.rating || 4.9,
+          reviewsCount: print.reviewsCount || 38,
+          dimensions: print.dimensions || '12in W x 8.5in H x 3.5in D',
+          description: print.desc || print.description || `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${tierName}.`,
+          highlights: print.highlights || [
             'Authentic Sambalpuri Handloom Ikat Weave',
             'Supple vegan black leather shoulder strap',
             'Interior zip compartment with phone sleeve',
@@ -227,22 +246,28 @@ function resolveItemById(id) {
   if (typeof PRINTS_DATA !== 'undefined') {
     const print = PRINTS_DATA.find(item => item.id === id);
     if (print) {
+      const tierKey = print.tier || 'luxe';
+      const tierInfo = appEditionPricing[tierKey];
+      const tierName = tierInfo ? tierInfo.name : (tierKey === 'luxe' ? 'Luxe' : 'Premium');
+      const tierEmoji = tierInfo?.emoji || (tierKey === 'luxe' ? '✨' : '🌿');
+      const badgeText = print.badge || `${tierEmoji} ${tierName}`.trim();
       return {
         id: id,
-        name: `Everyday Crescent Hobo (${print.name})`,
+        name: print.name.includes('Crescent') ? print.name : `Everyday Crescent Hobo (${print.name})`,
         price: print.price,
-        originalPrice: print.originalPrice,
-        image: print.image,
-        motif: print.name,
-        fabric: 'Authentic Sambalpuri Handloom Ikat Weave',
+        originalPrice: print.originalPrice || Math.round(print.price * 1.2),
+        image: print.image || 'images/brand_logo.jpg',
+        motif: print.motif || print.name,
+        fabric: print.fabric || 'Authentic Sambalpuri Handloom Ikat Weave',
         tier: print.tier,
-        tag: print.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium',
-        origin: 'Bargarh, Odisha, India',
-        rating: 4.9,
-        reviewsCount: 24,
-        dimensions: '12in W x 8.5in H x 3.5in D',
-        description: `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${print.tier === 'luxe' ? 'Luxe' : 'Premium'}.`,
-        highlights: [
+        tag: badgeText,
+        badge: badgeText,
+        origin: print.origin || 'Bargarh, Odisha, India',
+        rating: print.rating || 4.9,
+        reviewsCount: print.reviewsCount || 24,
+        dimensions: print.dimensions || '12in W x 8.5in H x 3.5in D',
+        description: print.desc || print.description || `Handcrafted crescent hobo bag featuring authentic ${print.name} weave in ${tierName}.`,
+        highlights: print.highlights || [
           'Authentic Sambalpuri Handloom Ikat Weave',
           'Supple vegan black leather shoulder strap',
           'Interior zip compartment with phone sleeve',
@@ -256,25 +281,30 @@ function resolveItemById(id) {
   if (typeof OTHER_PRODUCTS_DATA !== 'undefined') {
     const op = OTHER_PRODUCTS_DATA.find(item => item.id === id);
     if (op) {
+      const tierInfo = appEditionPricing[op.tier];
+      const tierName = tierInfo ? tierInfo.name : (op.tier === 'other' ? 'Heritage Line' : 'Artisan Handloom');
+      const tierEmoji = tierInfo?.emoji || '👜';
+      const badgeText = op.badge || `${tierEmoji} ${tierName}`.trim();
       return {
         id: op.id,
         name: op.name,
         price: op.price,
-        originalPrice: op.originalPrice,
-        image: op.image,
-        motif: op.category,
-        fabric: 'Authentic Sambalpuri Handloom Weave',
-        tier: 'catalogue',
-        tag: op.badge,
-        origin: 'Bargarh, Odisha, India',
+        originalPrice: op.originalPrice || Math.round(op.price * 1.2),
+        image: op.image || 'images/brand_logo.jpg',
+        motif: op.category || op.motif || 'Handcrafted',
+        fabric: op.fabric || 'Authentic Sambalpuri Handloom Weave',
+        tier: op.tier || 'other',
+        tag: badgeText,
+        badge: badgeText,
+        origin: op.origin || 'Bargarh, Odisha, India',
         rating: op.rating || 4.9,
         reviewsCount: op.reviewsCount || 30,
-        dimensions: op.dimensions,
-        description: op.desc,
+        dimensions: op.dimensions || '12in W x 8.5in H x 3.5in D',
+        description: op.desc || op.description,
         highlights: [
           'Authentic Sambalpuri Handloom Weave',
           'Reinforced craftsmanship from official catalogue',
-          'Customizable in any of our 36 signature weaves'
+          'Customizable in any of our signature weaves'
         ]
       };
     }
@@ -350,11 +380,6 @@ function showToast(message) {
   }, 2400);
 }
 
-let appEditionPricing = {
-  luxe: { price: 2990, originalPrice: 3590 },
-  premium: { price: 2490, originalPrice: 2990 }
-};
-
 function loadAppEditionPricing() {
   const saved = localStorage.getItem('sambalke_edition_pricing');
   if (saved) {
@@ -362,8 +387,10 @@ function loadAppEditionPricing() {
       appEditionPricing = JSON.parse(saved);
     } catch (e) {}
   } else if (typeof PRICING_TIERS !== 'undefined') {
+    appEditionPricing.premium = appEditionPricing.premium || { name: 'Premium Edition', emoji: '🌿' };
     appEditionPricing.premium.price = PRICING_TIERS.PREMIUM_BASE || 2490;
     appEditionPricing.premium.originalPrice = PRICING_TIERS.PREMIUM_ORIGINAL || 2990;
+    appEditionPricing.luxe = appEditionPricing.luxe || { name: 'Luxe Edition', emoji: '✨' };
     appEditionPricing.luxe.price = PRICING_TIERS.LUXE_BASE || 2990;
     appEditionPricing.luxe.originalPrice = PRICING_TIERS.LUXE_ORIGINAL || 3590;
   }
@@ -373,10 +400,11 @@ function loadAppEditionPricing() {
 document.addEventListener('DOMContentLoaded', () => {
   loadAppEditionPricing();
   loadSavedState(); // Restore from browser cache & cookies first!
+  renderLuluTierFilterChips();
+  updateDynamicWeaveCounts();
   initLuluShowcase(); // Lululemon-style interactive bag studio
   updateHeroFeaturedCard(); // Dynamic hero bag showcase and pricing
   initReels();
-  initProducts();
   setupFilterTabs();
   setupSearch();
   setupSort();
@@ -386,9 +414,22 @@ document.addEventListener('DOMContentLoaded', () => {
   setupGiftPackaging();
   updateWishlistUI();
   updateCartUI();
-  initOtherProducts(); // Products from official catalogue
+  initOtherProducts(); // Products from official catalogue and custom tiers
   setupImageHoverZoom(); // Interactive Hover Zoom on Hero & Studio Showcase
   syncLiveProductsFromNeon(); // Asynchronously sync with Neon Postgres cloud database
+});
+
+// Real-time synchronization when Admin saves changes in another tab
+window.addEventListener('storage', (e) => {
+  if (e.key === 'sambalke_custom_prints' || e.key === 'sambalke_custom_other_products' || e.key === 'sambalke_edition_pricing') {
+    checkAdminOverrides();
+    renderLuluTierFilterChips();
+    updateDynamicWeaveCounts();
+    initLuluShowcase();
+    initOtherProducts();
+    updateHeroFeaturedCard();
+    updateStaticCurrencyElements();
+  }
 });
 
 // Asynchronously sync live products and pricing from Neon Database
@@ -420,9 +461,10 @@ async function syncLiveProductsFromNeon() {
 
       if (hasUpdates) {
         loadAppEditionPricing();
+        renderLuluTierFilterChips();
+        updateDynamicWeaveCounts();
         updateStaticCurrencyElements();
         initLuluShowcase();
-        initProducts();
         initOtherProducts();
         updateHeroFeaturedCard();
       }
@@ -554,11 +596,11 @@ function updateHeroFeaturedCard() {
 
   const heroTag = document.querySelector('.hero-image-card .card-tag');
   if (heroTag) {
-    const tierText = heroBag.tier === 'luxe' 
-      ? '✨ Luxe' 
-      : (heroBag.tier === 'premium' ? '🌿 Premium' : (heroBag.badge || '👜 Heritage Collection'));
+    const tierKey = heroBag.tier;
+    const tierInfo = appEditionPricing[tierKey];
+    const tierText = heroBag.badge || (tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : (tierKey === 'luxe' ? '✨ Luxe' : (tierKey === 'premium' ? '🌿 Premium' : '👜 Heritage Collection')));
     heroTag.textContent = tierText;
-    heroTag.className = `card-tag ${heroBag.tier === 'luxe' ? 'luxe' : (heroBag.tier === 'premium' ? 'premium' : 'other')}`;
+    heroTag.className = `card-tag ${tierKey === 'luxe' ? 'luxe' : (tierKey === 'premium' ? 'premium' : (tierKey === 'other' ? 'other' : 'custom'))}`;
   }
 
   const heroTitle = document.querySelector('.hero-image-card .card-title');
@@ -595,6 +637,61 @@ function renderHeroImagePrice() {
 }
 
 // ==========================================================================
+// Dynamic Tier Filter Chips & Weave Counts
+// ==========================================================================
+function renderLuluTierFilterChips() {
+  const container = document.getElementById('luluTierFilterChips');
+  if (!container) return;
+
+  const activePrints = (typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA : []).filter(p => p.isActive !== false);
+  const totalCount = activePrints.length;
+
+  let html = `<button class="lulu-chip ${activeLuluFilterTier === 'all' ? 'active' : ''}" data-tier="all">All ${totalCount} Studio Weaves</button>`;
+
+  Object.entries(appEditionPricing).forEach(([key, tier]) => {
+    const emoji = tier.emoji || (key === 'luxe' ? '✨' : (key === 'premium' ? '🌿' : '🏷️'));
+    const name = tier.name || (key.charAt(0).toUpperCase() + key.slice(1));
+    const count = activePrints.filter(p => p.tier === key).length;
+    const priceVal = tier.price || 0;
+    const priceStr = formatPrice(priceVal);
+    const isActive = activeLuluFilterTier === key ? 'active' : '';
+
+    html += `
+      <button class="lulu-chip ${isActive}" data-tier="${key}" id="luluChip_${key}">
+        ${emoji} ${name} (${count}) • <span class="chip-price">${priceStr}</span>
+      </button>
+    `;
+  });
+
+  container.innerHTML = html;
+
+  container.querySelectorAll('.lulu-chip').forEach(chip => {
+    chip.onclick = () => {
+      container.querySelectorAll('.lulu-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeLuluFilterTier = chip.dataset.tier;
+      initLuluShowcase();
+    };
+  });
+}
+
+function updateDynamicWeaveCounts() {
+  const activeCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.isActive !== false).length : 36;
+  const allChip = document.querySelector('#luluTierFilterChips .lulu-chip[data-tier="all"]');
+  if (allChip) allChip.textContent = `All ${activeCount} Studio Weaves`;
+
+  const tagline = document.querySelector('.lulu-tagline');
+  if (tagline) {
+    tagline.textContent = `Our iconic ergonomic crescent curve in ${activeCount} authentic Sambalpuri Bandha Ikat studio weaves. Select any print circle to switch colors and view pricing.`;
+  }
+
+  const sectionDesc = document.querySelector('.collection-section .section-desc');
+  if (sectionDesc) {
+    sectionDesc.textContent = `Hand-tied Bandha motifs, textured cotton-silks, and ergonomic silhouettes. Explore all ${activeCount} authentic weaves below with instant live preview on stone and transparent pricing.`;
+  }
+}
+
+// ==========================================================================
 // Lululemon-Style Interactive Bag Studio
 // ==========================================================================
 let activeLuluPrint = (typeof PRINTS_DATA !== 'undefined' && PRINTS_DATA.length > 0) 
@@ -602,7 +699,7 @@ let activeLuluPrint = (typeof PRINTS_DATA !== 'undefined' && PRINTS_DATA.length 
   : null;
 let activeLuluFilterTier = 'all';
 
-function initLuluShowcase() {
+function initLuluShowcase(filterQuery = '') {
   const container = document.getElementById('luluSwatchContainer');
   const addToCartBtn = document.getElementById('luluAddToCartBtn');
   const wishBtn = document.getElementById('luluWishBtn');
@@ -611,68 +708,76 @@ function initLuluShowcase() {
 
   const currentId = activeLuluPrint?.id;
   const highlighted = PRINTS_DATA.find(p => p.isHighlighted === true && p.isActive !== false);
-  activeLuluPrint = (currentId && PRINTS_DATA.find(p => p.id === currentId && p.isActive !== false))
-                 || highlighted
-                 || PRINTS_DATA.find(p => p.isActive !== false)
-                 || PRINTS_DATA[0];
 
-  // Render swatches filtered by activeLuluFilterTier and only active listings
+  if (!window._userSelectedLuluSwatch && highlighted) {
+    activeLuluPrint = highlighted;
+  } else if (!activeLuluPrint || activeLuluPrint.isActive === false) {
+    activeLuluPrint = (currentId && PRINTS_DATA.find(p => p.id === currentId && p.isActive !== false))
+                   || highlighted
+                   || PRINTS_DATA.find(p => p.isActive !== false)
+                   || PRINTS_DATA[0];
+  }
+
+  // Render swatches filtered by activeLuluFilterTier, active status, and optional search query
   const filteredPrints = PRINTS_DATA.filter(p => {
     if (p.isActive === false) return false;
-    if (activeLuluFilterTier === 'all') return true;
-    return p.tier === activeLuluFilterTier;
+    if (activeLuluFilterTier !== 'all' && p.tier !== activeLuluFilterTier) return false;
+    if (filterQuery && filterQuery.trim() !== '') {
+      const q = filterQuery.toLowerCase();
+      return (p.name && p.name.toLowerCase().includes(q)) ||
+             (p.motif && p.motif.toLowerCase().includes(q)) ||
+             (p.desc && p.desc.toLowerCase().includes(q)) ||
+             (p.badge && p.badge.toLowerCase().includes(q));
+    }
+    return true;
   });
 
   if (filteredPrints.length > 0 && !filteredPrints.some(p => p.id === activeLuluPrint?.id)) {
     activeLuluPrint = filteredPrints[0];
   }
 
-  const allChip = document.querySelector('#luluTierFilterChips .lulu-chip[data-tier="all"]');
-  const activeCount = PRINTS_DATA.filter(p => p.isActive !== false).length;
-  if (allChip) allChip.textContent = `All ${activeCount} Studio Weaves`;
-
-  container.innerHTML = filteredPrints.map(p => {
-    const isActive = activeLuluPrint && p.id === activeLuluPrint.id;
-    const isHighlighted = p.isHighlighted === true;
-    const tierLabel = p.tier === 'luxe' ? 'Luxe • ' + formatPrice(p.price) : 'Premium • ' + formatPrice(p.price);
-    const highlightNote = isHighlighted ? ' ⭐ (Highlighted on Page)' : '';
-    return `
-      <button class="swatch-circle ${isActive ? 'active' : ''} ${isHighlighted ? 'is-highlighted-bag' : ''}" 
-              style="background-image: url('${p.swatch}')" 
-              title="${p.name}${highlightNote} (${tierLabel})"
-              onclick="selectLuluPrint('${p.id}')"
-              data-id="${p.id}"
-              aria-label="${p.name}">
-      </button>
-    `;
-  }).join('');
+  if (filteredPrints.length === 0) {
+    container.innerHTML = `<span style="font-size: 0.85rem; color: var(--text-muted); padding: 0.75rem 0;">No weaves found matching "${filterQuery}"</span>`;
+  } else {
+    container.innerHTML = filteredPrints.map(p => {
+      const isActive = activeLuluPrint && p.id === activeLuluPrint.id;
+      const isHighlighted = p.isHighlighted === true;
+      const tierInfo = appEditionPricing[p.tier];
+      const tierName = tierInfo ? tierInfo.name : (p.tier === 'luxe' ? 'Luxe' : 'Premium');
+      const tierLabel = `${tierName} • ${formatPrice(p.price)}`;
+      const highlightNote = isHighlighted ? ' ⭐ (Highlighted on Page)' : '';
+      const swatchImg = p.swatch || p.image || 'images/brand_logo.jpg';
+      return `
+        <button class="swatch-circle ${isActive ? 'active' : ''} ${isHighlighted ? 'is-highlighted-bag' : ''}" 
+                style="background-image: url('${swatchImg}')" 
+                title="${p.name}${highlightNote} (${tierLabel})"
+                onclick="selectLuluPrint('${p.id}')"
+                data-id="${p.id}"
+                aria-label="${p.name}">
+        </button>
+      `;
+    }).join('');
+  }
 
   updateLuluUI();
-
-  // Tier filter chips handler
-  const chips = document.querySelectorAll('#luluTierFilterChips .lulu-chip');
-  chips.forEach(chip => {
-    chip.onclick = () => {
-      chips.forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      activeLuluFilterTier = chip.dataset.tier;
-      initLuluShowcase();
-    };
-  });
 
   // Add to cart click
   if (addToCartBtn) {
     addToCartBtn.onclick = () => {
-      const bagId = `crescent-${activeLuluPrint.id}`;
-      addToCart(bagId);
+      if (activeLuluPrint) {
+        const bagId = `crescent-${activeLuluPrint.id}`;
+        addToCart(bagId);
+      }
     };
   }
 
   // Wishlist click
   if (wishBtn) {
     wishBtn.onclick = () => {
-      const bagId = `crescent-${activeLuluPrint.id}`;
-      toggleWishlist(bagId);
+      if (activeLuluPrint) {
+        const bagId = `crescent-${activeLuluPrint.id}`;
+        toggleWishlist(bagId);
+      }
     };
   }
 }
@@ -681,6 +786,7 @@ function selectLuluPrint(printId) {
   const print = PRINTS_DATA.find(p => p.id === printId);
   if (!print) return;
 
+  window._userSelectedLuluSwatch = true;
   activeLuluPrint = print;
   
   const imgEl = document.getElementById('luluActiveBagImg');
@@ -691,7 +797,7 @@ function selectLuluPrint(printId) {
     const wrap = imgEl.closest('.lulu-image-wrap');
     if (wrap) wrap.classList.remove('is-zoomed');
     setTimeout(() => {
-      imgEl.src = print.image;
+      imgEl.src = print.image || 'images/brand_logo.jpg';
       imgEl.classList.remove('switching');
     }, 100);
   }
@@ -725,25 +831,32 @@ function updateLuluUI() {
     imgEl.alt = `SambalKe ${activeLuluPrint.name} Crescent Hobo`;
   }
 
-  const isLuxe = activeLuluPrint.tier === 'luxe';
+  const tierKey = activeLuluPrint.tier || 'luxe';
+  const tierInfo = appEditionPricing[tierKey];
+  const tierName = tierInfo ? tierInfo.name : (tierKey === 'luxe' ? 'Luxe' : (tierKey === 'premium' ? 'Premium' : tierKey));
+  const tierEmoji = tierInfo?.emoji || (tierKey === 'luxe' ? '✨' : (tierKey === 'premium' ? '🌿' : '🏷️'));
+  const badgeText = activeLuluPrint.badge || `${tierEmoji} ${tierName}`.trim();
   const priceFormatted = formatPrice(activeLuluPrint.price);
-  const origPriceFormatted = formatPrice(activeLuluPrint.originalPrice);
+  const origPriceFormatted = formatPrice(activeLuluPrint.originalPrice || Math.round(activeLuluPrint.price * 1.2));
 
   if (titleEl) titleEl.textContent = activeLuluPrint.name;
 
   if (tierBadge) {
-    tierBadge.textContent = isLuxe ? '✨ Luxe' : '🌿 Premium';
-    tierBadge.className = `lulu-tier-badge ${isLuxe ? 'luxe' : 'premium'}`;
+    tierBadge.textContent = badgeText;
+    tierBadge.className = `lulu-tier-badge ${tierKey === 'luxe' ? 'luxe' : (tierKey === 'premium' ? 'premium' : 'custom')}`;
   }
 
   if (tierIndicator) {
-    tierIndicator.textContent = isLuxe ? 'Luxe' : 'Premium';
-    tierIndicator.className = `lulu-tier-indicator ${isLuxe ? 'luxe' : 'premium'}`;
+    tierIndicator.textContent = tierName;
+    tierIndicator.className = `lulu-tier-indicator ${tierKey === 'luxe' ? 'luxe' : (tierKey === 'premium' ? 'premium' : 'custom')}`;
   }
 
   if (tierNote) {
-    tierNote.textContent = isLuxe ? 'Luxe • 20% Rich Ikat Weave' : 'Premium Handloom Collection';
-    tierNote.className = `lulu-tier-note ${isLuxe ? 'luxe' : 'premium'}`;
+    const noteText = tierKey === 'luxe' 
+      ? 'Luxe • 20% Rich Ikat Weave' 
+      : (tierKey === 'premium' ? 'Premium Handloom Collection' : `${tierName} Handloom Collection`);
+    tierNote.textContent = noteText;
+    tierNote.className = `lulu-tier-note ${tierKey === 'luxe' ? 'luxe' : (tierKey === 'premium' ? 'premium' : 'custom')}`;
   }
 
   if (priceDisplay) priceDisplay.textContent = priceFormatted;
@@ -774,7 +887,7 @@ function updateLuluUI() {
   }
 
   if (waBtn) {
-    const editionName = isLuxe ? 'Luxe' : 'Premium';
+    const editionName = tierName;
     const msg = `Hi SambalKe Studio! 👋 I would like to order the Everyday Crescent Hobo in ${encodeURIComponent(activeLuluPrint.name)} (${editionName} - ${priceFormatted}). Could you confirm availability?`;
     waBtn.href = `https://wa.me/918971188019?text=${msg}`;
   }
@@ -806,37 +919,85 @@ function updateLuluInspiration() {
 }
 
 // ==========================================================================
-// Complete Collection: Other Categories from Official Catalogues
+// Complete Collection: Other Categories & Custom Tier Products
 // ==========================================================================
-function initOtherProducts() {
+function initOtherProducts(filterQuery = '') {
   const container = document.getElementById('otherProductsContainer');
-  if (!container || typeof OTHER_PRODUCTS_DATA === 'undefined') return;
+  if (!container) return;
 
-  const activeOtherProducts = OTHER_PRODUCTS_DATA.filter(item => item.isActive !== false);
+  // 1. Get all active items from OTHER_PRODUCTS_DATA
+  const otherItems = (typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : [])
+    .filter(item => item.isActive !== false);
 
-  // If one of the Other Line products is highlighted on page, sort it to the very front!
-  const sortedProducts = [...activeOtherProducts].sort((a, b) => {
+  // 2. ALSO include any products from PRINTS_DATA that belong to custom tiers,
+  // so EVERY newly created custom tier product is also featured as a complete product card!
+  const customTierPrints = (typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA : [])
+    .filter(p => p.isActive !== false && p.tier !== 'luxe' && p.tier !== 'premium');
+
+  // Combine and deduplicate
+  const seenIds = new Set();
+  const allItems = [];
+  [...customTierPrints, ...otherItems].forEach(item => {
+    if (!seenIds.has(item.id)) {
+      seenIds.add(item.id);
+      allItems.push(item);
+    }
+  });
+
+  // Filter if search query exists
+  let displayList = allItems;
+  if (filterQuery && filterQuery.trim() !== '') {
+    const q = filterQuery.toLowerCase();
+    displayList = displayList.filter(item => 
+      (item.name && item.name.toLowerCase().includes(q)) ||
+      (item.motif && item.motif.toLowerCase().includes(q)) ||
+      (item.badge && item.badge.toLowerCase().includes(q)) ||
+      (item.category && item.category.toLowerCase().includes(q)) ||
+      (item.desc && item.desc.toLowerCase().includes(q)) ||
+      (item.description && item.description.toLowerCase().includes(q))
+    );
+  }
+
+  // Sort highlighted to front
+  displayList.sort((a, b) => {
     if (a.isHighlighted && !b.isHighlighted) return -1;
     if (!a.isHighlighted && b.isHighlighted) return 1;
     return 0;
   });
 
-  container.innerHTML = sortedProducts.map(item => {
+  if (displayList.length === 0) {
+    container.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;">
+        <span style="font-size: 2.5rem;">🔍</span>
+        <h4 style="font-family: var(--font-serif); margin-top: 0.75rem;">No matching artisan pieces found</h4>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Try searching for another style or weave name.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = displayList.map(item => {
     const isWish = wishlist.has(item.id);
     const isHighlighted = item.isHighlighted === true;
     const highlightBadge = isHighlighted 
       ? '<span class="other-card-highlight-badge" style="position: absolute; top: 12px; left: 12px; background: #FEF3C7; color: #92400E; border: 1.5px solid #FCD34D; font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 20px; z-index: 4; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">⭐ Highlighted on Page</span>' 
       : '';
+    const tierInfo = appEditionPricing[item.tier];
+    const categoryText = item.category || (tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : (item.tier === 'other' ? 'Heritage Line' : 'Artisan Handloom'));
+    const badgeText = item.badge || (tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : (item.tier === 'other' ? 'Catalogue Line' : 'Signature Piece'));
+    const descText = item.desc || item.description || 'Pure handwoven Sambalpuri double-Ikat craftsmanship.';
+    const dimensionsText = item.dimensions || '12in W x 8.5in H x 3.5in D';
+    const originalPriceVal = item.originalPrice || Math.round(item.price * 1.2);
     const waUrl = `https://wa.me/918971188019?text=Hi%20SambalKe,%20I%20am%20interested%20in%20ordering%20the%20${encodeURIComponent(item.name)}%20(${encodeURIComponent(formatPrice(item.price))}).`;
 
     return `
       <div class="other-product-card ${isHighlighted ? 'is-highlighted-card' : ''}" id="card-${item.id}" style="${isHighlighted ? 'border: 2px solid #F59E0B; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);' : ''}">
-        <div class="other-card-img-wrap" id="wrap-${item.id}">
-          <img src="${item.image}" alt="${item.name}" loading="lazy">
+        <div class="other-card-img-wrap" id="wrap-${item.id}" onclick="openProductModal('${item.id}')" style="cursor: pointer;">
+          <img src="${item.image || 'images/brand_logo.jpg'}" alt="${item.name}" loading="lazy">
           ${highlightBadge}
-          <span class="other-card-badge" style="${isHighlighted ? 'top: 42px;' : ''}">${item.badge}</span>
+          <span class="other-card-badge" style="${isHighlighted ? 'top: 42px;' : ''}">${badgeText}</span>
           <button class="other-card-wish-btn ${isWish ? 'active' : ''}" 
-                  onclick="toggleWishlist('${item.id}'); this.classList.toggle('active');" 
+                  onclick="event.stopPropagation(); toggleWishlist('${item.id}'); this.classList.toggle('active');" 
                   aria-label="Save ${item.name} to wishlist">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="${isWish ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
@@ -848,13 +1009,13 @@ function initOtherProducts() {
           </span>
         </div>
         <div class="other-card-body">
-          <span class="other-card-category">${item.category}</span>
-          <h3 class="other-card-title">${item.name}</h3>
-          <p class="other-card-desc">${item.desc}</p>
-          <span class="other-card-dim">📐 ${item.dimensions}</span>
+          <span class="other-card-category">${categoryText}</span>
+          <h3 class="other-card-title" onclick="openProductModal('${item.id}')" style="cursor: pointer;">${item.name}</h3>
+          <p class="other-card-desc">${descText}</p>
+          <span class="other-card-dim">📐 ${dimensionsText}</span>
           <div class="other-card-price-row">
             <span class="other-card-price">${formatPrice(item.price)}</span>
-            <span class="other-card-orig-price">${formatPrice(item.originalPrice)}</span>
+            <span class="other-card-orig-price">${formatPrice(originalPriceVal)}</span>
           </div>
           <div class="other-card-actions">
             <button class="btn btn-primary" onclick="addToCart('${item.id}')" style="flex: 1.1;">
@@ -870,7 +1031,7 @@ function initOtherProducts() {
   }).join('');
 
   // Attach hover zoom to each other product card image
-  sortedProducts.forEach(item => {
+  displayList.forEach(item => {
     const wrap = document.getElementById(`wrap-${item.id}`);
     if (wrap) {
       const img = wrap.querySelector('img');
@@ -1083,13 +1244,15 @@ function setupSearch() {
 
     input.addEventListener('input', (e) => {
       searchQuery = e.target.value;
-      initProducts();
+      initOtherProducts(searchQuery);
+      initLuluShowcase(searchQuery);
     });
 
     clearBtn.addEventListener('click', () => {
       input.value = '';
       searchQuery = '';
-      initProducts();
+      initOtherProducts('');
+      initLuluShowcase('');
       drawer.classList.remove('open');
     });
   }
@@ -1100,7 +1263,7 @@ function setupSort() {
   if (select) {
     select.addEventListener('change', (e) => {
       currentSort = e.target.value;
-      initProducts();
+      initOtherProducts(searchQuery);
     });
   }
 }
@@ -1115,27 +1278,16 @@ function resetFilters() {
     t.classList.toggle('active', t.dataset.filter === 'all');
   });
 
-  initProducts();
+  initOtherProducts('');
+  initLuluShowcase('');
 }
 
 // ==========================================================================
 // 3. Currency Selector Implementation
 // ==========================================================================
 function updateStaticCurrencyElements() {
-  const luxeBasePrice = appEditionPricing.luxe?.price || (typeof PRICING_TIERS !== 'undefined' ? PRICING_TIERS.LUXE_BASE : 2990);
-  const premBasePrice = appEditionPricing.premium?.price || (typeof PRICING_TIERS !== 'undefined' ? PRICING_TIERS.PREMIUM_BASE : 2490);
-
-  const chipLuxe = document.getElementById('luluChipLuxe');
-  if (chipLuxe) {
-    const luxeCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'luxe' && p.isActive !== false).length : 16;
-    chipLuxe.innerHTML = `✨ Luxe (${luxeCount}) • <span class="chip-price">${formatPrice(luxeBasePrice)}</span>`;
-  }
-
-  const chipPrem = document.getElementById('luluChipPremium');
-  if (chipPrem) {
-    const premCount = typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA.filter(p => p.tier === 'premium' && p.isActive !== false).length : 20;
-    chipPrem.innerHTML = `🌿 Premium (${premCount}) • <span class="chip-price">${formatPrice(premBasePrice)}</span>`;
-  }
+  renderLuluTierFilterChips();
+  updateDynamicWeaveCounts();
 
   const giftPriceEl = document.getElementById('giftPriceDisplay');
   if (giftPriceEl && typeof GIFT_PACKAGING !== 'undefined') {
@@ -1147,13 +1299,16 @@ function updateStaticCurrencyElements() {
     swatches.forEach(btn => {
       const p = PRINTS_DATA.find(item => item.id === btn.dataset.id);
       if (p) {
-        const tierLabel = p.tier === 'luxe' ? 'Luxe • ' + formatPrice(p.price) : 'Premium • ' + formatPrice(p.price);
+        const tierInfo = appEditionPricing[p.tier];
+        const tierName = tierInfo ? tierInfo.name : (p.tier === 'luxe' ? 'Luxe' : 'Premium');
+        const tierLabel = `${tierName} • ${formatPrice(p.price)}`;
         btn.title = `${p.name} (${tierLabel})`;
       }
     });
   }
 
   updateHeroFeaturedCard();
+  initOtherProducts(searchQuery);
 }
 
 function setupCurrency() {
@@ -1618,7 +1773,9 @@ function openProductModal(prodId) {
 
   const isWishlisted = wishlist.has(prod.id);
   const discount = Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100);
-  const badgeText = prod.tag || (prod.tier === 'luxe' ? '✨ Luxe' : '🌿 Premium');
+  const tierKey = prod.tier;
+  const tierInfo = appEditionPricing[tierKey];
+  const badgeText = prod.tag || prod.badge || (tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : (tierKey === 'luxe' ? '✨ Luxe' : '🌿 Premium'));
   const highlights = (prod.highlights && prod.highlights.length > 0) ? prod.highlights : [
     "100% Authentic Sambalpuri double ikat handloom weave",
     "Ergonomic crescent curve designed for comfortable all-day wear",
@@ -1626,9 +1783,11 @@ function openProductModal(prodId) {
     "Fair-wage direct artisan support preserving Odisha's 800-year craft"
   ];
 
+  const activePrints = (typeof PRINTS_DATA !== 'undefined' ? PRINTS_DATA : []).filter(sw => sw.isActive !== false);
+
   content.innerHTML = `
     <div class="modal-img-col">
-      <img src="${prod.image}" alt="${prod.name}">
+      <img src="${prod.image || 'images/brand_logo.jpg'}" alt="${prod.name}">
     </div>
     <div class="modal-info-col">
       <div class="modal-badge-row">
@@ -1637,7 +1796,7 @@ function openProductModal(prodId) {
       </div>
 
       <h2 class="modal-title">${prod.name}</h2>
-      <p class="modal-motif">${prod.motif} • ${prod.fabric || 'Authentic Handloom Cotton'}</p>
+      <p class="modal-motif">${prod.motif || prod.name} • ${prod.fabric || 'Authentic Handloom Cotton'}</p>
 
       <div class="modal-price-row">
         <span class="current-price" style="font-size: 1.75rem;">${formatPrice(prod.price)}</span>
@@ -1645,7 +1804,7 @@ function openProductModal(prodId) {
         <span class="discount-badge">${discount}% OFF</span>
       </div>
 
-      <p class="modal-desc">${prod.description || 'Artisanal Sambalpuri double ikat bag handcrafted by master weavers.'}</p>
+      <p class="modal-desc">${prod.description || prod.desc || 'Artisanal Sambalpuri double ikat bag handcrafted by master weavers.'}</p>
 
       <div class="modal-spec-grid">
         <div class="spec-item">
@@ -1673,19 +1832,23 @@ function openProductModal(prodId) {
       <div class="modal-swatch-box" style="margin: 1.1rem 0; padding: 0.85rem; background: #FCFBF9; border: 1px solid var(--border-light); border-radius: var(--radius-md);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
           <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">
-            Choose From All 36 Weaves: <strong>${prod.motif.split('(')[0].trim()}</strong>
+            Choose From All ${activePrints.length} Weaves: <strong>${(prod.motif || prod.name).split('(')[0].trim()}</strong>
           </label>
-          <span style="font-size: 0.75rem; font-weight: 700; color: ${prod.tier === 'luxe' ? '#8C6203' : '#2F5A35'}; background: ${prod.tier === 'luxe' ? '#FAF2DA' : '#EBF3EB'}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
-            ${prod.tier === 'luxe' ? `✨ Luxe (${formatPrice(prod.price)})` : `🌿 Premium (${formatPrice(prod.price)})`}
+          <span style="font-size: 0.75rem; font-weight: 700; color: ${tierKey === 'luxe' ? '#8C6203' : (tierKey === 'premium' ? '#2F5A35' : '#3730A3')}; background: ${tierKey === 'luxe' ? '#FAF2DA' : (tierKey === 'premium' ? '#EBF3EB' : '#EEF2FF')}; padding: 0.15rem 0.5rem; border-radius: var(--radius-full);">
+            ${badgeText} (${formatPrice(prod.price)})
           </span>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; max-height: 120px; overflow-y: auto; padding: 0.25rem;">
-          ${PRINTS_DATA.filter(sw => sw.isActive !== false).map(sw => `
+          ${activePrints.map(sw => {
+            const swTierInfo = appEditionPricing[sw.tier];
+            const swTierName = swTierInfo ? swTierInfo.name : (sw.tier === 'luxe' ? 'Luxe' : 'Premium');
+            return `
             <span class="swatch-circle ${sw.image === prod.image ? 'active' : ''}" 
-                  style="width: 30px; height: 30px; background-image: url('${sw.swatch}');"
-                  title="${sw.name} (${sw.tier === 'luxe' ? 'Luxe • ' + formatPrice(sw.price) : 'Premium • ' + formatPrice(sw.price)})"
+                  style="width: 30px; height: 30px; background-image: url('${sw.swatch || sw.image || 'images/brand_logo.jpg'}');" 
+                  title="${sw.name} (${swTierName} • ${formatPrice(sw.price)})" 
                   onclick="selectModalSwatch('${prod.id}', '${sw.id}')"></span>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       </div>
 
