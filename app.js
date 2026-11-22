@@ -2,7 +2,7 @@
 // SambalKe Official Application Logic
 // ==========================================================================
 
-const VERCEL_BLOB_BASE = 'https://svmvajktxq5173vq.public.blob.vercel-storage.com';
+const VERCEL_BLOB_BASE = 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com';
 
 function resolveCdnUrl(url) {
   if (!url || typeof url !== 'string') return `${VERCEL_BLOB_BASE}/images/brand_logo.jpg`;
@@ -139,32 +139,32 @@ function formatPrice(amountInInr) {
 // 20-Variant Silhouette x Motif Matrix: Keeps the Silhouette FIXED when changing colors!
 const CONFIG_IMAGE_MATRIX = {
   "Crescent Hobo": {
-    "Passapalli Red Velvet": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/prod_red_velvet.jpg",
-    "Matcha Moss Green": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/prod_matcha.jpg",
-    "Konark Heritage Wheel": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/crescent_konark.jpg",
-    "Regal Bloom Fuchsia": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/prod_regal_bloom.jpg",
-    "Blueberry Indigo Wheel": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/prod_blueberry.jpg"
+    "Passapalli Red Velvet": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/prod_red_velvet.jpg",
+    "Matcha Moss Green": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/prod_matcha.jpg",
+    "Konark Heritage Wheel": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/crescent_konark.jpg",
+    "Regal Bloom Fuchsia": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/prod_regal_bloom.jpg",
+    "Blueberry Indigo Wheel": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/prod_blueberry.jpg"
   },
   "Konark Work Tote": {
-    "Passapalli Red Velvet": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/tote_red_velvet.jpg",
-    "Matcha Moss Green": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/tote_matcha.jpg",
-    "Konark Heritage Wheel": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/prod_konark_tote.jpg",
-    "Regal Bloom Fuchsia": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/tote_regal_bloom.jpg",
-    "Blueberry Indigo Wheel": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/tote_blueberry.jpg"
+    "Passapalli Red Velvet": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/tote_red_velvet.jpg",
+    "Matcha Moss Green": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/tote_matcha.jpg",
+    "Konark Heritage Wheel": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/prod_konark_tote.jpg",
+    "Regal Bloom Fuchsia": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/tote_regal_bloom.jpg",
+    "Blueberry Indigo Wheel": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/tote_blueberry.jpg"
   },
   "Festive Potli": {
-    "Passapalli Red Velvet": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/prod_festive_potli.jpg",
-    "Matcha Moss Green": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/potli_matcha.jpg",
-    "Konark Heritage Wheel": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/potli_konark.jpg",
-    "Regal Bloom Fuchsia": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/potli_regal_bloom.jpg",
-    "Blueberry Indigo Wheel": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/potli_blueberry.jpg"
+    "Passapalli Red Velvet": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/prod_festive_potli.jpg",
+    "Matcha Moss Green": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/potli_matcha.jpg",
+    "Konark Heritage Wheel": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/potli_konark.jpg",
+    "Regal Bloom Fuchsia": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/potli_regal_bloom.jpg",
+    "Blueberry Indigo Wheel": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/potli_blueberry.jpg"
   },
   "Everyday Sling": {
-    "Passapalli Red Velvet": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/sling_red_velvet.jpg",
-    "Matcha Moss Green": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/sling_matcha.jpg",
-    "Konark Heritage Wheel": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/sling_konark.jpg",
-    "Regal Bloom Fuchsia": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/sling_regal_bloom.jpg",
-    "Blueberry Indigo Wheel": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/sling_blueberry.jpg"
+    "Passapalli Red Velvet": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/sling_red_velvet.jpg",
+    "Matcha Moss Green": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/sling_matcha.jpg",
+    "Konark Heritage Wheel": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/sling_konark.jpg",
+    "Regal Bloom Fuchsia": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/sling_regal_bloom.jpg",
+    "Blueberry Indigo Wheel": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/sling_blueberry.jpg"
   }
 };
 
@@ -172,7 +172,7 @@ function getCustomConfigImage(silhouette, motif) {
   if (CONFIG_IMAGE_MATRIX[silhouette] && CONFIG_IMAGE_MATRIX[silhouette][motif]) {
     return CONFIG_IMAGE_MATRIX[silhouette][motif];
   }
-  return "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/prod_red_velvet.jpg";
+  return "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/prod_red_velvet.jpg";
 }
 
 // Bespoke Configurator State
@@ -182,7 +182,7 @@ let customConfig = {
   motif: 'Passapalli Red Velvet',
   color: '#965559',
   strap: 'Matching Handloom Bandha Strap',
-  image: 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/prod_red_velvet.jpg'
+  image: 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/prod_red_velvet.jpg'
 };
 
 // ==========================================================================
@@ -291,7 +291,7 @@ function resolveItemById(id) {
           name: `Everyday Crescent Hobo (${print.name})`,
           price: print.price,
           originalPrice: print.originalPrice || Math.round(print.price * 1.2),
-          image: print.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg',
+          image: print.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg',
           motif: print.motif || print.name,
           fabric: print.fabric || 'Authentic Sambalpuri Handloom Ikat Weave',
           tier: print.tier,
@@ -327,7 +327,7 @@ function resolveItemById(id) {
         name: print.name.includes('Crescent') ? print.name : `Everyday Crescent Hobo (${print.name})`,
         price: print.price,
         originalPrice: print.originalPrice || Math.round(print.price * 1.2),
-        image: print.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg',
+        image: print.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg',
         motif: print.motif || print.name,
         fabric: print.fabric || 'Authentic Sambalpuri Handloom Ikat Weave',
         tier: print.tier,
@@ -361,7 +361,7 @@ function resolveItemById(id) {
         name: op.name,
         price: op.price,
         originalPrice: op.originalPrice || Math.round(op.price * 1.2),
-        image: op.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg',
+        image: op.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg',
         motif: op.category || op.motif || 'Handcrafted',
         fabric: op.fabric || 'Authentic Sambalpuri Handloom Weave',
         tier: op.tier || 'other',
@@ -1143,7 +1143,7 @@ function initLuluShowcase(filterQuery = '') {
       const tierName = tierInfo ? tierInfo.name : (p.tier === 'luxe' ? 'Luxe' : 'Premium');
       const tierLabel = `${tierName} • ${formatPrice(p.price)}`;
       const highlightNote = isHighlighted ? ' ⭐ (Highlighted on Page)' : '';
-      const swatchImg = p.swatch || p.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+      const swatchImg = p.swatch || p.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
       return `
         <button class="swatch-circle ${isActive ? 'active' : ''} ${isHighlighted ? 'is-highlighted-bag' : ''}" 
                 style="background-image: url('${swatchImg}')" 
@@ -1194,7 +1194,7 @@ function selectLuluPrint(printId) {
     const wrap = imgEl.closest('.lulu-image-wrap');
     if (wrap) wrap.classList.remove('is-zoomed');
     setTimeout(() => {
-      imgEl.src = print.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+      imgEl.src = print.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
       imgEl.classList.remove('switching');
     }, 100);
   }
@@ -1403,7 +1403,7 @@ function initOtherProducts(filterQuery = '') {
     return `
       <div class="other-product-card ${isHighlighted ? 'is-highlighted-card' : ''}" id="card-${item.id}" style="${isHighlighted ? 'border: 2px solid #F59E0B; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.25);' : ''}">
         <div class="other-card-img-wrap" id="wrap-${item.id}" onclick="openProductModal('${item.id}')" style="cursor: pointer;">
-          <img src="${item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="${item.name}" loading="lazy">
+          <img src="${item.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="${item.name}" loading="lazy">
           ${highlightBadge}
           <span class="other-card-badge" style="${isHighlighted ? 'top: 42px;' : ''}">${badgeText}</span>
           <button class="other-card-wish-btn ${isWish ? 'active' : ''}" 
@@ -2245,7 +2245,7 @@ function openProductModal(prodId) {
 
   content.innerHTML = `
     <div class="modal-img-col">
-      <img src="${prod.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="${prod.name}">
+      <img src="${prod.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="${prod.name}">
     </div>
     <div class="modal-info-col">
       <div class="modal-badge-row">
@@ -2302,7 +2302,7 @@ function openProductModal(prodId) {
             const swTierName = swTierInfo ? swTierInfo.name : (sw.tier === 'luxe' ? 'Luxe' : 'Premium');
             return `
             <span class="swatch-circle ${sw.image === prod.image ? 'active' : ''}" 
-                  style="width: 30px; height: 30px; background-image: url('${sw.swatch || sw.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'}');" 
+                  style="width: 30px; height: 30px; background-image: url('${sw.swatch || sw.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'}');" 
                   title="${sw.name} (${swTierName} • ${formatPrice(sw.price)})" 
                   onclick="selectModalSwatch('${prod.id}', '${sw.id}')"></span>
             `;
@@ -2387,7 +2387,7 @@ function openReelModal(reelId) {
     </div>
     <div class="reel-modal-caption-area">
       <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <img src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" style="width: 28px; height: 28px; border-radius: 50%;" alt="SambalKe">
+        <img src="https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg" style="width: 28px; height: 28px; border-radius: 50%;" alt="SambalKe">
         <strong style="font-size: 0.9rem;">@sambal.ke</strong>
         <span style="color: #A8A29E; font-size: 0.75rem;">• Original Reel</span>
       </div>

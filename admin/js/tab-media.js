@@ -133,7 +133,7 @@ function renderMediaGrid() {
     return `
       <div class="media-card">
         <div class="media-card-thumb-wrap">
-          <img src="${asset.url}" alt="${filename}" class="media-card-img" loading="lazy" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
+          <img src="${asset.url}" alt="${filename}" class="media-card-img" loading="lazy" onerror="this.src='https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'">
           <span class="media-card-badge">${tag}</span>
         </div>
         <div class="media-card-info">

@@ -2,7 +2,7 @@
  * SambalKe Studio Manager — Global State & Shared Utility Functions
  */
 
-const VERCEL_BLOB_BASE = 'https://svmvajktxq5173vq.public.blob.vercel-storage.com';
+const VERCEL_BLOB_BASE = 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com';
 
 // Central State Object
 window.AdminState = {
@@ -73,7 +73,7 @@ window.AdminState = {
         village: "Barpali, Bargarh",
         craft: "Passapalli & Konark Double Ikat",
         experience: "34 Years on Loom",
-        photo: "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_tote_bag.jpg",
+        photo: "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/categories/cat_tote_bag.jpg",
         quote: "Our threads carry 800 years of Odisha history. Every pass of the shuttle is a prayer for beauty and endurance."
       },
       {
@@ -82,7 +82,7 @@ window.AdminState = {
         village: "Bhatli, Western Odisha",
         craft: "Natural Vegetable Dyeing & Bandha Kala",
         experience: "28 Years on Loom",
-        photo: "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_shoulder_bag.jpg",
+        photo: "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/categories/cat_shoulder_bag.jpg",
         quote: "We tie and dye every thread by hand before it touches the loom. No two bags are ever 100% identical."
       }
     ],

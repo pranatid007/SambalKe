@@ -41,7 +41,7 @@ async function syncDb() {
     // Check if it starts with images/
     if (val.startsWith('images/')) {
       replacedCount++;
-      return `https://svmvajktxq5173vq.public.blob.vercel-storage.com/${val}`;
+      return `https://6hfax9z8veommp0v.public.blob.vercel-storage.com/${val}`;
     }
 
     // Check if it's a dataUrl (base64)

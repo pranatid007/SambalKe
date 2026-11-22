@@ -25,7 +25,7 @@ function renderReelsTab() {
     return `
       <div class="reel-admin-card" data-reel-id="${r.id}">
         <div class="reel-card-preview-wrap">
-          <img src="${r.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="${r.title}" class="reel-card-img" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
+          <img src="${r.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="${r.title}" class="reel-card-img" onerror="this.src='https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'">
           <span class="reel-badge-pill">${r.badge || 'Featured'}</span>
           <span class="reel-stats-pill">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -95,7 +95,7 @@ function openReelModal(reelId = null) {
 
   const preview = document.getElementById('reelCoverPreview');
   if (preview) {
-    preview.src = existing && existing.image ? existing.image : 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+    preview.src = existing && existing.image ? existing.image : 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
   }
 
   modal.classList.add('active');
@@ -146,7 +146,7 @@ function saveReelFromModal() {
   const sound = document.getElementById('editReelSound')?.value.trim() || 'SambalKe Original • Artisan Loom Beats';
   const quote = document.getElementById('editReelQuote')?.value.trim() || '';
   const caption = document.getElementById('editReelCaption')?.value.trim() || '';
-  const image = document.getElementById('editReelImage')?.value.trim() || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+  const image = document.getElementById('editReelImage')?.value.trim() || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
 
   if (activeEditingReelId) {
     // Update existing
