@@ -322,66 +322,8 @@ function selectProduct(item) {
   renderProductSelectDropdowns();
 }
 
-// Render Top Right Product Select Dropdowns (Syncs Top Nav and Editor Header selectors)
-function renderProductSelectDropdowns() {
-  const topSelect = document.getElementById('topProductSelect');
-  const navSelect = document.getElementById('navProductSelect');
-  if (!topSelect && !navSelect) return;
-
-  const luxeItems = printsList.filter(p => p.tier === 'luxe');
-  const premiumItems = printsList.filter(p => p.tier === 'premium');
-  const otherItems = otherProductsList;
-
-  function buildOptionsHtml() {
-    let html = '';
-    if (luxeItems.length > 0) {
-      html += `<optgroup label="✨ Luxe (${luxeItems.length})">`;
-      luxeItems.forEach(p => {
-        const highlightMark = p.isHighlighted ? ' ⭐ [HIGHLIGHTED]' : '';
-        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${highlightMark}</option>`;
-      });
-      html += `</optgroup>`;
-    }
-    if (premiumItems.length > 0) {
-      html += `<optgroup label="🌿 Premium (${premiumItems.length})">`;
-      premiumItems.forEach(p => {
-        const highlightMark = p.isHighlighted ? ' ⭐ [HIGHLIGHTED]' : '';
-        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${highlightMark}</option>`;
-      });
-      html += `</optgroup>`;
-    }
-    if (otherItems.length > 0) {
-      html += `<optgroup label="👜 Other Lines (${otherItems.length})">`;
-      otherItems.forEach(p => {
-        const highlightMark = p.isHighlighted ? ' ⭐ [HIGHLIGHTED]' : '';
-        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${highlightMark}</option>`;
-      });
-      html += `</optgroup>`;
-    }
-    return html;
-  }
-
-  const optionsHtml = buildOptionsHtml();
-  if (topSelect) {
-    topSelect.innerHTML = optionsHtml;
-    if (activeItem) topSelect.value = activeItem.id;
-  }
-  if (navSelect) {
-    navSelect.innerHTML = `<option value="" disabled>⇄ Change Product...</option>` + optionsHtml;
-    if (activeItem) navSelect.value = activeItem.id;
-  }
-}
-
-// Handle switching product from top dropdown
-function handleProductSelectFromDropdown(productId) {
-  if (!productId) return;
-  const allItems = [...printsList, ...otherProductsList];
-  const item = allItems.find(p => p.id === productId);
-  if (item) {
-    selectProduct(item);
-    showToast(`✓ Switched to "${item.name}"`);
-  }
-}
+function renderProductSelectDropdowns() {}
+function handleProductSelectFromDropdown() {}
 
 // Toggle Highlight on Page Status (Only ONE product can be true at a time across the entire catalogue)
 function toggleHighlightStatus(isHighlight) {
@@ -415,9 +357,6 @@ function toggleHighlightStatus(isHighlight) {
   updateHighlightStatusLabel(isHighlight);
   renderSidebarList();
   renderProductSelectDropdowns();
-  if (document.getElementById('productPickerModal')?.classList.contains('active')) {
-    renderModalProductList();
-  }
   saveAllChanges();
 }
 
@@ -480,9 +419,6 @@ function setProductAsHighlight(productId) {
 
   renderSidebarList();
   renderProductSelectDropdowns();
-  if (document.getElementById('productPickerModal')?.classList.contains('active')) {
-    renderModalProductList();
-  }
   saveAllChanges();
 
   const item = allItems.find(p => p.id === productId);
@@ -510,9 +446,6 @@ function toggleActiveStatus(isActive) {
   updateLivePreview(activeItem);
   renderSidebarList();
   renderProductSelectDropdowns();
-  if (document.getElementById('productPickerModal')?.classList.contains('active')) {
-    renderModalProductList();
-  }
   updateMetrics();
   saveAllChanges();
   showToast(isActive ? `✓ "${activeItem.name}" is now Active (Visible)!` : `✓ "${activeItem.name}" is now Inactive (Hidden)!`);
@@ -1132,139 +1065,4 @@ function setupEventListeners() {
   });
 }
 
-// Product Picker Modal Handlers
-let modalActiveFilter = 'all';
 
-function openProductPickerModal() {
-  modalActiveFilter = 'all';
-  const searchInput = document.getElementById('modalProductSearch');
-  if (searchInput) searchInput.value = '';
-
-  const allCount = printsList.length + otherProductsList.length;
-  const countEl = document.getElementById('modalCountAll');
-  if (countEl) countEl.textContent = allCount;
-
-  document.querySelectorAll('[data-modal-filter]').forEach(b => {
-    b.classList.toggle('active', b.getAttribute('data-modal-filter') === 'all');
-  });
-
-  renderModalProductList();
-  const modal = document.getElementById('productPickerModal');
-  if (modal) modal.classList.add('active');
-}
-
-function closeProductPickerModal() {
-  const modal = document.getElementById('productPickerModal');
-  if (modal) modal.classList.remove('active');
-}
-
-function setModalFilter(filter) {
-  modalActiveFilter = filter;
-  document.querySelectorAll('[data-modal-filter]').forEach(b => {
-    b.classList.toggle('active', b.getAttribute('data-modal-filter') === filter);
-  });
-  renderModalProductList();
-}
-
-function selectProductFromModal(productId) {
-  const allItems = [...printsList, ...otherProductsList];
-  const item = allItems.find(p => p.id === productId);
-  if (item) {
-    selectProduct(item);
-    closeProductPickerModal();
-    showToast(`✓ Switched to "${item.name}"`);
-  }
-}
-
-function renderModalProductList() {
-  const tbody = document.getElementById('modalProductTableBody');
-  if (!tbody) return;
-
-  const searchVal = (document.getElementById('modalProductSearch')?.value || '').toLowerCase().trim();
-  let items = [...printsList, ...otherProductsList];
-
-  // Category filter
-  if (modalActiveFilter === 'active') {
-    items = items.filter(p => p.isActive !== false);
-  } else if (modalActiveFilter === 'inactive') {
-    items = items.filter(p => p.isActive === false);
-  } else if (modalActiveFilter === 'luxe') {
-    items = items.filter(p => p.tier === 'luxe');
-  } else if (modalActiveFilter === 'premium') {
-    items = items.filter(p => p.tier === 'premium');
-  } else if (modalActiveFilter === 'other') {
-    items = otherProductsList;
-  }
-
-  // Search filter
-  if (searchVal) {
-    items = items.filter(p => 
-      (p.name && p.name.toLowerCase().includes(searchVal)) ||
-      (p.id && p.id.toLowerCase().includes(searchVal)) ||
-      (p.motif && p.motif.toLowerCase().includes(searchVal)) ||
-      (p.desc && p.desc.toLowerCase().includes(searchVal))
-    );
-  }
-
-  const countLabel = document.getElementById('modalProductCountLabel');
-  if (countLabel) {
-    countLabel.textContent = `Showing ${items.length} of ${printsList.length + otherProductsList.length} products`;
-  }
-
-  if (items.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: var(--admin-text-muted);">No products match your search or filter.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = items.map(item => {
-    const isSelected = activeItem && activeItem.id === item.id;
-    const isInactive = item.isActive === false;
-    const isHighlighted = item.isHighlighted === true;
-    const thumbSrc = item.image || 'images/brand_logo.jpg';
-    const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
-    const tierLabel = item.tier === 'luxe' ? '✨ Luxe' : (item.tier === 'premium' ? '🌿 Premium' : '👜 Other');
-
-    return `
-      <tr class="modal-product-row ${isSelected ? 'row-selected' : ''}" style="border-bottom: 1px solid #EAE4D8; ${isSelected ? 'background: #FAF2E3;' : ''}">
-        <td style="padding: 0.65rem 0.85rem; cursor: pointer;" onclick="selectProductFromModal('${item.id}')">
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <img src="${thumbSrc}" alt="${item.name}" style="width: 38px; height: 38px; border-radius: 6px; object-fit: cover; border: 1px solid #D6C7B2; flex-shrink: 0;" onerror="this.src='images/brand_logo.jpg'">
-            <div>
-              <div style="font-weight: 700; color: #2C2825; display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem;">
-                ${item.name}
-                ${isSelected ? '<span style="font-size: 0.65rem; background: #DCFCE7; color: #166534; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700; border: 1px solid #86EFAC;">CURRENT</span>' : ''}
-                ${isHighlighted ? '<span style="font-size: 0.65rem; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700;">⭐ HIGHLIGHTED</span>' : ''}
-              </div>
-              <div style="font-size: 0.75rem; color: #78716C;">${item.motif || item.id}</div>
-            </div>
-          </div>
-        </td>
-        <td style="padding: 0.65rem 0.85rem;">
-          <span class="tier-pill ${tierClass}">${tierLabel}</span>
-        </td>
-        <td style="padding: 0.65rem 0.85rem; font-weight: 700; color: var(--admin-primary); white-space: nowrap;">
-          ₹${(item.price || 0).toLocaleString('en-IN')}
-          ${item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.75rem; margin-left: 0.15rem;">⚡</span>' : ''}
-        </td>
-        <td style="padding: 0.65rem 0.85rem; text-align: center; white-space: nowrap;">
-          ${isHighlighted
-            ? '<span style="font-size: 0.75rem; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; padding: 0.25rem 0.6rem; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">⭐ Highlighted</span>'
-            : `<button type="button" class="admin-btn admin-btn-outline" style="padding: 0.2rem 0.55rem; font-size: 0.75rem; background: #FFF;" onclick="event.stopPropagation(); setProductAsHighlight('${item.id}')">⭐ Set Highlight</button>`}
-        </td>
-        <td style="padding: 0.65rem 0.85rem; text-align: right; white-space: nowrap;">
-          ${isSelected 
-            ? '<span style="color: #166534; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.25rem;">✓ Editing</span>' 
-            : `<button type="button" class="admin-btn admin-btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.78rem; background: #FFF;" onclick="selectProductFromModal('${item.id}')">Select →</button>`}
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
-
-// Window click to close modals when clicking backdrop
-window.addEventListener('click', (e) => {
-  const pickerModal = document.getElementById('productPickerModal');
-  if (pickerModal && e.target === pickerModal) {
-    closeProductPickerModal();
-  }
-});
