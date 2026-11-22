@@ -71,11 +71,6 @@
         Export data.js
       </button>
 
-      <button class="admin-btn admin-btn-primary" onclick="saveAllChanges()" title="Save changes directly to browser local storage">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Save Changes
-      </button>
-
       <button class="admin-btn admin-btn-danger" onclick="adminLogout()" title="Lock dashboard and log out">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Logout
@@ -371,12 +366,9 @@
               </div>
             </div>
 
-            <div style="margin-top: 1.5rem; text-align: center;">
-              <button class="admin-btn admin-btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem 1rem;" onclick="saveAllChanges()">
-                Save All Changes 💾
-              </button>
-              <p style="font-size: 0.78rem; color: var(--admin-text-muted); margin-top: 0.5rem;">
-                Saved changes sync immediately to your live web storefront.
+            <div style="margin-top: 1rem; text-align: center;">
+              <p style="font-size: 0.78rem; color: var(--admin-text-muted);">
+                ⚡ All edits auto-save immediately to your cloud database &amp; storefront.
               </p>
             </div>
           </div>
@@ -491,7 +483,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="data.js?v=3.3"></script>
-  <script src="admin.js?v=3.3"></script>
+  <script src="data.js?v=3.4"></script>
+  <script src="admin.js?v=3.4"></script>
 </body>
 </html>
