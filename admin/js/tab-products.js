@@ -106,11 +106,11 @@ function renderSidebarList() {
     const editionName = tierInfo ? tierInfo.name : (item.tier === 'other' ? 'Other Line' : 'Line');
     const editionEmoji = tierInfo ? (tierInfo.emoji || '') : (item.tier === 'other' ? '👜' : '');
     const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
-    const thumbSrc = item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+    const thumbSrc = item.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
     const overrideIndicator = item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.72rem; margin-left: 0.2rem;">⚡</span>' : '';
 
     li.innerHTML = `
-      <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
+      <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'">
       <div class="item-info">
         <div class="item-title">
           <span>${item.name}</span>
@@ -313,8 +313,8 @@ function populateForm(item) {
   // Dropzone previews
   const mainPrev = document.getElementById('mainImgPreview');
   const swatchPrev = document.getElementById('swatchImgPreview');
-  if (mainPrev) mainPrev.src = item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
-  if (swatchPrev) swatchPrev.src = item.swatch || item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+  if (mainPrev) mainPrev.src = item.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
+  if (swatchPrev) swatchPrev.src = item.swatch || item.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
 
   // Status indicators
   updateActiveStatusLabel(item.isActive !== false);
@@ -390,8 +390,8 @@ function updateLivePreview(item) {
   const fabric = document.getElementById('previewFabric');
   const origin = document.getElementById('previewOrigin');
 
-  if (bagImg) bagImg.src = item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
-  if (swatchImg) swatchImg.src = item.swatch || item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+  if (bagImg) bagImg.src = item.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
+  if (swatchImg) swatchImg.src = item.swatch || item.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
   if (title) title.textContent = item.name || 'Product Title';
 
   const tierInfo = window.AdminState.editionPricing[item.tier];
@@ -573,8 +573,8 @@ function confirmAddNewProduct() {
     price,
     originalPrice,
     badge,
-    image: 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg',
-    swatch: 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg',
+    image: 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg',
+    swatch: 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg',
     shortDesc: `Exquisite handcrafted ${name} weave`,
     description: `Handcrafted with meticulous dedication by master artisans in Odisha.`,
     motif: name,
