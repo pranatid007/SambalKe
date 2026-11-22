@@ -872,20 +872,51 @@ function updateLivePreview(item) {
   document.getElementById('previewOrigin').textContent = item.origin || 'Master Weavers of Bargarh, Odisha';
 }
 
-// File Upload Handler (Streams to Storage and saves URL in Database)
-async function handleFileUpload(input, targetFieldId, previewImgId) {
+// Drag and Drop & File Upload Handlers (Streams to Vercel Blob CDN)
+function handleDragOver(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  e.currentTarget.classList.add('dragover');
+}
+
+function handleDragLeave(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  e.currentTarget.classList.remove('dragover');
+}
+
+function handleFileDrop(e, targetFieldId, previewImgId, dropzoneId) {
+  e.preventDefault();
+  e.stopPropagation();
+  const dropzone = dropzoneId ? document.getElementById(dropzoneId) : e.currentTarget;
+  if (dropzone) dropzone.classList.remove('dragover');
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+    processImageFile(e.dataTransfer.files[0], targetFieldId, previewImgId, dropzoneId);
+  }
+}
+
+function handleFileUpload(input, targetFieldId, previewImgId, dropzoneId) {
   if (!input.files || !input.files[0]) return;
-  const file = input.files[0];
+  processImageFile(input.files[0], targetFieldId, previewImgId, dropzoneId);
+  input.value = '';
+}
+
+async function processImageFile(file, targetFieldId, previewImgId, dropzoneId) {
+  if (!file) return;
+
+  const dropzone = dropzoneId ? document.getElementById(dropzoneId) : null;
+  if (dropzone) dropzone.classList.add('dropzone-uploading');
 
   // 1. Instant local image preview
   const reader = new FileReader();
   reader.onload = function(e) {
-    document.getElementById(previewImgId).src = e.target.result;
+    const previewEl = document.getElementById(previewImgId);
+    if (previewEl) previewEl.src = e.target.result;
   };
   reader.readAsDataURL(file);
 
-  // 2. Stream to cloud storage via /api/upload
-  showToast(`Uploading ${file.name}...`);
+  // 2. Stream to Vercel Blob via /api/upload
+  showToast(`Uploading ${file.name} to Vercel Blob CDN...`);
   const creds = getAdminCredentials();
 
   try {
@@ -905,21 +936,23 @@ async function handleFileUpload(input, targetFieldId, previewImgId) {
         document.getElementById(previewImgId).src = result.url;
         handleFormChange();
         await saveAllChanges(); // Immediately save new image URL to database!
-        showToast(`✓ Image saved! All customers can see now.`);
+        showToast(`✓ Image uploaded to Vercel Blob CDN & saved!`);
+        if (dropzone) dropzone.classList.remove('dropzone-uploading');
         return;
       }
     }
   } catch (err) {
-    console.warn("Cloud storage upload endpoint not reachable, saving local dataUrl", err);
+    console.warn("Cloud storage upload endpoint error, saving local dataUrl", err);
   }
 
-  // Fallback if running offline / without storage token
+  // Fallback if running offline / error
   reader.onload = async function(e) {
     document.getElementById(targetFieldId).value = e.target.result;
     document.getElementById(previewImgId).src = e.target.result;
     handleFormChange();
-    await saveAllChanges(); // Save to database and local cache
-    showToast(`✓ Image saved! All customers can see now.`);
+    await saveAllChanges();
+    showToast(`✓ Image loaded: ${file.name}`);
+    if (dropzone) dropzone.classList.remove('dropzone-uploading');
   };
   reader.readAsDataURL(file);
 }
