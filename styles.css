@@ -3011,6 +3011,13 @@ button {
   z-index: 3;
 }
 
+.swatch-circle.is-highlighted-bag:not(.active) {
+  box-shadow: 0 0 0 2px #F59E0B;
+}
+.swatch-circle.is-highlighted-bag.active {
+  box-shadow: 0 0 0 2px #FFF, 0 0 0 4px #F59E0B;
+}
+
 /* Mini Card Swatches (on Grid Products) */
 .card-swatches-row {
   display: flex;

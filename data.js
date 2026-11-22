@@ -142,6 +142,7 @@ const PRINTS_DATA = [
     "id": "luxe-crimson-passapalli",
     "name": "Crimson Passapalli",
     "tier": "luxe",
+    "isHighlighted": true,
     "price": 2990,
     "originalPrice": 3590,
     "image": "images/products/luxe_crimson_passapalli.jpg",

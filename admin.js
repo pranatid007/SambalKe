@@ -149,6 +149,12 @@ async function loadCatalogueData() {
     otherProductsList = JSON.parse(JSON.stringify(typeof OTHER_PRODUCTS_DATA !== 'undefined' ? OTHER_PRODUCTS_DATA : []));
   }
 
+  // Guarantee single highlighted product by default if none set yet
+  if (![...printsList, ...otherProductsList].some(p => p.isHighlighted === true) && printsList.length > 0) {
+    const defaultHighlight = printsList.find(p => p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') || printsList[0];
+    if (defaultHighlight) defaultHighlight.isHighlighted = true;
+  }
+
   // Asynchronously fetch live catalogue from Neon Postgres API (cache-busted)
   try {
     const resp = await fetch(`/api/products?t=${Date.now()}`);
@@ -176,6 +182,10 @@ async function loadCatalogueData() {
       updateDbBadge('connected', 'Cloud DB: Connected & Synced');
 
       if (updated) {
+        if (![...printsList, ...otherProductsList].some(p => p.isHighlighted === true) && printsList.length > 0) {
+          const defaultHighlight = printsList.find(p => p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') || printsList[0];
+          if (defaultHighlight) defaultHighlight.isHighlighted = true;
+        }
         renderSidebarList();
         if (activeItem) {
           const fresh = printsList.find(p => p.id === activeItem.id) || otherProductsList.find(p => p.id === activeItem.id);
@@ -277,6 +287,7 @@ function renderSidebarList() {
     const li = document.createElement('li');
     const isInactive = item.isActive === false;
     const isSelected = activeItem && activeItem.id === item.id;
+    const isHighlighted = item.isHighlighted === true;
     li.className = `product-list-item ${isSelected ? 'active' : ''} ${isInactive ? 'is-inactive' : ''}`;
     li.onclick = () => selectProduct(item);
 
@@ -284,15 +295,12 @@ function renderSidebarList() {
     const editionName = item.tier === 'luxe' ? 'Luxe' : (item.tier === 'premium' ? 'Premium' : 'Line');
     const thumbSrc = item.image || 'images/brand_logo.jpg';
     const overrideIndicator = item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.72rem; margin-left: 0.2rem;">⚡</span>' : '';
-    const inactiveBadge = isInactive ? '<span style="font-size: 0.65rem; background: #FEE2E2; color: #DC2626; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700; margin-left: 0.35rem; letter-spacing: 0.02em;">INACTIVE</span>' : '';
+    const highlightBadge = isHighlighted ? '<span class="highlight-badge">⭐ HIGHLIGHTED</span>' : '';
 
     li.innerHTML = `
-      <label class="list-item-check-wrap" title="${isInactive ? 'Mark as Active (Visible)' : 'Mark as Inactive (Hidden)'}" onclick="event.stopPropagation();">
-        <input type="checkbox" ${!isInactive ? 'checked' : ''} onchange="toggleItemActiveFromList('${item.id}', this.checked)" style="width: 16px; height: 16px; cursor: pointer; accent-color: #10B981;">
-      </label>
       <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='images/brand_logo.jpg'">
       <div class="item-info">
-        <div class="item-title">${item.name}${inactiveBadge}</div>
+        <div class="item-title">${item.name}${highlightBadge}</div>
         <div class="item-meta">
           <span class="item-price">₹${(item.price || 0).toLocaleString('en-IN')}${overrideIndicator}</span>
           <span class="tier-pill ${tierClass}">${editionName}</span>
@@ -327,27 +335,24 @@ function renderProductSelectDropdowns() {
     if (luxeItems.length > 0) {
       html += `<optgroup label="✨ Luxe (${luxeItems.length})">`;
       luxeItems.forEach(p => {
-        const isInactive = p.isActive === false;
-        const status = isInactive ? ' • [HIDDEN]' : '';
-        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${status}</option>`;
+        const highlightMark = p.isHighlighted ? ' ⭐ [HIGHLIGHTED]' : '';
+        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${highlightMark}</option>`;
       });
       html += `</optgroup>`;
     }
     if (premiumItems.length > 0) {
       html += `<optgroup label="🌿 Premium (${premiumItems.length})">`;
       premiumItems.forEach(p => {
-        const isInactive = p.isActive === false;
-        const status = isInactive ? ' • [HIDDEN]' : '';
-        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${status}</option>`;
+        const highlightMark = p.isHighlighted ? ' ⭐ [HIGHLIGHTED]' : '';
+        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${highlightMark}</option>`;
       });
       html += `</optgroup>`;
     }
     if (otherItems.length > 0) {
       html += `<optgroup label="👜 Other Lines (${otherItems.length})">`;
       otherItems.forEach(p => {
-        const isInactive = p.isActive === false;
-        const status = isInactive ? ' • [HIDDEN]' : '';
-        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${status}</option>`;
+        const highlightMark = p.isHighlighted ? ' ⭐ [HIGHLIGHTED]' : '';
+        html += `<option value="${p.id}">${p.name} (₹${(p.price || 0).toLocaleString('en-IN')})${highlightMark}</option>`;
       });
       html += `</optgroup>`;
     }
@@ -376,20 +381,83 @@ function handleProductSelectFromDropdown(productId) {
   }
 }
 
-// Toggle product Active / Inactive directly from any list (sidebar or modal)
-function toggleItemActiveFromList(productId, isChecked) {
+// Toggle Highlight on Page Status (Only ONE product can be true at a time across the entire catalogue)
+function toggleHighlightStatus(isHighlight) {
+  if (!activeItem) return;
+
   const allItems = [...printsList, ...otherProductsList];
-  const item = allItems.find(p => p.id === productId);
-  if (!item) return;
 
-  item.isActive = isChecked;
+  if (isHighlight) {
+    // Un-highlight every other product in the entire catalogue (enforcing single highlight)
+    allItems.forEach(p => {
+      if (p.id !== activeItem.id) {
+        delete p.isHighlighted;
+      }
+    });
+    activeItem.isHighlighted = true;
+    showToast(`✓ "${activeItem.name}" is now Highlighted on the storefront page!`);
+  } else {
+    delete activeItem.isHighlighted;
+    showToast(`"${activeItem.name}" is no longer highlighted.`);
+  }
 
-  // If this item is currently loaded in the editor, update editor toggle and label
-  if (activeItem && activeItem.id === item.id) {
-    const editActive = document.getElementById('editActive');
-    if (editActive) editActive.checked = isChecked;
-    updateActiveStatusLabel(isChecked);
-    updateLivePreview(activeItem);
+  updateHighlightStatusLabel(isHighlight);
+  renderSidebarList();
+  renderProductSelectDropdowns();
+  if (document.getElementById('productPickerModal')?.classList.contains('active')) {
+    renderModalProductList();
+  }
+  saveAllChanges();
+}
+
+// Update Highlight Status Checkboxes & Labels
+function updateHighlightStatusLabel(isHighlighted) {
+  const labelEl = document.getElementById('highlightStatusLabel');
+  const checkTop = document.getElementById('editHighlight');
+  const checkForm = document.getElementById('editHighlightForm');
+
+  if (checkTop) checkTop.checked = !!isHighlighted;
+  if (checkForm) checkForm.checked = !!isHighlighted;
+
+  if (labelEl) {
+    if (isHighlighted) {
+      labelEl.textContent = '⭐ Highlighted on page';
+      labelEl.style.color = '#92400E';
+    } else {
+      labelEl.textContent = 'Highlight on page';
+      labelEl.style.color = '#78716C';
+    }
+  }
+
+  const callout = document.getElementById('highlightCallout');
+  if (callout) {
+    if (isHighlighted) {
+      callout.style.background = '#FEF3C7';
+      callout.style.borderColor = '#F59E0B';
+    } else {
+      callout.style.background = '#FAF7F2';
+      callout.style.borderColor = '#E7DFC6';
+    }
+  }
+}
+
+// Set Specific Product as the Single Highlighted Product (e.g. from modal list)
+function setProductAsHighlight(productId) {
+  const allItems = [...printsList, ...otherProductsList];
+  allItems.forEach(p => {
+    if (p.id === productId) {
+      p.isHighlighted = true;
+    } else {
+      delete p.isHighlighted;
+    }
+  });
+
+  if (activeItem && activeItem.id === productId) {
+    activeItem.isHighlighted = true;
+    updateHighlightStatusLabel(true);
+  } else if (activeItem) {
+    delete activeItem.isHighlighted;
+    updateHighlightStatusLabel(false);
   }
 
   renderSidebarList();
@@ -397,9 +465,10 @@ function toggleItemActiveFromList(productId, isChecked) {
   if (document.getElementById('productPickerModal')?.classList.contains('active')) {
     renderModalProductList();
   }
-  updateMetrics();
   saveAllChanges();
-  showToast(isChecked ? `✓ "${item.name}" marked Active (Visible)!` : `✓ "${item.name}" marked Inactive (Hidden)!`);
+
+  const item = allItems.find(p => p.id === productId);
+  showToast(`✓ "${item ? item.name : productId}" is now Highlighted on page!`);
 }
 
 // Update Active Status Label in Editor Header
@@ -554,11 +623,9 @@ function populateForm(item) {
   document.getElementById('editShortDesc').value = item.desc || '';
   document.getElementById('editDescription').value = item.description || '';
 
-  // Active Checkbox
-  const isActive = item.isActive !== false;
-  const activeCheckbox = document.getElementById('editActive');
-  if (activeCheckbox) activeCheckbox.checked = isActive;
-  updateActiveStatusLabel(isActive);
+  // Highlight on Page Status
+  const isHighlighted = item.isHighlighted === true;
+  updateHighlightStatusLabel(isHighlighted);
 
   // Images
   document.getElementById('editImage').value = item.image || '';
@@ -1127,23 +1194,21 @@ function renderModalProductList() {
   tbody.innerHTML = items.map(item => {
     const isSelected = activeItem && activeItem.id === item.id;
     const isInactive = item.isActive === false;
+    const isHighlighted = item.isHighlighted === true;
     const thumbSrc = item.image || 'images/brand_logo.jpg';
     const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
     const tierLabel = item.tier === 'luxe' ? '✨ Luxe' : (item.tier === 'premium' ? '🌿 Premium' : '👜 Other');
 
     return `
       <tr class="modal-product-row ${isSelected ? 'row-selected' : ''}" style="border-bottom: 1px solid #EAE4D8; ${isSelected ? 'background: #FAF2E3;' : ''}">
-        <td style="padding: 0.65rem 0.85rem; text-align: center;">
-          <input type="checkbox" ${!isInactive ? 'checked' : ''} onchange="toggleItemActiveFromList('${item.id}', this.checked)" title="Mark listing Active or Inactive" style="width: 17px; height: 17px; cursor: pointer; accent-color: #10B981;">
-        </td>
         <td style="padding: 0.65rem 0.85rem; cursor: pointer;" onclick="selectProductFromModal('${item.id}')">
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             <img src="${thumbSrc}" alt="${item.name}" style="width: 38px; height: 38px; border-radius: 6px; object-fit: cover; border: 1px solid #D6C7B2; flex-shrink: 0;" onerror="this.src='images/brand_logo.jpg'">
             <div>
               <div style="font-weight: 700; color: #2C2825; display: flex; align-items: center; gap: 0.4rem; font-size: 0.88rem;">
                 ${item.name}
-                ${isSelected ? '<span style="font-size: 0.65rem; background: #DCFCE7; color: #166534; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700; border: 1px solid #86EFAC;">CURRENT ACTIVE</span>' : ''}
-                ${isInactive ? '<span style="font-size: 0.65rem; background: #FEE2E2; color: #DC2626; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700;">INACTIVE</span>' : ''}
+                ${isSelected ? '<span style="font-size: 0.65rem; background: #DCFCE7; color: #166534; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700; border: 1px solid #86EFAC;">CURRENT</span>' : ''}
+                ${isHighlighted ? '<span style="font-size: 0.65rem; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 700;">⭐ HIGHLIGHTED</span>' : ''}
               </div>
               <div style="font-size: 0.75rem; color: #78716C;">${item.motif || item.id}</div>
             </div>
@@ -1156,9 +1221,14 @@ function renderModalProductList() {
           ₹${(item.price || 0).toLocaleString('en-IN')}
           ${item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.75rem; margin-left: 0.15rem;">⚡</span>' : ''}
         </td>
+        <td style="padding: 0.65rem 0.85rem; text-align: center; white-space: nowrap;">
+          ${isHighlighted
+            ? '<span style="font-size: 0.75rem; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; padding: 0.25rem 0.6rem; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">⭐ Highlighted</span>'
+            : `<button type="button" class="admin-btn admin-btn-outline" style="padding: 0.2rem 0.55rem; font-size: 0.75rem; background: #FFF;" onclick="event.stopPropagation(); setProductAsHighlight('${item.id}')">⭐ Set Highlight</button>`}
+        </td>
         <td style="padding: 0.65rem 0.85rem; text-align: right; white-space: nowrap;">
           ${isSelected 
-            ? '<span style="color: #166534; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.25rem;">✓ Selected</span>' 
+            ? '<span style="color: #166534; font-weight: 700; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.25rem;">✓ Editing</span>' 
             : `<button type="button" class="admin-btn admin-btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.78rem; background: #FFF;" onclick="selectProductFromModal('${item.id}')">Select →</button>`}
         </td>
       </tr>

@@ -531,11 +531,11 @@ function attachHoverZoom(container, img, zoomScale = 2.2) {
 function updateHeroFeaturedCard() {
   if (typeof PRINTS_DATA === 'undefined' || PRINTS_DATA.length === 0) return;
 
-  // Find Crimson Passapalli, or if inactive, find the first active Luxe print, or first active print
-  let heroBag = PRINTS_DATA.find(p => (p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') && p.isActive !== false);
-  if (!heroBag) {
-    heroBag = PRINTS_DATA.find(p => p.tier === 'luxe' && p.isActive !== false) || PRINTS_DATA.find(p => p.isActive !== false);
-  }
+  // 1. Prioritize whichever product has isHighlighted === true set from admin
+  let heroBag = PRINTS_DATA.find(p => p.isHighlighted === true && p.isActive !== false)
+             || PRINTS_DATA.find(p => (p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') && p.isActive !== false)
+             || PRINTS_DATA.find(p => p.tier === 'luxe' && p.isActive !== false) 
+             || PRINTS_DATA.find(p => p.isActive !== false);
   if (!heroBag) return;
 
   const heroImg = document.getElementById('heroFeaturedImg');
@@ -575,7 +575,9 @@ function renderHeroImagePrice() {
 // ==========================================================================
 // Lululemon-Style Interactive Bag Studio
 // ==========================================================================
-let activeLuluPrint = (typeof PRINTS_DATA !== 'undefined' && PRINTS_DATA.length > 0) ? (PRINTS_DATA.find(p => p.isActive !== false) || PRINTS_DATA[0]) : null;
+let activeLuluPrint = (typeof PRINTS_DATA !== 'undefined' && PRINTS_DATA.length > 0) 
+  ? (PRINTS_DATA.find(p => p.isHighlighted === true && p.isActive !== false) || PRINTS_DATA.find(p => p.isActive !== false) || PRINTS_DATA[0]) 
+  : null;
 let activeLuluFilterTier = 'all';
 
 function initLuluShowcase() {
@@ -586,7 +588,9 @@ function initLuluShowcase() {
   if (!container || typeof PRINTS_DATA === 'undefined') return;
 
   const currentId = activeLuluPrint?.id;
+  const highlighted = PRINTS_DATA.find(p => p.isHighlighted === true && p.isActive !== false);
   activeLuluPrint = (currentId && PRINTS_DATA.find(p => p.id === currentId && p.isActive !== false))
+                 || highlighted
                  || PRINTS_DATA.find(p => p.isActive !== false)
                  || PRINTS_DATA[0];
 
@@ -607,11 +611,13 @@ function initLuluShowcase() {
 
   container.innerHTML = filteredPrints.map(p => {
     const isActive = activeLuluPrint && p.id === activeLuluPrint.id;
+    const isHighlighted = p.isHighlighted === true;
     const tierLabel = p.tier === 'luxe' ? 'Luxe • ' + formatPrice(p.price) : 'Premium • ' + formatPrice(p.price);
+    const highlightNote = isHighlighted ? ' ⭐ (Highlighted on Page)' : '';
     return `
-      <button class="swatch-circle ${isActive ? 'active' : ''}" 
+      <button class="swatch-circle ${isActive ? 'active' : ''} ${isHighlighted ? 'is-highlighted-bag' : ''}" 
               style="background-image: url('${p.swatch}')" 
-              title="${p.name} (${tierLabel})"
+              title="${p.name}${highlightNote} (${tierLabel})"
               onclick="selectLuluPrint('${p.id}')"
               data-id="${p.id}"
               aria-label="${p.name}">

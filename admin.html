@@ -170,13 +170,10 @@
             </button>
           </div>
 
-          <!-- Active / Inactive Listing Toggle Checkbox -->
-          <label class="active-toggle-pill" for="editActive" style="display: flex; align-items: center; gap: 0.55rem; background: #FFF; padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid #D6C7B2; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; user-select: none;">
-            <span class="switch">
-              <input type="checkbox" id="editActive" checked onchange="toggleActiveStatus(this.checked)">
-              <span class="slider"></span>
-            </span>
-            <span id="activeStatusLabel" style="font-weight: 700; font-size: 0.8rem; color: #166534;">Active (Visible to Customers)</span>
+          <!-- Highlight on Page Checkbox (Only 1 product can be true at a time) -->
+          <label class="highlight-toggle-pill" for="editHighlight" style="display: flex; align-items: center; gap: 0.55rem; background: #FFFBEB; padding: 0.35rem 0.85rem; border-radius: 20px; border: 1.5px solid #FCD34D; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; user-select: none;" title="Feature this product as the primary highlighted item on the storefront">
+            <input type="checkbox" id="editHighlight" onchange="toggleHighlightStatus(this.checked)" style="width: 17px; height: 17px; accent-color: #D97706; cursor: pointer;">
+            <span id="highlightStatusLabel" style="font-weight: 700; font-size: 0.82rem; color: #92400E;">⭐ Highlight on page</span>
           </label>
 
           <button class="admin-btn admin-btn-danger" onclick="deleteActiveProduct()">
@@ -197,6 +194,15 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
               Basic Information & Pricing
             </h3>
+
+            <!-- Highlight on Page Box (Single Selection) -->
+            <div id="highlightCallout" style="background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 8px; padding: 0.65rem 0.95rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+              <label for="editHighlightForm" style="margin: 0; display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 700; color: #92400E; font-size: 0.88rem;">
+                <input type="checkbox" id="editHighlightForm" onchange="toggleHighlightStatus(this.checked)" style="width: 18px; height: 18px; accent-color: #D97706; cursor: pointer;">
+                <span>Highlight on page</span>
+              </label>
+              <span id="highlightHelpText" style="font-size: 0.78rem; color: #B45309; font-weight: 600;">Only 1 product can be highlighted at a time (featured in Hero &amp; Studio showcase)</span>
+            </div>
 
             <div class="form-grid-2">
               <div class="form-group">
@@ -562,11 +568,11 @@
           <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
             <thead style="background: #FAF7F2; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--admin-border);">
               <tr>
-                <th style="padding: 0.65rem 0.85rem; width: 90px; text-align: center;">Mark Active</th>
                 <th style="padding: 0.65rem 0.85rem;">Product / Weave</th>
                 <th style="padding: 0.65rem 0.85rem; width: 110px;">Category</th>
                 <th style="padding: 0.65rem 0.85rem; width: 105px;">Price</th>
-                <th style="padding: 0.65rem 0.85rem; width: 120px; text-align: right;">Action</th>
+                <th style="padding: 0.65rem 0.85rem; width: 160px; text-align: center;">Highlight on page</th>
+                <th style="padding: 0.65rem 0.85rem; width: 110px; text-align: right;">Action</th>
               </tr>
             </thead>
             <tbody id="modalProductTableBody">

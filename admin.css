@@ -772,15 +772,26 @@ textarea.form-control {
   background-color: #FAF2E3 !important;
 }
 
-.list-item-check-wrap {
-  display: flex;
-  align-items: center;
-  margin-right: 0.4rem;
-  cursor: pointer;
-  flex-shrink: 0;
+.highlight-toggle-pill {
+  transition: all 0.2s ease;
 }
-.list-item-check-wrap input[type="checkbox"] {
-  cursor: pointer;
+.highlight-toggle-pill:hover {
+  background: #FEF3C7 !important;
+  border-color: #F59E0B !important;
+}
+
+.highlight-badge {
+  font-size: 0.65rem;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  font-weight: 700;
+  margin-left: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
 }
 
 .quick-product-picker-bar {
