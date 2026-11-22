@@ -61,6 +61,11 @@
         <span id="cloudDbText">Checking Database...</span>
       </div>
 
+      <button class="admin-btn admin-btn-outline" onclick="openEditionPricingModal()" title="Edit tier names, emojis, taglines, and base pricing">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Tier &amp; Pricing Manager
+      </button>
+
       <a href="index.html" class="admin-btn admin-btn-outline" target="_blank" title="Open live customer storefront">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         View Storefront
@@ -89,9 +94,9 @@
       <span>Total Products:</span>
       <strong id="metricTotal">45</strong>
     </div>
-    <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage tiers & categories">
+    <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage tier names, taglines &amp; categories">
       <span>Total Category:</span>
-      <strong id="metricCategories">3</strong>
+      <strong id="metricCategories" style="color: #925C05; text-decoration: underline;">3 ⚙️ (Edit)</strong>
     </div>
   </div>
 
@@ -228,7 +233,12 @@
             </div>
 
             <div class="form-group">
-              <label for="editTier">Category / Line</label>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <label for="editTier" style="margin-bottom: 0; font-weight: 700;">Category / Line</label>
+                <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; height: auto; background: #FAF7F2;" onclick="openEditionPricingModal()" title="Edit tier names, emojis, taglines, and pricing">
+                  ✏️ Edit Tier Names &amp; Taglines
+                </button>
+              </div>
               <select id="editTier" class="form-control" onchange="onTierSelectChange(this.value)">
                 <option value="luxe" id="optLuxe">✨ Luxe (₹2,990)</option>
                 <option value="premium" id="optPremium">🌿 Premium (₹2,490)</option>
@@ -482,13 +492,13 @@
       </div>
       <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
         <button class="admin-btn admin-btn-outline" onclick="closeEditionPricingModal()">Close</button>
-        <button class="admin-btn admin-btn-primary" onclick="saveGlobalEditionPricing()">Save All Tier Pricing</button>
+        <button class="admin-btn admin-btn-primary" onclick="saveGlobalEditionPricing()">💾 Save All Tier Names, Taglines &amp; Pricing</button>
       </div>
     </div>
   </div>
 
   <!-- Scripts -->
-  <script src="data.js?v=2.3"></script>
-  <script src="admin.js?v=2.3"></script>
+  <script src="data.js?v=2.5"></script>
+  <script src="admin.js?v=2.5"></script>
 </body>
 </html>

@@ -257,9 +257,9 @@ function updateMetrics() {
         <span>Total Products:</span>
         <strong id="metricTotal">${total}</strong>
       </div>
-      <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage tiers & categories">
+      <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage tier names, taglines & base pricing">
         <span>Total Category:</span>
-        <strong id="metricCategories">${totalCategories}</strong>
+        <strong id="metricCategories" style="color: #925C05; text-decoration: underline;">${totalCategories} ⚙️ (Edit)</strong>
       </div>
     `;
   }
