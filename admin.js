@@ -416,7 +416,7 @@ function renderSidebarList() {
     const editionName = tierInfo ? tierInfo.name : (item.tier === 'other' ? 'Other Line' : 'Line');
     const editionEmoji = tierInfo ? (tierInfo.emoji || '') : (item.tier === 'other' ? '👜' : '');
     const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
-    const thumbSrc = item.image || 'images/brand_logo.jpg';
+    const thumbSrc = item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
     const overrideIndicator = item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.72rem; margin-left: 0.2rem;">⚡</span>' : '';
     const highlightBadge = isHighlighted ? '<span class="highlight-badge">⭐ HIGHLIGHTED</span>' : '';
     const customStyle = (tierInfo && item.tier !== 'luxe' && item.tier !== 'premium')
@@ -424,7 +424,7 @@ function renderSidebarList() {
       : '';
 
     li.innerHTML = `
-      <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='images/brand_logo.jpg'">
+      <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
       <div class="item-info">
         <div class="item-title">${item.name}${highlightBadge}</div>
         <div class="item-meta">
@@ -715,9 +715,9 @@ function populateForm(item) {
 
   // Images
   document.getElementById('editImage').value = item.image || '';
-  document.getElementById('mainImgPreview').src = item.image || 'images/brand_logo.jpg';
+  document.getElementById('mainImgPreview').src = item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
   document.getElementById('editSwatch').value = item.swatch || '';
-  document.getElementById('swatchImgPreview').src = item.swatch || item.image || 'images/brand_logo.jpg';
+  document.getElementById('swatchImgPreview').src = item.swatch || item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
 
   // Active Title Display
   document.getElementById('activeProductNameDisplay').textContent = item.name || 'Untitled Product';
@@ -770,8 +770,8 @@ function handleFormChange() {
   }
 
   // Update Image Previews
-  document.getElementById('mainImgPreview').src = activeItem.image || 'images/brand_logo.jpg';
-  document.getElementById('swatchImgPreview').src = activeItem.swatch || activeItem.image || 'images/brand_logo.jpg';
+  document.getElementById('mainImgPreview').src = activeItem.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+  document.getElementById('swatchImgPreview').src = activeItem.swatch || activeItem.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
 
   // Update Displays
   document.getElementById('activeProductNameDisplay').textContent = activeItem.name;
@@ -818,8 +818,8 @@ function updateLivePreview(item) {
     inactiveBanner.style.display = item.isActive === false ? 'block' : 'none';
   }
 
-  document.getElementById('previewBagImg').src = item.image || 'images/brand_logo.jpg';
-  document.getElementById('previewSwatchImg').src = item.swatch || item.image || 'images/brand_logo.jpg';
+  document.getElementById('previewBagImg').src = item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+  document.getElementById('previewSwatchImg').src = item.swatch || item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
   document.getElementById('previewTitle').textContent = item.name || 'Product Title';
   const previewTierInfo = editionPricing[item.tier];
   document.getElementById('previewBadge').textContent = item.badge || (previewTierInfo ? `${previewTierInfo.emoji || ''} ${previewTierInfo.name}`.trim() : 'Catalogue Line');
@@ -989,8 +989,8 @@ function confirmAddNewProduct() {
     category: categoryText,
     price: price,
     originalPrice: Math.round(price * 1.2),
-    image: "images/brand_logo.jpg",
-    swatch: "images/brand_logo.jpg",
+    image: "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg",
+    swatch: "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg",
     desc: `Handcrafted ${name} in authentic Sambalpuri handloom`,
     badge: badgeText,
     tag: badgeText,

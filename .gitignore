@@ -2,3 +2,7 @@
 Thumbs.db
 *.log
 node_modules/
+.vercel
+.env*
+images/
+scripts/blob-migration-map.json

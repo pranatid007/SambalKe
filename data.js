@@ -36,7 +36,7 @@ const REELS_DATA = [
     "tag": "Brand Intro",
     "caption": "From statement crescent hobos to everyday sling bags, from traditional prints to customised school bags — we’re bringing our love for Sambalpuri art into bags you can carry everywhere. Every print has a story. Every bag has a little piece of Odisha.",
     "sound": "SambalKe Original • Artisan Loom Beats",
-    "image": "images/product_1.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_1.jpg",
     "views": "14.2K",
     "likes": "1.8K",
     "badge": "Trending Reel"
@@ -48,7 +48,7 @@ const REELS_DATA = [
     "tag": "Workwear",
     "caption": "For the woman who walks into meetings with confidence, builds her own dreams, and loves a little individuality in everything she wears. Meet your new statement bag — Konark Chakra inspired by the rich history of Odisha textiles. Because tradition doesn't belong only at festivals. It deserves a place in your 9-to-5, too.",
     "sound": "Trending Corporate Chic • Aesthetic Vibe",
-    "image": "images/product_3.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_3.jpg",
     "views": "28.5K",
     "likes": "3.4K",
     "badge": "Viral"
@@ -60,7 +60,7 @@ const REELS_DATA = [
     "tag": "Heritage",
     "caption": "A little tradition, a little drama, a whole lot of colour! From the beautiful looms of Western Odisha to handbags that deserve the spotlight, SambalKe is all about carrying a piece of our heritage with style.",
     "sound": "Dilruba Dilnasheen • Handloom Remix",
-    "image": "images/product_4.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_4.jpg",
     "views": "19.8K",
     "likes": "2.6K",
     "badge": "Most Loved"
@@ -72,7 +72,7 @@ const REELS_DATA = [
     "tag": "Festive Bloom",
     "caption": "Gulaabi hai aankhein hamari... Jo judge kar rahein kyu nahi aa rahi order tumhari? Regal Bloom is made to be noticed. Crafted with pure Sambalpuri floral handloom weave.",
     "sound": "Gulabi Aankhen Acoustic Vibe",
-    "image": "images/product_2.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_2.jpg",
     "views": "22.1K",
     "likes": "2.9K",
     "badge": "Fan Favorite"
@@ -84,7 +84,7 @@ const REELS_DATA = [
     "tag": "Festive Special",
     "caption": "Our festive potlis bring a touch of tradition with a whole lot of SambalKe charm. Your festive look deserves its own little statement. Limited artisan pieces woven in pure Bandha.",
     "sound": "Festive Dhol & Shehnai Harmony",
-    "image": "images/product_5.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_5.jpg",
     "views": "16.4K",
     "likes": "2.1K",
     "badge": "Limited Edition"
@@ -96,7 +96,7 @@ const REELS_DATA = [
     "tag": "Bestseller",
     "caption": "The Hirak Arc is an architectural ode to Odisha's heritage. Hand-tied Bandha threads woven on wooden looms, transformed into a chic ergonomic luxury bag.",
     "sound": "Artisan Looms of Bargarh • Ambient",
-    "image": "images/product_6.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_6.jpg",
     "views": "31.0K",
     "likes": "4.2K",
     "badge": "Bestseller"
@@ -119,8 +119,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_chilika_migration.jpg",
-    "swatch": "images/swatches/swatch_luxe_chilika_migration.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_chilika_migration.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_chilika_migration.jpg",
     "desc": "Migratory waterbird & geometric bandha motifs in deep indigo",
     "badge": "Luxe Edition",
     "fabric": "Pure Mulberry Silk & Cotton Handloom",
@@ -131,11 +131,11 @@ const PRINTS_DATA = [
     "motif": "Chilika Waterbird & Geometric Bandha",
     "description": "Inspired by the winter flight of Siberian migratory birds over Chilika Lake. Intricately tie-dyed bandha threads rendered in deep ocean indigo and pure ivory.",
     "views": {
-      "studio": "images/products/luxe_chilika_migration.jpg",
-      "front": "images/products/views/luxe-chilika-migration_front.jpg",
-      "back": "images/products/views/luxe-chilika-migration_back.jpg",
-      "side": "images/products/views/luxe-chilika-migration_side.jpg",
-      "bottom": "images/products/views/luxe-chilika-migration_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_chilika_migration.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-chilika-migration_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-chilika-migration_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-chilika-migration_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-chilika-migration_bottom.jpg"
     }
   },
   {
@@ -145,8 +145,8 @@ const PRINTS_DATA = [
     "isHighlighted": true,
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_crimson_passapalli.jpg",
-    "swatch": "images/swatches/swatch_luxe_crimson_passapalli.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_crimson_passapalli.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_crimson_passapalli.jpg",
     "desc": "Classic heritage checkered royal red and ivory double ikat weave",
     "badge": "Luxe Edition",
     "fabric": "Double Ikat Silk-Cotton Bandha",
@@ -163,8 +163,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_espresso_passapalli.jpg",
-    "swatch": "images/swatches/swatch_luxe_espresso_passapalli.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_espresso_passapalli.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_espresso_passapalli.jpg",
     "desc": "Decadent deep coffee and cream checkered double ikat weave",
     "badge": "Luxe Edition",
     "fabric": "Double Ikat Silk-Cotton",
@@ -175,11 +175,11 @@ const PRINTS_DATA = [
     "motif": "Decadent Coffee & Cream Chessboard",
     "description": "Rich dark espresso coffee brown paired with creamy vanilla checkboards. A sophisticated, neutral statement bag that pairs effortlessly with modern minimalist wardrobes.",
     "views": {
-      "studio": "images/products/luxe_espresso_passapalli.jpg",
-      "front": "images/products/views/luxe-espresso-passapalli_front.jpg",
-      "back": "images/products/views/luxe-espresso-passapalli_back.jpg",
-      "side": "images/products/views/luxe-espresso-passapalli_side.jpg",
-      "bottom": "images/products/views/luxe-espresso-passapalli_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_espresso_passapalli.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-espresso-passapalli_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-espresso-passapalli_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-espresso-passapalli_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-espresso-passapalli_bottom.jpg"
     }
   },
   {
@@ -188,8 +188,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_fern_tara.jpg",
-    "swatch": "images/swatches/swatch_luxe_fern_tara.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_fern_tara.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_fern_tara.jpg",
     "desc": "Forest canopy fern fronds and celestial star lattice",
     "badge": "Luxe Edition",
     "fabric": "Forest Moss Green Cotton-Silk",
@@ -206,8 +206,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_marigold_magic.jpg",
-    "swatch": "images/swatches/swatch_luxe_marigold_magic.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_marigold_magic.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_marigold_magic.jpg",
     "desc": "Festive golden marigold floral Ikat on saffron orange base",
     "badge": "Luxe Edition",
     "fabric": "Saffron Festive Handloom Silk-Cotton",
@@ -224,8 +224,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_neel_chakra.jpg",
-    "swatch": "images/swatches/swatch_luxe_neel_chakra.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_neel_chakra.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_neel_chakra.jpg",
     "desc": "Sacred Konark chakra wheels on midnight indigo weave",
     "badge": "Luxe Edition",
     "fabric": "Midnight Indigo Silk-Cotton",
@@ -236,11 +236,11 @@ const PRINTS_DATA = [
     "motif": "Konark Chariot Wheels on Midnight Blue",
     "description": "An homage to the sun chariot of Konark. Sacred 24-spoke architectural wheel motifs handwoven in lustrous midnight blue and silver-ivory.",
     "views": {
-      "studio": "images/products/luxe_neel_chakra.jpg",
-      "front": "images/products/views/luxe-neel-chakra_front.jpg",
-      "back": "images/products/views/luxe-neel-chakra_back.jpg",
-      "side": "images/products/views/luxe-neel-chakra_side.jpg",
-      "bottom": "images/products/views/luxe-neel-chakra_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_neel_chakra.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-neel-chakra_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-neel-chakra_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-neel-chakra_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-neel-chakra_bottom.jpg"
     }
   },
   {
@@ -249,8 +249,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_ocean_motif.jpg",
-    "swatch": "images/swatches/swatch_luxe_ocean_motif.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_ocean_motif.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_ocean_motif.jpg",
     "desc": "Rippling coastal wave patterns of the Bay of Bengal",
     "badge": "Luxe Edition",
     "fabric": "Aquamarine Coastal Silk-Cotton",
@@ -261,11 +261,11 @@ const PRINTS_DATA = [
     "motif": "Bay of Bengal Coastal Waves",
     "description": "Graceful undulating ripples inspired by the sacred eastern coast. Cool oceanic blues and seafoam accents woven on traditional pit looms.",
     "views": {
-      "studio": "images/products/luxe_ocean_motif.jpg",
-      "front": "images/products/views/luxe-ocean-motif_front.jpg",
-      "back": "images/products/views/luxe-ocean-motif_back.jpg",
-      "side": "images/products/views/luxe-ocean-motif_side.jpg",
-      "bottom": "images/products/views/luxe-ocean-motif_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_ocean_motif.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-ocean-motif_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-ocean-motif_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-ocean-motif_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-ocean-motif_bottom.jpg"
     }
   },
   {
@@ -274,8 +274,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_pink_tribe.jpg",
-    "swatch": "images/swatches/swatch_luxe_pink_tribe.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_pink_tribe.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_pink_tribe.jpg",
     "desc": "Tribal ethnic geometric ikat in vibrant fuchsia pink",
     "badge": "Luxe Edition",
     "fabric": "Fuchsia Magenta Handloom Cotton",
@@ -286,11 +286,11 @@ const PRINTS_DATA = [
     "motif": "Tribal Zigzag Bandha",
     "description": "Geometric zig-zag motifs and ancestral tribal emblems woven in head-turning fuchsia and black. Bold, energetic, and culturally grounded.",
     "views": {
-      "studio": "images/products/luxe_pink_tribe.jpg",
-      "front": "images/products/views/luxe-pink-tribe_front.jpg",
-      "back": "images/products/views/luxe-pink-tribe_back.jpg",
-      "side": "images/products/views/luxe-pink-tribe_side.jpg",
-      "bottom": "images/products/views/luxe-pink-tribe_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_pink_tribe.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-pink-tribe_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-pink-tribe_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-pink-tribe_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-pink-tribe_bottom.jpg"
     }
   },
   {
@@ -299,8 +299,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_rose_checkers.jpg",
-    "swatch": "images/swatches/swatch_luxe_rose_checkers.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_rose_checkers.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_rose_checkers.jpg",
     "desc": "Subtle blush rose and terracotta checkboard bandha",
     "badge": "Luxe Edition",
     "fabric": "Blush Rose Handloom Cotton",
@@ -311,11 +311,11 @@ const PRINTS_DATA = [
     "motif": "Blush Rose & Terracotta Checks",
     "description": "Gentle pastel rose paired with warm terracotta geometric checks. Designed for warm weekend brunches and effortless everyday elegance.",
     "views": {
-      "studio": "images/products/luxe_rose_checkers.jpg",
-      "front": "images/products/views/luxe-rose-checkers_front.jpg",
-      "back": "images/products/views/luxe-rose-checkers_back.jpg",
-      "side": "images/products/views/luxe-rose-checkers_side.jpg",
-      "bottom": "images/products/views/luxe-rose-checkers_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_rose_checkers.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-rose-checkers_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-rose-checkers_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-rose-checkers_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-rose-checkers_bottom.jpg"
     }
   },
   {
@@ -324,8 +324,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_sage_tara.jpg",
-    "swatch": "images/swatches/swatch_luxe_sage_tara.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_sage_tara.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_sage_tara.jpg",
     "desc": "Serene sage green celestial stars on muted charcoal",
     "badge": "Luxe Edition",
     "fabric": "Sage Green Organic Handloom Cotton",
@@ -336,11 +336,11 @@ const PRINTS_DATA = [
     "motif": "Sage Green Star Lattice",
     "description": "Muted earth tones meet celestial poetry. Subtle sage green diamond stars hand-tied across a soft charcoal grey warp.",
     "views": {
-      "studio": "images/products/luxe_sage_tara.jpg",
-      "front": "images/products/views/luxe-sage-tara_front.jpg",
-      "back": "images/products/views/luxe-sage-tara_back.jpg",
-      "side": "images/products/views/luxe-sage-tara_side.jpg",
-      "bottom": "images/products/views/luxe-sage-tara_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_sage_tara.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-sage-tara_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-sage-tara_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-sage-tara_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-sage-tara_bottom.jpg"
     }
   },
   {
@@ -349,8 +349,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_sambalpuri_galaxy.jpg",
-    "swatch": "images/swatches/swatch_luxe_sambalpuri_galaxy.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_sambalpuri_galaxy.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_sambalpuri_galaxy.jpg",
     "desc": "Cosmic starry night Ikat weave in deep obsidian navy",
     "badge": "Luxe Edition",
     "fabric": "Deep Obsidian Navy Silk-Cotton",
@@ -361,11 +361,11 @@ const PRINTS_DATA = [
     "motif": "Night Sky Cosmic Galaxy Ikat",
     "description": "Like gazing up at a star-studded sky over rural Western Odisha. Midnight obsidian blue speckled with intricate hand-tied celestial ikat constellations.",
     "views": {
-      "studio": "images/products/luxe_sambalpuri_galaxy.jpg",
-      "front": "images/products/views/luxe-sambalpuri-galaxy_front.jpg",
-      "back": "images/products/views/luxe-sambalpuri-galaxy_back.jpg",
-      "side": "images/products/views/luxe-sambalpuri-galaxy_side.jpg",
-      "bottom": "images/products/views/luxe-sambalpuri-galaxy_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_sambalpuri_galaxy.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-sambalpuri-galaxy_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-sambalpuri-galaxy_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-sambalpuri-galaxy_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-sambalpuri-galaxy_bottom.jpg"
     }
   },
   {
@@ -374,8 +374,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_scarlet_panel.jpg",
-    "swatch": "images/swatches/swatch_luxe_scarlet_panel.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_scarlet_panel.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_scarlet_panel.jpg",
     "desc": "Bold architectural scarlet temple panels with zari finish",
     "badge": "Luxe Edition",
     "fabric": "Scarlet Crimson Silk-Cotton with Zari",
@@ -392,8 +392,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_shishu_bhalu.jpg",
-    "swatch": "images/swatches/swatch_luxe_shishu_bhalu.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_shishu_bhalu.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_shishu_bhalu.jpg",
     "desc": "Whimsical bear cub tribal motifs in organic cotton-silk",
     "badge": "Luxe Edition",
     "fabric": "Handwoven Organic Cotton-Silk",
@@ -404,11 +404,11 @@ const PRINTS_DATA = [
     "motif": "Playful Bear Cub Forest Bandha",
     "description": "Folkloric forest motifs celebrating the native wildlife of Odisha's hills. Delicate bear cub and floral motifs tied in natural plant-dyes.",
     "views": {
-      "studio": "images/products/luxe_shishu_bhalu.jpg",
-      "front": "images/products/views/luxe-shishu-bhalu_front.jpg",
-      "back": "images/products/views/luxe-shishu-bhalu_back.jpg",
-      "side": "images/products/views/luxe-shishu-bhalu_side.jpg",
-      "bottom": "images/products/views/luxe-shishu-bhalu_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_shishu_bhalu.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-shishu-bhalu_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-shishu-bhalu_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-shishu-bhalu_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-shishu-bhalu_bottom.jpg"
     }
   },
   {
@@ -417,8 +417,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_shishu_bhalu_luxe.jpg",
-    "swatch": "images/swatches/swatch_luxe_shishu_bhalu_luxe.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_shishu_bhalu_luxe.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_shishu_bhalu_luxe.jpg",
     "desc": "Premium high-density artisan edition of the iconic bear cub weave",
     "badge": "Luxe Edition",
     "fabric": "High-Density Double Ikat Silk-Cotton",
@@ -429,11 +429,11 @@ const PRINTS_DATA = [
     "motif": "High-Density Bear Cub Double Ikat",
     "description": "Extra high-density warp weave featuring the beloved Shishu Bhalu folk motif with gleaming brass hardware and bespoke edge finishing.",
     "views": {
-      "studio": "images/products/luxe_shishu_bhalu_luxe.jpg",
-      "front": "images/products/views/luxe-shishu-bhalu-luxe_front.jpg",
-      "back": "images/products/views/luxe-shishu-bhalu-luxe_back.jpg",
-      "side": "images/products/views/luxe-shishu-bhalu-luxe_side.jpg",
-      "bottom": "images/products/views/luxe-shishu-bhalu-luxe_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_shishu_bhalu_luxe.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-shishu-bhalu-luxe_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-shishu-bhalu-luxe_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-shishu-bhalu-luxe_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-shishu-bhalu-luxe_bottom.jpg"
     }
   },
   {
@@ -442,8 +442,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_smokey_padma.jpg",
-    "swatch": "images/swatches/swatch_luxe_smokey_padma.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_smokey_padma.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_smokey_padma.jpg",
     "desc": "Sacred lotus pond motifs on smokey slate grey weave",
     "badge": "Luxe Edition",
     "fabric": "Smokey Slate Grey Handloom Silk-Cotton",
@@ -454,11 +454,11 @@ const PRINTS_DATA = [
     "motif": "Sacred Lotus Pond Bandha",
     "description": "A calming meditation in slate grey. Blooming lotus flowers (Padma) floating gently across a textured charcoal-mist backdrop.",
     "views": {
-      "studio": "images/products/luxe_smokey_padma.jpg",
-      "front": "images/products/views/luxe-smokey-padma_front.jpg",
-      "back": "images/products/views/luxe-smokey-padma_back.jpg",
-      "side": "images/products/views/luxe-smokey-padma_side.jpg",
-      "bottom": "images/products/views/luxe-smokey-padma_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_smokey_padma.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-smokey-padma_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-smokey-padma_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-smokey-padma_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/luxe-smokey-padma_bottom.jpg"
     }
   },
   {
@@ -467,8 +467,8 @@ const PRINTS_DATA = [
     "tier": "luxe",
     "price": 2990,
     "originalPrice": 3590,
-    "image": "images/products/luxe_swarna_jhoti.jpg",
-    "swatch": "images/swatches/swatch_luxe_swarna_jhoti.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/luxe_swarna_jhoti.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_luxe_swarna_jhoti.jpg",
     "desc": "Traditional Odia jhoti chita folk art woven in zari threads",
     "badge": "Luxe Edition",
     "fabric": "Metallic Gold Zari & Handloom Cotton",
@@ -485,8 +485,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_blueberrylattice.jpg",
-    "swatch": "images/swatches/swatch_prem_blueberrylattice.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_blueberrylattice.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_blueberrylattice.jpg",
     "desc": "Electric blueberry and white checkered lattice weave",
     "badge": "Winter Sweet",
     "fabric": "100% Handloom Cotton",
@@ -503,8 +503,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_forest_and_fire.jpg",
-    "swatch": "images/swatches/swatch_prem_forest_and_fire.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_forest_and_fire.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_forest_and_fire.jpg",
     "desc": "Contrasting emerald moss and blazing vermilion red ikat",
     "badge": "Winter Sweet",
     "fabric": "100% Pure Handwoven Cotton",
@@ -515,10 +515,10 @@ const PRINTS_DATA = [
     "motif": "Emerald Moss & Blazing Vermilion Red",
     "description": "The drama of dense sal forests touched by winter sun. Deep emerald green anchored by a brilliant vermilion red border.",
     "views": {
-      "front": "images/products/views/prem-forest-and-fire_front.jpg",
-      "back": "images/products/views/prem-forest-and-fire_back.jpg",
-      "side": "images/products/views/prem-forest-and-fire_side.jpg",
-      "bottom": "images/products/views/prem-forest-and-fire_bottom.jpg"
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-forest-and-fire_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-forest-and-fire_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-forest-and-fire_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-forest-and-fire_bottom.jpg"
     }
   },
   {
@@ -527,8 +527,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_licorice_zari.jpg",
-    "swatch": "images/swatches/swatch_prem_licorice_zari.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_licorice_zari.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_licorice_zari.jpg",
     "desc": "Midnight jet-black bandha with subtle golden zari borders",
     "badge": "Winter Sweet",
     "fabric": "Midnight Black Handloom Cotton with Zari",
@@ -539,11 +539,11 @@ const PRINTS_DATA = [
     "motif": "Midnight Black Bandha with Gold Zari",
     "description": "Pure understated luxury. Deep jet-black artisanal cotton with fine strands of woven golden zari that catch the evening light.",
     "views": {
-      "studio": "images/products/prem_licorice_zari.jpg",
-      "front": "images/products/views/prem-licorice-zari_front.jpg",
-      "back": "images/products/views/prem-licorice-zari_back.jpg",
-      "side": "images/products/views/prem-licorice-zari_side.jpg",
-      "bottom": "images/products/views/prem-licorice-zari_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_licorice_zari.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-licorice-zari_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-licorice-zari_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-licorice-zari_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-licorice-zari_bottom.jpg"
     }
   },
   {
@@ -552,8 +552,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_red_velvet_lattice.jpg",
-    "swatch": "images/swatches/swatch_prem_red_velvet_lattice.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_red_velvet_lattice.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_red_velvet_lattice.jpg",
     "desc": "Rich crimson passapalli lattice on organic cotton",
     "badge": "Winter Sweet",
     "fabric": "100% Handwoven Pure Cotton",
@@ -564,11 +564,11 @@ const PRINTS_DATA = [
     "motif": "Red Velvet Passapalli Grid",
     "description": "Warm, plush, and instantly festive. Traditional checkered passapalli reimagined in a velvety warm crimson tone.",
     "views": {
-      "studio": "images/products/prem_red_velvet_lattice.jpg",
-      "front": "images/products/views/prem-red-velvet-lattice_front.jpg",
-      "back": "images/products/views/prem-red-velvet-lattice_back.jpg",
-      "side": "images/products/views/prem-red-velvet-lattice_side.jpg",
-      "bottom": "images/products/views/prem-red-velvet-lattice_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_red_velvet_lattice.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-red-velvet-lattice_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-red-velvet-lattice_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-red-velvet-lattice_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-red-velvet-lattice_bottom.jpg"
     }
   },
   {
@@ -577,8 +577,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_strawberry_lattice.jpg",
-    "swatch": "images/swatches/swatch_prem_strawberry_lattice.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_strawberry_lattice.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_strawberry_lattice.jpg",
     "desc": "Sweet strawberry pink and cream geometric grid",
     "badge": "Winter Sweet",
     "fabric": "100% Handloom Cotton",
@@ -595,8 +595,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_strawberry_zari.jpg",
-    "swatch": "images/swatches/swatch_prem_strawberry_zari.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_strawberry_zari.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_strawberry_zari.jpg",
     "desc": "Fuchsia strawberry weave punctuated by metallic gold zari",
     "badge": "Winter Sweet",
     "fabric": "Festive Cotton Handloom with Metallic Zari",
@@ -607,11 +607,11 @@ const PRINTS_DATA = [
     "motif": "Fuchsia Strawberry with Zari Highlights",
     "description": "Joyful berry pink ikat woven with fine metallic zari borders. A youthful, chic handbag that adds a pop of color to any outfit.",
     "views": {
-      "studio": "images/products/prem_strawberry_zari.jpg",
-      "front": "images/products/views/prem-strawberry-zari_front.jpg",
-      "back": "images/products/views/prem-strawberry-zari_back.jpg",
-      "side": "images/products/views/prem-strawberry-zari_side.jpg",
-      "bottom": "images/products/views/prem-strawberry-zari_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_strawberry_zari.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-strawberry-zari_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-strawberry-zari_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-strawberry-zari_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-strawberry-zari_bottom.jpg"
     }
   },
   {
@@ -620,8 +620,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_blush_tara.jpg",
-    "swatch": "images/swatches/swatch_prem_blush_tara.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_blush_tara.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_blush_tara.jpg",
     "desc": "Soft blush pink celestial star motifs in fine cotton",
     "badge": "Heritage",
     "fabric": "Pure Handwoven Cotton",
@@ -638,8 +638,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_classic_pasapalli.jpg",
-    "swatch": "images/swatches/swatch_prem_classic_pasapalli.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_classic_pasapalli.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_classic_pasapalli.jpg",
     "desc": "Timeless black and ivory chessboard double ikat",
     "badge": "Heritage",
     "fabric": "100% Pure Sambalpuri Cotton",
@@ -650,11 +650,11 @@ const PRINTS_DATA = [
     "motif": "Monochrome Chessboard Double Ikat",
     "description": "The quintessential Sambalpuri signature. Pristine monochrome black and white chessboard motif handwoven with millimeter accuracy.",
     "views": {
-      "studio": "images/products/prem_classic_pasapalli.jpg",
-      "front": "images/products/views/prem-classic-pasapalli_front.jpg",
-      "back": "images/products/views/prem-classic-pasapalli_back.jpg",
-      "side": "images/products/views/prem-classic-pasapalli_side.jpg",
-      "bottom": "images/products/views/prem-classic-pasapalli_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_classic_pasapalli.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-classic-pasapalli_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-classic-pasapalli_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-classic-pasapalli_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-classic-pasapalli_bottom.jpg"
     }
   },
   {
@@ -663,8 +663,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_crimson_jaal.jpg",
-    "swatch": "images/swatches/swatch_prem_crimson_jaal.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_crimson_jaal.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_crimson_jaal.jpg",
     "desc": "Intricate floral lattice trellis in deep crimson madder",
     "badge": "Heritage",
     "fabric": "Hand-Dyed Sambalpuri Cotton",
@@ -681,8 +681,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_floral_duet.jpg",
-    "swatch": "images/swatches/swatch_prem_floral_duet.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_floral_duet.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_floral_duet.jpg",
     "desc": "Harmonious two-tone botanical ikat weave",
     "badge": "Heritage",
     "fabric": "Organic Handloom Cotton",
@@ -693,11 +693,11 @@ const PRINTS_DATA = [
     "motif": "Harmonious Botanical Flower Duet",
     "description": "Twin botanical flower motifs dancing across a balanced dual-color canvas. Lightweight, durable, and naturally breathable.",
     "views": {
-      "studio": "images/products/prem_floral_duet.jpg",
-      "front": "images/products/views/prem-floral-duet_front.jpg",
-      "back": "images/products/views/prem-floral-duet_back.jpg",
-      "side": "images/products/views/prem-floral-duet_side.jpg",
-      "bottom": "images/products/views/prem-floral-duet_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_floral_duet.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-floral-duet_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-floral-duet_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-floral-duet_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-floral-duet_bottom.jpg"
     }
   },
   {
@@ -706,8 +706,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_grameen_crescent.jpg",
-    "swatch": "images/swatches/swatch_prem_grameen_crescent.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_grameen_crescent.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_grameen_crescent.jpg",
     "desc": "Rustic rural village life motifs woven on pit looms",
     "badge": "Heritage",
     "fabric": "Unbleached Artisanal Cotton",
@@ -724,8 +724,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_hirak_arc.jpg",
-    "swatch": "images/swatches/swatch_prem_hirak_arc.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_hirak_arc.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_hirak_arc.jpg",
     "desc": "Architectural arc motif celebrating the Hirakud reservoir",
     "badge": "Heritage",
     "fabric": "Structured Handloom Cotton",
@@ -736,11 +736,11 @@ const PRINTS_DATA = [
     "motif": "Hirakud Geometric Architectural Arc",
     "description": "Inspired by the monumental curves of Hirakud on the Mahanadi River. Clean geometric arcs intersecting with traditional Bandha stripes.",
     "views": {
-      "studio": "images/products/prem_hirak_arc.jpg",
-      "front": "images/products/views/prem-hirak-arc_front.jpg",
-      "back": "images/products/views/prem-hirak-arc_back.jpg",
-      "side": "images/products/views/prem-hirak-arc_side.jpg",
-      "bottom": "images/products/views/prem-hirak-arc_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_hirak_arc.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-hirak-arc_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-hirak-arc_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-hirak-arc_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-hirak-arc_bottom.jpg"
     }
   },
   {
@@ -749,8 +749,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_indiered_checks.jpg",
-    "swatch": "images/swatches/swatch_prem_indiered_checks.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_indiered_checks.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_indiered_checks.jpg",
     "desc": "Vibrant indie red and saffron checked handloom",
     "badge": "Heritage",
     "fabric": "Pure Cotton Handloom",
@@ -767,8 +767,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_konark_chakra.jpg",
-    "swatch": "images/swatches/swatch_prem_konark_chakra.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_konark_chakra.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_konark_chakra.jpg",
     "desc": "The sacred chariot wheel of Konark in handloom bandha",
     "badge": "Heritage",
     "fabric": "100% Pure Sambalpuri Cotton",
@@ -779,11 +779,11 @@ const PRINTS_DATA = [
     "motif": "Sacred 24-Spoke Konark Wheel Bandha",
     "description": "The ultimate cultural symbol of Odisha. Intricate 24-spoke stone wheel carvings translated faithfully onto handloom threads.",
     "views": {
-      "studio": "images/products/prem_konark_chakra.jpg",
-      "front": "images/products/views/prem-konark-chakra_front.jpg",
-      "back": "images/products/views/prem-konark-chakra_back.jpg",
-      "side": "images/products/views/prem-konark-chakra_side.jpg",
-      "bottom": "images/products/views/prem-konark-chakra_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_konark_chakra.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-konark-chakra_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-konark-chakra_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-konark-chakra_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-konark-chakra_bottom.jpg"
     }
   },
   {
@@ -792,8 +792,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_kuteer_crescent.jpg",
-    "swatch": "images/swatches/swatch_prem_kuteer_crescent.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_kuteer_crescent.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_kuteer_crescent.jpg",
     "desc": "Cottage cottage-industry heritage weave in warm earthen tones",
     "badge": "Heritage",
     "fabric": "Coarse Textured Cotton Handloom",
@@ -810,8 +810,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_neel_tara.jpg",
-    "swatch": "images/swatches/swatch_prem_neel_tara.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_neel_tara.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_neel_tara.jpg",
     "desc": "Royal indigo blue adorned with celestial star bandha",
     "badge": "Heritage",
     "fabric": "Deep Indigo Handwoven Cotton",
@@ -822,11 +822,11 @@ const PRINTS_DATA = [
     "motif": "Celestial Tara on Royal Indigo",
     "description": "Royal indigo blue fabric sprinkled with ivory star motifs. A versatile, durable crescent bag for active, conscious lifestyles.",
     "views": {
-      "studio": "images/products/prem_neel_tara.jpg",
-      "front": "images/products/views/prem-neel-tara_front.jpg",
-      "back": "images/products/views/prem-neel-tara_back.jpg",
-      "side": "images/products/views/prem-neel-tara_side.jpg",
-      "bottom": "images/products/views/prem-neel-tara_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_neel_tara.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-neel-tara_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-neel-tara_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-neel-tara_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-neel-tara_bottom.jpg"
     }
   },
   {
@@ -835,8 +835,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_regal_bloom.jpg",
-    "swatch": "images/swatches/swatch_prem_regal_bloom.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_regal_bloom.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_regal_bloom.jpg",
     "desc": "Opulent blooming flora in vivid fuchsia and emerald",
     "badge": "Heritage",
     "fabric": "Pure Sambalpuri Handloom Cotton",
@@ -847,11 +847,11 @@ const PRINTS_DATA = [
     "motif": "Opulent Fuchsia & Emerald Floral Bloom",
     "description": "Our viral signature bloom. Opulent blooming flowers woven in vivid fuchsia pink, emerald moss green, and golden yellow.",
     "views": {
-      "studio": "images/products/prem_regal_bloom.jpg",
-      "front": "images/products/views/prem-regal-bloom_front.jpg",
-      "back": "images/products/views/prem-regal-bloom_back.jpg",
-      "side": "images/products/views/prem-regal-bloom_side.jpg",
-      "bottom": "images/products/views/prem-regal-bloom_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_regal_bloom.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-regal-bloom_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-regal-bloom_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-regal-bloom_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-regal-bloom_bottom.jpg"
     }
   },
   {
@@ -860,8 +860,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_rekha_bandha.jpg",
-    "swatch": "images/swatches/swatch_prem_rekha_bandha.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_rekha_bandha.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_rekha_bandha.jpg",
     "desc": "Linear geometry and rhythmic ikat stripe cadence",
     "badge": "Heritage",
     "fabric": "Pure Cotton Handloom",
@@ -872,11 +872,11 @@ const PRINTS_DATA = [
     "motif": "Rhythmic Linear Ikat Stripe Cadence",
     "description": "Clean, rhythmic linear stripes (rekha) balanced with delicate feathered ikat bleeds. Modern, architectural, and effortlessly chic.",
     "views": {
-      "studio": "images/products/prem_rekha_bandha.jpg",
-      "front": "images/products/views/prem-rekha-bandha_front.jpg",
-      "back": "images/products/views/prem-rekha-bandha_back.jpg",
-      "side": "images/products/views/prem-rekha-bandha_side.jpg",
-      "bottom": "images/products/views/prem-rekha-bandha_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_rekha_bandha.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-rekha-bandha_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-rekha-bandha_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-rekha-bandha_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-rekha-bandha_bottom.jpg"
     }
   },
   {
@@ -885,8 +885,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_tribal_tale.jpg",
-    "swatch": "images/swatches/swatch_prem_tribal_tale.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_tribal_tale.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_tribal_tale.jpg",
     "desc": "Indigenous tribal folklore and wildlife symbols",
     "badge": "Heritage",
     "fabric": "Handloom Pure Cotton",
@@ -903,8 +903,8 @@ const PRINTS_DATA = [
     "tier": "premium",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/products/prem_van_katha.jpg",
-    "swatch": "images/swatches/swatch_prem_van_katha.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_van_katha.jpg",
+    "swatch": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/swatches/swatch_prem_van_katha.jpg",
     "desc": "Tales of the sacred sal forests woven in earth tones",
     "badge": "Heritage",
     "fabric": "Earthy Olive & Brown Cotton",
@@ -915,11 +915,11 @@ const PRINTS_DATA = [
     "motif": "Sacred Sal Forest Earth Tones",
     "description": "Deep olive green, bark brown, and mustard gold echoing the ancient sal and teak canopies of Western Odisha.",
     "views": {
-      "studio": "images/products/prem_van_katha.jpg",
-      "front": "images/products/views/prem-van-katha_front.jpg",
-      "back": "images/products/views/prem-van-katha_back.jpg",
-      "side": "images/products/views/prem-van-katha_side.jpg",
-      "bottom": "images/products/views/prem-van-katha_bottom.jpg"
+      "studio": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/prem_van_katha.jpg",
+      "front": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-van-katha_front.jpg",
+      "back": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-van-katha_back.jpg",
+      "side": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-van-katha_side.jpg",
+      "bottom": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/products/views/prem-van-katha_bottom.jpg"
     }
   }
 ];
@@ -936,7 +936,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Backpack",
     "price": 3490,
     "originalPrice": 4290,
-    "image": "images/categories/cat_backpack.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_backpack.jpg",
     "desc": "Spacious commuter & travel backpack in authentic Sambalpuri Ikat handloom. Padded laptop sleeve, leather trims, and breathable back panel.",
     "badge": "Travel Bestseller",
     "dimensions": "16in H x 12in W x 5in D",
@@ -950,7 +950,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Mobile Pouch",
     "price": 1490,
     "originalPrice": 1890,
-    "image": "images/categories/cat_mobile_pouch.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_mobile_pouch.jpg",
     "desc": "Minimalist hands-free crossbody phone sling. Fits all smartphone sizes with dedicated card slots and quick-access magnetic snap.",
     "badge": "Everyday Essential",
     "dimensions": "7.8in H x 4.8in W x 1.2in D",
@@ -964,7 +964,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Potlis",
     "price": 1690,
     "originalPrice": 2190,
-    "image": "images/categories/cat_potlis.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_potlis.jpg",
     "desc": "Artisanal drawstring evening potli crafted in rich pure Bandha weave with golden zari tassels. Perfect for festive celebrations & weddings.",
     "badge": "Festive Special",
     "dimensions": "8.5in H x 7.5in Dia",
@@ -978,7 +978,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Tote Bag",
     "price": 3290,
     "originalPrice": 3990,
-    "image": "images/categories/cat_tote_bag.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_tote_bag.jpg",
     "desc": "Spacious workwear laptop tote engineered with reinforced structured base, dual carry handles, and padded 14-inch laptop sleeve.",
     "badge": "Workwear Favorite",
     "dimensions": "15in W x 12in H x 4.5in D",
@@ -992,7 +992,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Shoulder Bag",
     "price": 2790,
     "originalPrice": 3390,
-    "image": "images/categories/cat_shoulder_bag.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_shoulder_bag.jpg",
     "desc": "Chic 90s-inspired underarm baguette silhouette with bold Sambalpuri handloom panel and polished brass zipper pull.",
     "badge": "Trending Style",
     "dimensions": "11in W x 6.5in H x 3in D",
@@ -1006,7 +1006,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Sling Bags",
     "price": 2190,
     "originalPrice": 2690,
-    "image": "images/categories/cat_sling_bags.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_sling_bags.jpg",
     "desc": "Everyday compact crossbody bag with adjustable cotton-webbing strap and multiple secure interior zip pockets.",
     "badge": "Artisan Classic",
     "dimensions": "9.5in W x 7.5in H x 2.8in D",
@@ -1020,7 +1020,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Utility Bag",
     "price": 1290,
     "originalPrice": 1590,
-    "image": "images/categories/cat_utility_bag.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_utility_bag.jpg",
     "desc": "Water-resistant lined organizer for cosmetics, tech cables, stationery, and travel essentials.",
     "badge": "Compact & Durable",
     "dimensions": "9in W x 5.5in H x 3.5in D",
@@ -1034,7 +1034,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Square Sling Bags",
     "price": 2490,
     "originalPrice": 2990,
-    "image": "images/categories/cat_square_sling.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_square_sling.jpg",
     "desc": "Architectural structured box silhouette featuring sharp geometric Bandha weave with gold metal corner protectors.",
     "badge": "Architectural Cut",
     "dimensions": "8in W x 8in H x 3.2in D",
@@ -1048,7 +1048,7 @@ const OTHER_PRODUCTS_DATA = [
     "category": "Lunch Bag",
     "price": 1590,
     "originalPrice": 1990,
-    "image": "images/categories/cat_lunch_bag.jpg",
+    "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_lunch_bag.jpg",
     "desc": "Thermal insulated office lunch tote with handloom exterior, leak-proof wipeable interior, and sturdy top carry handle.",
     "badge": "Eco Office Chic",
     "dimensions": "10in W x 8.5in H x 5in D",
