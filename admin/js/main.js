@@ -29,15 +29,55 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 5. Setup Form Change Auto-Save Listeners
   const formFields = [
-    'editTitle', 'editPrice', 'editOriginalPrice', 'editShortDesc',
-    'editDescription', 'editMotif', 'editFabric', 'editOrigin', 'editDimensions'
+    'editTitle', 'editPrice', 'editOriginalPrice', 'editTier', 'editShortDesc',
+    'editDescription', 'editMotif', 'editFabric', 'editOrigin', 'editDimensions',
+    'editImage', 'editSwatch'
   ];
 
   formFields.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('input', handleFormChange);
-      el.addEventListener('change', handleFormChange);
+      el.addEventListener('change', () => {
+        handleFormChange();
+        saveAllChanges(false);
+      });
+      el.addEventListener('blur', () => {
+        handleFormChange();
+        saveAllChanges(false);
+      });
+    }
+  });
+
+  // Global Auto-Save on "Move out of box" (focusout event bubbles across all tabs)
+  document.addEventListener('focusout', (e) => {
+    const target = e.target;
+    if (!target || !target.matches('input, textarea, select')) return;
+
+    // A. Product Form Field
+    if (target.closest('#tab-products') && formFields.includes(target.id)) {
+      handleFormChange();
+      saveAllChanges(false);
+    }
+    // B. Category / Tier Card Field
+    else if (target.closest('.tier-card')) {
+      const card = target.closest('.tier-card');
+      const key = card?.getAttribute('data-tier-key');
+      if (key && typeof saveTierFromCard === 'function') {
+        saveTierFromCard(key);
+      }
+    }
+    // C. Storefront Banners / Settings
+    else if (target.closest('#tab-storefront')) {
+      if (typeof saveStorefrontSettings === 'function') {
+        saveStorefrontSettings();
+      }
+    }
+    // D. Story & Content Pages
+    else if (target.closest('#tab-content')) {
+      if (typeof saveContentSettings === 'function') {
+        saveContentSettings();
+      }
     }
   });
 

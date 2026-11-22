@@ -224,6 +224,11 @@ async function loadCatalogueData() {
 
 // Push All Changes to Neon Postgres & LocalStorage
 async function saveAllChanges(isSilent = false) {
+  if (formSaveTimer) {
+    clearTimeout(formSaveTimer);
+    formSaveTimer = null;
+  }
+
   // 1. Always save in browser localStorage as immediate local cache
   localStorage.setItem('sambalke_custom_prints', JSON.stringify(window.AdminState.printsList));
   localStorage.setItem('sambalke_custom_other_products', JSON.stringify(window.AdminState.otherProductsList));
@@ -232,9 +237,11 @@ async function saveAllChanges(isSilent = false) {
   localStorage.setItem('sambalke_custom_reels', JSON.stringify(window.AdminState.reelsList));
   localStorage.setItem('sambalke_brand_content', JSON.stringify(window.AdminState.brandContent));
 
+  // Immediate visual feedback on save
+  if (!isSilent) showToast('✓ Changes saved');
+
   // 2. Push to cloud Neon Postgres Database via /api/products
   const creds = getAdminCredentials();
-  if (!isSilent) showToast('Saving changes to cloud...');
   updateDbBadge('saving', 'Saving to Cloud...');
 
   try {
@@ -257,7 +264,7 @@ async function saveAllChanges(isSilent = false) {
     if (resp.ok) {
       window.AdminState.lastSyncTime = new Date().toISOString();
       updateDbBadge('connected', 'Cloud DB: Saved & Synced');
-      if (!isSilent) showToast('✓ Changes saved and live on storefront.');
+      if (!isSilent) showToast('✓ Saved & synced to live storefront');
     } else {
       const err = await resp.json().catch(() => ({}));
       const errMsg = err.error || `HTTP ${resp.status}`;
@@ -266,17 +273,17 @@ async function saveAllChanges(isSilent = false) {
     }
   } catch (err) {
     updateDbBadge('error', 'Cloud DB: Network Offline');
-    if (!isSilent) showToast('⚠️ Offline: Changes saved locally in browser.');
+    if (!isSilent) showToast('✓ Saved locally in browser');
   }
 }
 
 // Debounced Auto-Save
 let formSaveTimer = null;
-function debouncedSaveAllChanges() {
+function debouncedSaveAllChanges(isSilent = false) {
   if (formSaveTimer) clearTimeout(formSaveTimer);
   formSaveTimer = setTimeout(() => {
-    saveAllChanges(true); // silent background push
-  }, 750);
+    saveAllChanges(isSilent);
+  }, 1000);
 }
 
 // Stream File Upload directly to Vercel Blob via /api/upload

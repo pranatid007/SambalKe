@@ -33,11 +33,11 @@ function renderCategoriesTab() {
           <div class="form-grid-2">
             <div class="form-group" style="margin-bottom: 0;">
               <label style="font-size: 0.74rem;">Display Name</label>
-              <input type="text" class="tier-name-input form-control" data-key="${key}" value="${tier.name}">
+              <input type="text" class="tier-name-input form-control" data-key="${key}" value="${tier.name}" onblur="saveTierFromCard('${key}')" onchange="saveTierFromCard('${key}')">
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label style="font-size: 0.74rem;">Emoji Icon</label>
-              <input type="text" class="tier-emoji-input form-control" data-key="${key}" value="${tier.emoji || '🏷️'}" maxlength="4">
+              <input type="text" class="tier-emoji-input form-control" data-key="${key}" value="${tier.emoji || '🏷️'}" maxlength="4" onblur="saveTierFromCard('${key}')" onchange="saveTierFromCard('${key}')">
             </div>
           </div>
 
@@ -48,7 +48,7 @@ function renderCategoriesTab() {
               </div>
               <div class="price-input-addon-wrap">
                 <span class="price-addon-symbol">₹</span>
-                <input type="number" class="tier-price-input" data-key="${key}" value="${tier.price || 0}" oninput="updateTierCalculations('${key}', 'price')" placeholder="2490">
+                <input type="number" class="tier-price-input" data-key="${key}" value="${tier.price || 0}" oninput="updateTierCalculations('${key}', 'price')" onblur="saveTierFromCard('${key}')" onchange="saveTierFromCard('${key}')" placeholder="2490">
               </div>
             </div>
             <div class="tier-price-group">
@@ -58,14 +58,14 @@ function renderCategoriesTab() {
               </div>
               <div class="price-input-addon-wrap">
                 <span class="price-addon-symbol">₹</span>
-                <input type="number" class="tier-orig-price-input" data-key="${key}" value="${tier.originalPrice || 0}" oninput="updateTierCalculations('${key}', 'orig')" placeholder="2990">
+                <input type="number" class="tier-orig-price-input" data-key="${key}" value="${tier.originalPrice || 0}" oninput="updateTierCalculations('${key}', 'orig')" onblur="saveTierFromCard('${key}')" onchange="saveTierFromCard('${key}')" placeholder="2990">
               </div>
             </div>
           </div>
 
           <div class="form-group" style="margin-bottom: 0;">
             <label style="font-size: 0.74rem;">Tagline / Collection Subtitle</label>
-            <input type="text" class="tier-tagline-input form-control" data-key="${key}" value="${tier.tagline || ''}" placeholder="e.g. Pure Silk Double Ikat Edition">
+            <input type="text" class="tier-tagline-input form-control" data-key="${key}" value="${tier.tagline || ''}" onblur="saveTierFromCard('${key}')" onchange="saveTierFromCard('${key}')" placeholder="e.g. Pure Silk Double Ikat Edition">
           </div>
         </div>
 
@@ -140,6 +140,30 @@ function updateNewTierDiscountBadge() {
   } else {
     badge.style.display = 'none';
   }
+}
+
+// Auto-save tier changes when typing and moving out of box (blur / change)
+function saveTierFromCard(key) {
+  const card = document.querySelector(`.tier-card[data-tier-key="${key}"]`);
+  if (!card || !window.AdminState.editionPricing[key]) return;
+
+  const nameIn = card.querySelector('.tier-name-input');
+  const emojiIn = card.querySelector('.tier-emoji-input');
+  const priceIn = card.querySelector('.tier-price-input');
+  const origPriceIn = card.querySelector('.tier-orig-price-input');
+  const taglineIn = card.querySelector('.tier-tagline-input');
+
+  const tier = window.AdminState.editionPricing[key];
+  if (nameIn) tier.name = nameIn.value.trim() || key;
+  if (emojiIn) tier.emoji = emojiIn.value.trim() || '🏷️';
+  if (priceIn) tier.price = parseFloat(priceIn.value) || tier.price;
+  if (origPriceIn) tier.originalPrice = parseFloat(origPriceIn.value) || Math.round(tier.price * 1.2);
+  if (taglineIn) tier.tagline = taglineIn.value.trim();
+
+  renderAllTierDropdownsAndButtons();
+  renderSidebarList();
+  showToast(`✓ Saved "${tier.name}" tier changes`);
+  saveAllChanges(false);
 }
 
 function addNewTier() {
