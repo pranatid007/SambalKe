@@ -3,8 +3,8 @@
 // ==========================================================================
 
 let appEditionPricing = {
-  luxe: { name: 'Luxe Edition', emoji: '✨', price: 2990, originalPrice: 3590 },
-  premium: { name: 'Premium Edition', emoji: '🌿', price: 2490, originalPrice: 2990 }
+  luxe: { name: 'Luxe Edition', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave', price: 2990, originalPrice: 3590 },
+  premium: { name: 'Premium Edition', emoji: '🌿', tagline: 'Premium Handloom Collection', price: 2490, originalPrice: 2990 }
 };
 
 // Check and apply custom admin overrides from localStorage if available
@@ -387,10 +387,10 @@ function loadAppEditionPricing() {
       appEditionPricing = JSON.parse(saved);
     } catch (e) {}
   } else if (typeof PRICING_TIERS !== 'undefined') {
-    appEditionPricing.premium = appEditionPricing.premium || { name: 'Premium Edition', emoji: '🌿' };
+    appEditionPricing.premium = appEditionPricing.premium || { name: 'Premium Edition', emoji: '🌿', tagline: 'Premium Handloom Collection' };
     appEditionPricing.premium.price = PRICING_TIERS.PREMIUM_BASE || 2490;
     appEditionPricing.premium.originalPrice = PRICING_TIERS.PREMIUM_ORIGINAL || 2990;
-    appEditionPricing.luxe = appEditionPricing.luxe || { name: 'Luxe Edition', emoji: '✨' };
+    appEditionPricing.luxe = appEditionPricing.luxe || { name: 'Luxe Edition', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave' };
     appEditionPricing.luxe.price = PRICING_TIERS.LUXE_BASE || 2990;
     appEditionPricing.luxe.originalPrice = PRICING_TIERS.LUXE_ORIGINAL || 3590;
   }
@@ -852,9 +852,10 @@ function updateLuluUI() {
   }
 
   if (tierNote) {
-    const noteText = tierKey === 'luxe' 
+    const defaultTagline = tierKey === 'luxe' 
       ? 'Luxe • 20% Rich Ikat Weave' 
       : (tierKey === 'premium' ? 'Premium Handloom Collection' : `${tierName} Handloom Collection`);
+    const noteText = tierInfo?.tagline || tierInfo?.note || defaultTagline;
     tierNote.textContent = noteText;
     tierNote.className = `lulu-tier-note ${tierKey === 'luxe' ? 'luxe' : (tierKey === 'premium' ? 'premium' : 'custom')}`;
   }

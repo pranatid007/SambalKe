@@ -73,8 +73,8 @@ let editionPricing = {
 function normalizeEditionPricing() {
   if (!editionPricing || typeof editionPricing !== 'object') {
     editionPricing = {
-      luxe: { name: 'Luxe', emoji: '✨', price: 2990, originalPrice: 3590 },
-      premium: { name: 'Premium', emoji: '🌿', price: 2490, originalPrice: 2990 }
+      luxe: { name: 'Luxe', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave', price: 2990, originalPrice: 3590 },
+      premium: { name: 'Premium', emoji: '🌿', tagline: 'Premium Handloom Collection', price: 2490, originalPrice: 2990 }
     };
   }
   if (!editionPricing.luxe) editionPricing.luxe = { price: 2990, originalPrice: 3590 };
@@ -82,12 +82,16 @@ function normalizeEditionPricing() {
 
   if (!editionPricing.luxe.name) editionPricing.luxe.name = 'Luxe';
   if (!editionPricing.luxe.emoji) editionPricing.luxe.emoji = '✨';
+  if (!editionPricing.luxe.tagline) editionPricing.luxe.tagline = 'Luxe • 20% Rich Ikat Weave';
+
   if (!editionPricing.premium.name) editionPricing.premium.name = 'Premium';
   if (!editionPricing.premium.emoji) editionPricing.premium.emoji = '🌿';
+  if (!editionPricing.premium.tagline) editionPricing.premium.tagline = 'Premium Handloom Collection';
 
   Object.entries(editionPricing).forEach(([k, t]) => {
     if (!t.name) t.name = k.charAt(0).toUpperCase() + k.slice(1);
     if (!t.emoji) t.emoji = '🏷️';
+    if (!t.tagline) t.tagline = t.note || `${t.name} Handloom Collection`;
     if (typeof t.price !== 'number') t.price = parseFloat(t.price) || 2990;
     if (typeof t.originalPrice !== 'number') t.originalPrice = parseFloat(t.originalPrice) || Math.round(t.price * 1.2);
   });
@@ -1122,6 +1126,7 @@ function openEditionPricingModal() {
     const isBuiltIn = key === 'luxe' || key === 'premium';
     const emoji = tier.emoji || '🏷️';
     const name = tier.name || key;
+    const tagline = tier.tagline || tier.note || `${name} Handloom Collection`;
     const count = printsList.filter(p => p.tier === key).length;
     const overridden = printsList.filter(p => p.tier === key && p.isPriceOverridden).length;
     const countText = `${count} Products${overridden > 0 ? ` (${overridden} custom)` : ''}`;
@@ -1131,10 +1136,10 @@ function openEditionPricingModal() {
     const titleColor = key === 'luxe' ? '#925C05' : (key === 'premium' ? '#1E6B24' : '#1E293B');
 
     html += `
-      <div style="background: ${bg}; border: 1px solid ${border}; border-radius: 8px; padding: 1rem; margin-bottom: 1.15rem;" data-tier-card="${key}">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+      <div style="background: ${bg}; border: 1px solid ${border}; border-radius: 8px; padding: 1.15rem; margin-bottom: 1.15rem;" data-tier-card="${key}">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
           <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <strong style="color: ${titleColor}; font-size: 0.95rem;">${emoji} ${name} Base Pricing</strong>
+            <strong style="color: ${titleColor}; font-size: 0.98rem;">${emoji} ${name} Settings &amp; Pricing</strong>
             <span style="font-size: 0.72rem; color: #78716C; font-family: monospace;">(${key})</span>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem;">
@@ -1142,17 +1147,35 @@ function openEditionPricingModal() {
             ${!isBuiltIn ? `<button type="button" class="admin-btn admin-btn-danger" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; height: auto;" onclick="deleteTier('${key}')" title="Delete this custom tier">Delete Tier</button>` : ''}
           </div>
         </div>
+
+        <!-- Tier Name & Tag Line Row -->
+        <div class="form-grid-2" style="margin-bottom: 0.75rem;">
+          <div class="form-group">
+            <label for="tierName_${key}" style="font-size: 0.78rem; font-weight: 700;">Tier Display Name</label>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+              <input type="text" id="tierEmoji_${key}" class="form-control" value="${emoji}" style="max-width: 58px; text-align: center; font-size: 1.15rem; padding: 0.35rem;" title="Emoji icon for this tier" maxlength="4">
+              <input type="text" id="tierName_${key}" class="form-control" value="${name}" placeholder="e.g. Luxe, Premium, Signature" style="flex: 1;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="tierTagline_${key}" style="font-size: 0.78rem; font-weight: 700;">Tag Line / Collection Subtitle</label>
+            <input type="text" id="tierTagline_${key}" class="form-control" value="${tagline}" placeholder="e.g. Luxe • 20% Rich Ikat Weave">
+          </div>
+        </div>
+
+        <!-- Pricing Row -->
         <div class="form-grid-2">
           <div class="form-group">
-            <label for="tierPrice_${key}">Base Selling Price (₹)</label>
+            <label for="tierPrice_${key}" style="font-size: 0.78rem; font-weight: 700;">Base Selling Price (₹)</label>
             <input type="number" id="tierPrice_${key}" class="form-control" value="${tier.price || 0}" oninput="updateTierOrigPriceCalculations('${key}')">
           </div>
           <div class="form-group">
-            <label for="tierOrigPrice_${key}">Strikethrough Price (₹)</label>
+            <label for="tierOrigPrice_${key}" style="font-size: 0.78rem; font-weight: 700;">Strikethrough Price (₹)</label>
             <input type="number" id="tierOrigPrice_${key}" class="form-control" value="${tier.originalPrice || Math.round((tier.price || 0) * 1.2)}">
           </div>
         </div>
-        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap;">
+
+        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.65rem; flex-wrap: wrap;">
           <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.75rem; padding: 0.3rem 0.65rem; background: #FFF;" onclick="applyEditionPriceToAllBags('${key}', false)">
             Update Non-Overridden ${name} Bags
           </button>
@@ -1194,6 +1217,7 @@ function calculateNewTierOrigPrice(val) {
 function addNewTier() {
   const nameInput = document.getElementById('newTierName');
   const emojiInput = document.getElementById('newTierEmoji');
+  const taglineInput = document.getElementById('newTierTagline');
   const priceInput = document.getElementById('newTierBasePrice');
   const origPriceInput = document.getElementById('newTierOrigPrice');
 
@@ -1213,12 +1237,15 @@ function addNewTier() {
   }
 
   const emoji = (emojiInput?.value || '').trim() || '🏷️';
+  const tagline = (taglineInput?.value || '').trim() || `${name} Handloom Collection`;
   const price = parseFloat(priceInput?.value) || 2990;
   const originalPrice = parseFloat(origPriceInput?.value) || Math.round(price * 1.2);
 
   editionPricing[key] = {
     name: name,
     emoji: emoji,
+    tagline: tagline,
+    note: tagline,
     price: price,
     originalPrice: originalPrice
   };
@@ -1227,11 +1254,13 @@ function addNewTier() {
 
   if (nameInput) nameInput.value = '';
   if (emojiInput) emojiInput.value = '';
+  if (taglineInput) taglineInput.value = '';
   if (priceInput) priceInput.value = '';
   if (origPriceInput) origPriceInput.value = '';
 
   openEditionPricingModal();
   renderAllTierDropdownsAndButtons();
+  updateMetrics();
   saveAllChanges();
 
   showToast(`✓ New tier "${emoji} ${name}" created successfully!`);
@@ -1283,6 +1312,7 @@ function saveGlobalEditionPricing() {
   const newName = (newNameInput?.value || '').trim();
   if (newName) {
     const newEmoji = (document.getElementById('newTierEmoji')?.value || '').trim() || '🏷️';
+    const newTagline = (document.getElementById('newTierTagline')?.value || '').trim() || `${newName} Handloom Collection`;
     const newPrice = parseFloat(document.getElementById('newTierBasePrice')?.value) || 2990;
     const newOrig = parseFloat(document.getElementById('newTierOrigPrice')?.value) || Math.round(newPrice * 1.2);
     let key = newName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -1291,30 +1321,68 @@ function saveGlobalEditionPricing() {
       editionPricing[key] = {
         name: newName,
         emoji: newEmoji,
+        tagline: newTagline,
+        note: newTagline,
         price: newPrice,
         originalPrice: newOrig
       };
       if (newNameInput) newNameInput.value = '';
       if (document.getElementById('newTierEmoji')) document.getElementById('newTierEmoji').value = '';
+      if (document.getElementById('newTierTagline')) document.getElementById('newTierTagline').value = '';
       if (document.getElementById('newTierBasePrice')) document.getElementById('newTierBasePrice').value = '';
       if (document.getElementById('newTierOrigPrice')) document.getElementById('newTierOrigPrice').value = '';
     }
   }
 
   Object.keys(editionPricing).forEach(key => {
+    const nameEl = document.getElementById(`tierName_${key}`);
+    const emojiEl = document.getElementById(`tierEmoji_${key}`);
+    const taglineEl = document.getElementById(`tierTagline_${key}`);
     const priceEl = document.getElementById(`tierPrice_${key}`);
     const origEl = document.getElementById(`tierOrigPrice_${key}`);
+
+    if (nameEl && nameEl.value.trim()) {
+      editionPricing[key].name = nameEl.value.trim();
+    }
+    if (emojiEl) {
+      editionPricing[key].emoji = emojiEl.value.trim() || '🏷️';
+    }
+    if (taglineEl) {
+      const val = taglineEl.value.trim() || `${editionPricing[key].name} Handloom Collection`;
+      editionPricing[key].tagline = val;
+      editionPricing[key].note = val;
+    }
     if (priceEl && origEl) {
       const p = parseFloat(priceEl.value) || editionPricing[key].price || 0;
       const o = parseFloat(origEl.value) || editionPricing[key].originalPrice || Math.round(p * 1.2);
       editionPricing[key].price = p;
       editionPricing[key].originalPrice = o;
     }
+
+    // Auto-sync badge & tag on all products assigned to this tier
+    const updatedBadge = `${editionPricing[key].emoji || ''} ${editionPricing[key].name || key}`.trim();
+    printsList.forEach(p => {
+      if (p.tier === key) {
+        p.badge = updatedBadge;
+        p.tag = updatedBadge;
+      }
+    });
+    otherProductsList.forEach(p => {
+      if (p.tier === key) {
+        p.badge = updatedBadge;
+        p.tag = updatedBadge;
+      }
+    });
   });
 
   normalizeEditionPricing();
   localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+  localStorage.setItem('sambalke_custom_prints', JSON.stringify(printsList));
+  localStorage.setItem('sambalke_custom_other_products', JSON.stringify(otherProductsList));
+
   renderAllTierDropdownsAndButtons();
+  renderSidebarList();
+  updateMetrics();
 
   if (activeItem) {
     populateForm(activeItem);
@@ -1323,15 +1391,30 @@ function saveGlobalEditionPricing() {
 
   saveAllChanges();
   closeEditionPricingModal();
-  showToast('✓ Tier pricing updated successfully!');
+  showToast('✓ Tier settings, names & pricing updated successfully!');
 }
 
 function applyEditionPriceToAllBags(tier, forceOverride) {
+  // Sync name, emoji, tagline if user edited them in modal
+  const nameEl = document.getElementById(`tierName_${tier}`);
+  const emojiEl = document.getElementById(`tierEmoji_${tier}`);
+  const taglineEl = document.getElementById(`tierTagline_${tier}`);
+  if (nameEl && nameEl.value.trim()) editionPricing[tier].name = nameEl.value.trim();
+  if (emojiEl) editionPricing[tier].emoji = emojiEl.value.trim() || '🏷️';
+  if (taglineEl) {
+    const val = taglineEl.value.trim() || `${editionPricing[tier].name} Handloom Collection`;
+    editionPricing[tier].tagline = val;
+    editionPricing[tier].note = val;
+  }
+
   const priceEl = document.getElementById(`tierPrice_${tier}`);
   const origEl = document.getElementById(`tierOrigPrice_${tier}`);
   const fallback = editionPricing[tier] || { price: 2990, originalPrice: 3590 };
   const newPrice = priceEl ? (parseFloat(priceEl.value) || fallback.price) : fallback.price;
   const newOrig = origEl ? (parseFloat(origEl.value) || Math.round(newPrice * 1.2)) : fallback.originalPrice;
+
+  editionPricing[tier].price = newPrice;
+  editionPricing[tier].originalPrice = newOrig;
 
   let updatedCount = 0;
   printsList.forEach(p => {
