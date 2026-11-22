@@ -674,21 +674,6 @@ async function saveAllChanges(isSilent = false) {
   }
 }
 
-// Reset to Factory Default Data
-function resetToDefaults() {
-  if (!confirm("Are you sure you want to reset all products back to original catalogue defaults? This will erase any local custom edits.")) {
-    return;
-  }
-  localStorage.removeItem('sambalke_custom_prints');
-  localStorage.removeItem('sambalke_custom_other_products');
-  localStorage.removeItem('sambalke_edition_pricing');
-  loadCatalogueData();
-  renderSidebarList();
-  if (printsList.length > 0) selectProduct(printsList[0]);
-  updateMetrics();
-  showToast('✓ Restored original catalogue data from data.js');
-}
-
 // Add New Product
 function openAddProductModal() {
   document.getElementById('newProdName').value = '';
