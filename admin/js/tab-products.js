@@ -91,29 +91,33 @@ function renderSidebarList() {
 
   filtered.forEach(item => {
     const li = document.createElement('li');
-    li.className = `product-item ${window.AdminState.activeItem && window.AdminState.activeItem.id === item.id ? 'active' : ''}`;
+    const isInactive = item.isActive === false;
+    const isSelected = window.AdminState.activeItem && window.AdminState.activeItem.id === item.id;
+    const isHigh = item.isHighlighted === true;
+
+    li.className = `product-list-item ${isSelected ? 'active' : ''} ${isInactive ? 'is-inactive' : ''}`;
+    li.dataset.productId = item.id;
     li.onclick = () => selectProduct(item);
 
-    const isHidden = item.isActive === false;
-    const isHigh = item.isHighlighted === true;
     const tierInfo = window.AdminState.editionPricing[item.tier];
-    const badgeText = item.badge || (tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : 'Line');
+    const editionName = tierInfo ? tierInfo.name : (item.tier === 'other' ? 'Other Line' : 'Line');
+    const editionEmoji = tierInfo ? (tierInfo.emoji || '') : (item.tier === 'other' ? '👜' : '');
+    const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
+    const thumbSrc = item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg';
+    const overrideIndicator = item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.72rem; margin-left: 0.2rem;">⚡</span>' : '';
 
     li.innerHTML = `
-      <div class="prod-thumb">
-        <img src="${item.image || 'https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="${item.name}" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
-      </div>
-      <div class="prod-meta">
-        <div class="prod-name" title="${item.name}">${item.name}</div>
-        <div class="prod-sub">${item.motif || item.fabric || item.id}</div>
-        <div style="display: flex; gap: 0.35rem; align-items: center; margin-top: 0.25rem; flex-wrap: wrap;">
-          <span class="prod-badge" style="font-size: 0.68rem; padding: 0.1rem 0.4rem; border-radius: 4px; background: #FAF7F2; border: 1px solid #EFE8DC;">${badgeText}</span>
-          ${isHigh ? '<span style="font-size: 0.68rem; padding: 0.1rem 0.4rem; border-radius: 4px; background: #FEF3C7; color: #92400E; font-weight: 700;">★ Highlight</span>' : ''}
-          ${isHidden ? '<span style="font-size: 0.68rem; padding: 0.1rem 0.4rem; border-radius: 4px; background: #FEE2E2; color: #DC2626; font-weight: 700;">Hidden</span>' : ''}
+      <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg'">
+      <div class="item-info">
+        <div class="item-title">
+          <span>${item.name}</span>
+          ${isHigh ? '<span class="highlight-badge">★ Highlight</span>' : ''}
+          ${isInactive ? '<span class="inactive-tag">Hidden</span>' : ''}
         </div>
-      </div>
-      <div class="prod-price-col">
-        <div class="prod-price">₹${(item.price || 0).toLocaleString('en-IN')}</div>
+        <div class="item-meta">
+          <span class="item-price">₹${(item.price || 0).toLocaleString('en-IN')}${overrideIndicator}</span>
+          <span class="tier-pill ${tierClass}">${editionEmoji ? editionEmoji + ' ' : ''}${editionName}</span>
+        </div>
       </div>
     `;
     listEl.appendChild(li);
@@ -125,11 +129,9 @@ function selectProduct(item) {
   populateForm(item);
 
   // Update active item styling in sidebar
-  document.querySelectorAll('#productList .product-item').forEach(el => el.classList.remove('active'));
-  const currentLi = Array.from(document.querySelectorAll('#productList .product-item')).find(el => {
-    return el.querySelector('.prod-name')?.textContent === item.name;
+  document.querySelectorAll('#productList .product-list-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.productId === item.id);
   });
-  if (currentLi) currentLi.classList.add('active');
 }
 
 function toggleHighlightStatus(isHighlight) {
