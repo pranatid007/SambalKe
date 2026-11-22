@@ -719,7 +719,23 @@ function updateLuluUI() {
   }
 
   if (priceDisplay) priceDisplay.textContent = priceFormatted;
-  if (origPriceDisplay) origPriceDisplay.textContent = origPriceFormatted;
+
+  const discountBadge = document.getElementById('luluDiscountBadge');
+  if (activeLuluPrint.originalPrice && activeLuluPrint.originalPrice > activeLuluPrint.price) {
+    const discount = Math.round(((activeLuluPrint.originalPrice - activeLuluPrint.price) / activeLuluPrint.originalPrice) * 100);
+    if (origPriceDisplay) {
+      origPriceDisplay.textContent = origPriceFormatted;
+      origPriceDisplay.style.display = 'inline';
+    }
+    if (discountBadge) {
+      discountBadge.textContent = `${discount}% OFF`;
+      discountBadge.style.display = 'inline-block';
+    }
+  } else {
+    if (origPriceDisplay) origPriceDisplay.style.display = 'none';
+    if (discountBadge) discountBadge.style.display = 'none';
+  }
+
   if (addPriceBtn) addPriceBtn.textContent = priceFormatted;
 
   if (wishBtn) {

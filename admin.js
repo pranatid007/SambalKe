@@ -554,11 +554,18 @@ function updateLivePreview(item) {
   document.getElementById('previewPrice').textContent = `₹${(item.price || 0).toLocaleString('en-IN')}`;
 
   const origEl = document.getElementById('previewOrigPrice');
+  const discountEl = document.getElementById('previewDiscountBadge');
   if (item.originalPrice && item.originalPrice > item.price) {
+    const disc = Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100);
     origEl.textContent = `₹${item.originalPrice.toLocaleString('en-IN')}`;
     origEl.style.display = 'inline';
+    if (discountEl) {
+      discountEl.textContent = `${disc}% OFF`;
+      discountEl.style.display = 'inline-block';
+    }
   } else {
     origEl.style.display = 'none';
+    if (discountEl) discountEl.style.display = 'none';
   }
 
   document.getElementById('previewShortDesc').textContent = item.desc || 'Pure handwoven Sambalpuri craftsmanship.';
