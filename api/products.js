@@ -59,6 +59,8 @@ export default async function handler(req, res) {
       let otherProducts = null;
       let editionPricing = null;
       let storefrontSettings = null;
+      let reels = null;
+      let brandContent = null;
       let updatedAt = null;
 
       for (const row of rows) {
@@ -75,6 +77,10 @@ export default async function handler(req, res) {
           editionPricing = parsed;
         } else if (row.key === 'storefront_settings') {
           storefrontSettings = parsed;
+        } else if (row.key === 'reels') {
+          reels = parsed;
+        } else if (row.key === 'brand_content') {
+          brandContent = parsed;
         }
       }
 
@@ -83,6 +89,8 @@ export default async function handler(req, res) {
         other_products: otherProducts || null,
         edition_pricing: editionPricing || null,
         storefront_settings: storefrontSettings || null,
+        reels: reels || null,
+        brand_content: brandContent || null,
         updated_at: updatedAt
       });
     } catch (err) {
@@ -106,7 +114,7 @@ export default async function handler(req, res) {
       if (typeof body === 'string') {
         try { body = JSON.parse(body); } catch (e) {}
       }
-      const { prints, other_products, edition_pricing, storefront_settings } = body || {};
+      const { prints, other_products, edition_pricing, storefront_settings, reels, brand_content } = body || {};
 
       if (prints && Array.isArray(prints)) {
         await sql`
@@ -141,6 +149,24 @@ export default async function handler(req, res) {
           VALUES ('storefront_settings', ${JSON.stringify(storefront_settings)}::jsonb, NOW())
           ON CONFLICT (key) DO UPDATE
           SET data = ${JSON.stringify(storefront_settings)}::jsonb, updated_at = NOW();
+        `;
+      }
+
+      if (reels && Array.isArray(reels)) {
+        await sql`
+          INSERT INTO catalogue (key, data, updated_at)
+          VALUES ('reels', ${JSON.stringify(reels)}::jsonb, NOW())
+          ON CONFLICT (key) DO UPDATE
+          SET data = ${JSON.stringify(reels)}::jsonb, updated_at = NOW();
+        `;
+      }
+
+      if (brand_content && typeof brand_content === 'object') {
+        await sql`
+          INSERT INTO catalogue (key, data, updated_at)
+          VALUES ('brand_content', ${JSON.stringify(brand_content)}::jsonb, NOW())
+          ON CONFLICT (key) DO UPDATE
+          SET data = ${JSON.stringify(brand_content)}::jsonb, updated_at = NOW();
         `;
       }
 

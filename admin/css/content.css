@@ -1,0 +1,90 @@
+/* ==========================================================================
+   SambalKe Studio Manager — Brand Story & Content Tab Styles
+   ========================================================================== */
+
+.content-admin-container {
+  padding: 1.75rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.content-admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.75rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.content-admin-intro h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--admin-primary);
+  margin-bottom: 0.35rem;
+}
+
+.content-admin-intro p {
+  color: var(--admin-text-muted);
+  font-size: 0.88rem;
+  max-width: 650px;
+}
+
+.content-section-card {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.5rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.content-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #F4EFE6;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.content-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+
+.story-pillar-box {
+  background: #FAF7F2;
+  border: 1px solid #EFE8DC;
+  border-radius: 8px;
+  padding: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.story-pillar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--admin-primary);
+  margin-bottom: 0.75rem;
+}
+
+.story-pillar-badge {
+  background: var(--admin-primary);
+  color: #FFFFFF;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+}

@@ -13,8 +13,10 @@
   <link rel="stylesheet" href="admin/css/layout.css?v=4.0">
   <link rel="stylesheet" href="admin/css/products.css?v=4.0">
   <link rel="stylesheet" href="admin/css/categories.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/media.css?v=4.0">
   <link rel="stylesheet" href="admin/css/storefront.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/reels.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/content.css?v=4.0">
+  <link rel="stylesheet" href="admin/css/media.css?v=4.0">
   <link rel="stylesheet" href="admin/css/settings.css?v=4.0">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 </head>
@@ -86,15 +88,26 @@
           <span>Categories &amp; Tiers</span>
         </button>
 
-        <div class="wp-nav-heading" style="margin-top: 0.5rem;">Assets &amp; Branding</div>
-        <button class="wp-nav-item" data-tab="media" onclick="switchAdminTab('media')">
-          <span class="wp-nav-icon">🖼️</span>
-          <span>Media Library</span>
-        </button>
-
+        <div class="wp-nav-heading" style="margin-top: 0.5rem;">Website Content &amp; Media</div>
         <button class="wp-nav-item" data-tab="storefront" onclick="switchAdminTab('storefront')">
           <span class="wp-nav-icon">✨</span>
           <span>Storefront &amp; Banners</span>
+        </button>
+
+        <button class="wp-nav-item" data-tab="reels" onclick="switchAdminTab('reels')">
+          <span class="wp-nav-icon">🎬</span>
+          <span>Instagram Reels</span>
+          <span class="wp-nav-badge" id="navReelsCount">...</span>
+        </button>
+
+        <button class="wp-nav-item" data-tab="content" onclick="switchAdminTab('content')">
+          <span class="wp-nav-icon">📖</span>
+          <span>Story &amp; Pages</span>
+        </button>
+
+        <button class="wp-nav-item" data-tab="media" onclick="switchAdminTab('media')">
+          <span class="wp-nav-icon">🖼️</span>
+          <span>Media Library</span>
         </button>
 
         <div class="wp-nav-heading" style="margin-top: 0.5rem;">System</div>
@@ -558,14 +571,14 @@
         </section>
 
         <!-- ===================================================================
-             TAB 4: STOREFRONT & BANNERS
+             TAB: STOREFRONT & BANNERS
              =================================================================== -->
         <section class="admin-tab-panel" id="tab-storefront">
           <div class="storefront-container">
             <div class="storefront-header-section">
               <div class="storefront-intro">
-                <h2>Storefront &amp; Banners</h2>
-                <p>Customize the messages, promo banners, and hero headlines that customers see on the live website.</p>
+                <h2>Storefront &amp; Hero Banners</h2>
+                <p>Customize announcements, marquee tickers, hero headlines, and action buttons shown on the customer storefront.</p>
               </div>
               <button class="admin-btn admin-btn-primary" onclick="saveStorefrontSettings()">
                 💾 Save Storefront Settings
@@ -585,19 +598,45 @@
                 </label>
               </div>
 
+              <!-- Color Accent Theme Selector -->
+              <div style="margin-bottom: 0.85rem;">
+                <label style="font-size: 0.76rem; font-weight: 700; color: var(--admin-text-muted); text-transform: uppercase; margin-bottom: 0.4rem; display: block;">Banner Theme Color</label>
+                <div class="theme-pill-selector">
+                  <button type="button" class="theme-pill-btn theme-maroon active" data-theme="maroon" onclick="setAnnouncementTheme('maroon')">Regal Maroon</button>
+                  <button type="button" class="theme-pill-btn theme-dark" data-theme="dark" onclick="setAnnouncementTheme('dark')">Midnight Obsidian</button>
+                  <button type="button" class="theme-pill-btn theme-gold" data-theme="gold" onclick="setAnnouncementTheme('gold')">Festive Golden Zari</button>
+                </div>
+              </div>
+
               <!-- Live Preview of Announcement Bar -->
               <div class="banner-live-preview" id="bannerPreviewBox">
                 <span id="bannerLivePreviewText">✨ Handcrafted in Odisha • Free Express Shipping Across India • 100% Pure Silk &amp; Cotton</span>
               </div>
 
-              <div class="form-group">
-                <label for="settingAnnText">Announcement Banner Text</label>
-                <input type="text" id="settingAnnText" class="form-control" oninput="updateBannerLivePreview()" placeholder="e.g. ✨ Free Express Shipping Across India on all orders this week">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="settingAnnText">Announcement Banner Text</label>
+                  <input type="text" id="settingAnnText" class="form-control" oninput="updateBannerLivePreview()" placeholder="e.g. ✨ Free Express Shipping Across India on all orders this week">
+                </div>
+                <div class="form-group">
+                  <label for="settingAnnLink">Click Action Destination (URL or #hash)</label>
+                  <input type="text" id="settingAnnLink" class="form-control" placeholder="#collection">
+                </div>
+              </div>
+            </div>
+
+            <!-- Running Marquee Ticker -->
+            <div class="storefront-section-card">
+              <div class="storefront-card-header">
+                <div class="storefront-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  Running Promotional Marquee Ticker
+                </div>
               </div>
 
-              <div class="form-group">
-                <label for="settingAnnLink">Click Action Link / Anchor</label>
-                <input type="text" id="settingAnnLink" class="form-control" placeholder="#catalogue">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="settingMarquee">Ticker Highlight Phrases (separated by •)</label>
+                <input type="text" id="settingMarquee" class="form-control" placeholder="✨ Pure Mulberry Silk • 100% Hand-tied Bandha • Master Weavers of Bargarh • Worldwide Delivery">
               </div>
             </div>
 
@@ -606,42 +645,276 @@
               <div class="storefront-card-header">
                 <div class="storefront-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  Hero Section Headlines
+                  Hero Section Headlines &amp; Call-to-Actions
                 </div>
               </div>
 
               <div class="form-group">
-                <label for="settingHeroHead">Hero Title / Headline</label>
-                <input type="text" id="settingHeroHead" class="form-control" placeholder="Artisan Heritage, Woven for Tomorrow">
+                <label for="settingHeroBadge">Top Accent Badge Pill</label>
+                <input type="text" id="settingHeroBadge" class="form-control" oninput="updateBannerLivePreview()" placeholder="Odisha Handloom Heritage">
               </div>
 
               <div class="form-group">
-                <label for="settingHeroSub">Hero Subhead / Lore Summary</label>
-                <textarea id="settingHeroSub" class="form-control" rows="2" placeholder="Limited edition Ikat &amp; Bandha handbags handcrafted by master weavers of Western Odisha."></textarea>
+                <label for="settingHeroHead">Hero Title / Main Headline</label>
+                <input type="text" id="settingHeroHead" class="form-control" oninput="updateBannerLivePreview()" placeholder="Artisan Heritage, Woven for Tomorrow">
+              </div>
+
+              <div class="form-group">
+                <label for="settingHeroSub">Hero Narrative Subhead</label>
+                <textarea id="settingHeroSub" class="form-control" rows="2" oninput="updateBannerLivePreview()" placeholder="Limited edition Ikat &amp; Bandha handbags handcrafted by master weavers of Western Odisha."></textarea>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="settingCtaPrimaryText">Primary Button Text</label>
+                  <input type="text" id="settingCtaPrimaryText" class="form-control" oninput="updateBannerLivePreview()" placeholder="Explore Weaves →">
+                </div>
+                <div class="form-group">
+                  <label for="settingCtaPrimaryLink">Primary Button Link</label>
+                  <input type="text" id="settingCtaPrimaryLink" class="form-control" placeholder="#collection">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="settingCtaSecondaryText">Secondary Button Text</label>
+                  <input type="text" id="settingCtaSecondaryText" class="form-control" oninput="updateBannerLivePreview()" placeholder="Watch Reels 🎬">
+                </div>
+                <div class="form-group">
+                  <label for="settingCtaSecondaryLink">Secondary Button Link</label>
+                  <input type="text" id="settingCtaSecondaryLink" class="form-control" placeholder="#reels">
+                </div>
+              </div>
+
+              <!-- Composite Live Storefront Mockup Preview -->
+              <div style="margin-top: 1.5rem;">
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--admin-text-main); display: flex; align-items: center; gap: 0.4rem;">
+                  <span>🖥️</span> Live Storefront Preview Mockup
+                </label>
+                <div class="storefront-mockup-frame">
+                  <div class="mockup-browser-bar">
+                    <span class="mockup-dot red"></span>
+                    <span class="mockup-dot yellow"></span>
+                    <span class="mockup-dot green"></span>
+                    <span class="mockup-url-bar">sambhalke.com</span>
+                  </div>
+                  <div id="mockupBanner" style="background: #8B1E2B; color: #FFFFFF; padding: 0.35rem 0.75rem; font-size: 0.72rem; text-align: center; font-weight: 600;">
+                    ✨ Handcrafted in Odisha • Free Express Shipping Across India
+                  </div>
+                  <div class="mockup-hero-stage">
+                    <span class="mockup-badge" id="mockupBadge">Odisha Handloom Heritage</span>
+                    <h2 class="mockup-hero-title" id="mockupTitle">Artisan Heritage, Woven for Tomorrow</h2>
+                    <p class="mockup-hero-sub" id="mockupSub">Limited edition Ikat &amp; Bandha handbags handcrafted by master weavers of Western Odisha.</p>
+                    <div class="mockup-btn-row">
+                      <span class="mockup-cta-btn primary" id="mockupCta1">Explore Weaves →</span>
+                      <span class="mockup-cta-btn secondary" id="mockupCta2">Watch Reels 🎬</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Contact & Social Details -->
-            <div class="storefront-section-card">
-              <div class="storefront-card-header">
-                <div class="storefront-card-title">
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB: INSTAGRAM REELS MANAGER
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-reels">
+          <div class="reels-admin-container">
+            <div class="reels-admin-header">
+              <div class="reels-admin-intro">
+                <h2>Instagram Reels Showcase</h2>
+                <p>Manage viral styling videos, customer reviews, and weaving studio reels embedded on your storefront.</p>
+              </div>
+              <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <span class="tier-pill luxe" id="reelsCountBadge">...</span>
+                <button class="admin-btn admin-btn-primary" onclick="openReelModal()">
+                  + Add New Reel
+                </button>
+              </div>
+            </div>
+
+            <!-- Reels Dynamic Grid -->
+            <div class="reels-admin-grid" id="reelsGridContainer">
+              <!-- Rendered dynamically via renderReelsTab() -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB: BRAND STORY & CONTENT
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-content">
+          <div class="content-admin-container">
+            <div class="content-admin-header">
+              <div class="content-admin-intro">
+                <h2>Brand Story &amp; Content Pages</h2>
+                <p>Manage "The Story Behind the Name", artisan heritage pillars, customer care contact channels, and certified handloom policies.</p>
+              </div>
+              <button class="admin-btn admin-btn-primary" onclick="saveContentSettings()">
+                💾 Save Story &amp; Content
+              </button>
+            </div>
+
+            <!-- Brand Lore / Heritage Section -->
+            <div class="content-section-card">
+              <div class="content-card-header">
+                <div class="content-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  The Story Behind the Name: SambalKe
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="editStoryHeading">Main Story Section Title</label>
+                <input type="text" id="editStoryHeading" class="form-control" placeholder="The Story Behind the Name: SambalKe">
+              </div>
+
+              <div class="form-group">
+                <label for="editStoryLead">Lead Narrative Story</label>
+                <textarea id="editStoryLead" class="form-control" rows="3" placeholder="A playful yet profound confluence of two identities: 'Sambal' honoring the historic Sambalpuri Bandha heritage..."></textarea>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="editOriginLocation">Weaving Hub &amp; Region</label>
+                  <input type="text" id="editOriginLocation" class="form-control" placeholder="Bargarh, Western Odisha">
+                </div>
+                <div class="form-group">
+                  <label for="editOriginNote">Artisan Hub Footnote</label>
+                  <input type="text" id="editOriginNote" class="form-control" placeholder="Known as the premier handloom hub of India. Every metre requires up to 14 days of tie-and-dye preparation.">
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 Heritage Pillars -->
+            <div class="content-section-card">
+              <div class="content-card-header">
+                <div class="content-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                  Artisan Heritage Pillars (3 Feature Story Points)
+                </div>
+              </div>
+
+              <!-- Pillar 1 -->
+              <div class="story-pillar-box">
+                <div class="story-pillar-header">
+                  <span class="story-pillar-badge">01</span>
+                  <span>Heritage Pillar 1</span>
+                </div>
+                <div class="form-group">
+                  <label for="editPillar1Title">Pillar Title</label>
+                  <input type="text" id="editPillar1Title" class="form-control" placeholder="Bandha Kala (Double Ikat)">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="editPillar1Desc">Pillar Description</label>
+                  <textarea id="editPillar1Desc" class="form-control" rows="2" placeholder="Unlike surface prints, the threads are tie-dyed in intricate mathematical calculations prior to weaving..."></textarea>
+                </div>
+              </div>
+
+              <!-- Pillar 2 -->
+              <div class="story-pillar-box">
+                <div class="story-pillar-header">
+                  <span class="story-pillar-badge">02</span>
+                  <span>Heritage Pillar 2</span>
+                </div>
+                <div class="form-group">
+                  <label for="editPillar2Title">Pillar Title</label>
+                  <input type="text" id="editPillar2Title" class="form-control" placeholder="Sacred Motifs of Western Odisha">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="editPillar2Desc">Pillar Description</label>
+                  <textarea id="editPillar2Desc" class="form-control" rows="2" placeholder="From the checkered Passapalli to the Konark Chakra and temple spires (Kumbha)..."></textarea>
+                </div>
+              </div>
+
+              <!-- Pillar 3 -->
+              <div class="story-pillar-box">
+                <div class="story-pillar-header">
+                  <span class="story-pillar-badge">03</span>
+                  <span>Heritage Pillar 3</span>
+                </div>
+                <div class="form-group">
+                  <label for="editPillar3Title">Pillar Title</label>
+                  <input type="text" id="editPillar3Title" class="form-control" placeholder="Fulfilling an Artisan's Dream">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="editPillar3Desc">Pillar Description</label>
+                  <textarea id="editPillar3Desc" class="form-control" rows="2" placeholder="Every bag you carry directly funds generational weaver families in Bargarh..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact & Studio Channels -->
+            <div class="content-section-card">
+              <div class="content-card-header">
+                <div class="content-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                  Customer Support &amp; Social Links
+                  Official WhatsApp &amp; Customer Channels
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="editContentWhatsApp">WhatsApp Order Number (with Country Code)</label>
+                  <input type="text" id="editContentWhatsApp" class="form-control" placeholder="918971188019">
+                </div>
+                <div class="form-group">
+                  <label for="editContentWaGreeting">Default WhatsApp Greeting Message</label>
+                  <input type="text" id="editContentWaGreeting" class="form-control" placeholder="Hi SambalKe Studio! 👋 I'm browsing your website and had a question about ordering a bag.">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="editContentEmail">Customer Care Email</label>
+                  <input type="email" id="editContentEmail" class="form-control" placeholder="care@sambalke.com">
+                </div>
+                <div class="form-group">
+                  <label for="editContentInstaHandle">Instagram Handle</label>
+                  <input type="text" id="editContentInstaHandle" class="form-control" placeholder="@sambal.ke">
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="editContentInstaUrl">Instagram Direct Message URL</label>
+                  <input type="text" id="editContentInstaUrl" class="form-control" placeholder="https://ig.me/m/sambal.ke">
+                </div>
+                <div class="form-group">
+                  <label for="editContentHours">Studio Operational Hours</label>
+                  <input type="text" id="editContentHours" class="form-control" placeholder="Mon - Sat: 10:00 AM - 7:00 PM IST">
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="editContentAtelier">Atelier &amp; Studio Location</label>
+                <input type="text" id="editContentAtelier" class="form-control" placeholder="Bargarh &amp; Bhubaneswar, Odisha, India">
+              </div>
+            </div>
+
+            <!-- Trust Badges -->
+            <div class="content-section-card">
+              <div class="content-card-header">
+                <div class="content-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Storefront Trust Badges &amp; Guarantees
                 </div>
               </div>
 
               <div class="form-grid-3">
-                <div class="form-group">
-                  <label for="settingPhone">WhatsApp / Phone</label>
-                  <input type="text" id="settingPhone" class="form-control" placeholder="+91 98765 43210">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="editTrustBadge1">Trust Badge 1</label>
+                  <input type="text" id="editTrustBadge1" class="form-control" placeholder="100% Certified Authentic Handloom">
                 </div>
-                <div class="form-group">
-                  <label for="settingEmail">Support Email</label>
-                  <input type="email" id="settingEmail" class="form-control" placeholder="care@sambalke.com">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="editTrustBadge2">Trust Badge 2</label>
+                  <input type="text" id="editTrustBadge2" class="form-control" placeholder="Fair Wages Direct to Artisan Families">
                 </div>
-                <div class="form-group">
-                  <label for="settingInsta">Instagram Handle</label>
-                  <input type="text" id="settingInsta" class="form-control" placeholder="@sambalke.official">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="editTrustBadge3">Trust Badge 3</label>
+                  <input type="text" id="editTrustBadge3" class="form-control" placeholder="Dispatched within 24-48 Hours">
                 </div>
               </div>
             </div>
@@ -757,6 +1030,79 @@
 
   </div>
 
+  <!-- Add / Edit Instagram Reel Modal -->
+  <div class="modal-backdrop" id="reelEditModal">
+    <div class="modal-content" style="max-width: 640px;">
+      <div class="modal-header">
+        <h3 id="reelModalHeading">Add New Instagram Reel</h3>
+        <button class="modal-close" onclick="closeReelModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 72vh; overflow-y: auto;">
+        <div class="form-group">
+          <label for="editReelTitle">Reel Title / Hook Headline *</label>
+          <input type="text" id="editReelTitle" class="form-control" placeholder="e.g. Hey, Stop Scrolling!">
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="editReelBadge">Badge Tag</label>
+            <input type="text" id="editReelBadge" class="form-control" placeholder="e.g. Viral, Trending, Fan Favorite">
+          </div>
+          <div class="form-group">
+            <label for="editReelViews">Views Display</label>
+            <input type="text" id="editReelViews" class="form-control" placeholder="e.g. 28.5K">
+          </div>
+          <div class="form-group">
+            <label for="editReelLikes">Likes Display</label>
+            <input type="text" id="editReelLikes" class="form-control" placeholder="e.g. 3.4K">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="editReelTag">Category Tag</label>
+            <input type="text" id="editReelTag" class="form-control" placeholder="e.g. Workwear, Brand Intro, Festive">
+          </div>
+          <div class="form-group">
+            <label for="editReelSound">Audio Track / Sound</label>
+            <input type="text" id="editReelSound" class="form-control" placeholder="e.g. SambalKe Original • Artisan Loom Beats">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editReelQuote">Catchy Reel Quote / Short Hook</label>
+          <input type="text" id="editReelQuote" class="form-control" placeholder="e.g. Power dressing, but make it Sambalpuri. 🤎✨">
+        </div>
+
+        <div class="form-group">
+          <label for="editReelCaption">Extended Video Caption &amp; Story</label>
+          <textarea id="editReelCaption" class="form-control" rows="3" placeholder="Full Instagram reel description, artisan process, styling tips..."></textarea>
+        </div>
+
+        <!-- Reel Cover Image Upload -->
+        <div class="form-group" style="margin-bottom: 0;">
+          <label style="font-weight: 700; margin-bottom: 0.45rem; display: block;">Reel Vertical Video Poster / Cover Photo</label>
+          <input type="hidden" id="editReelImage">
+
+          <div style="display: flex; gap: 1rem; align-items: center; background: #FAF7F2; border: 1.5px dashed #D6C7B2; border-radius: 8px; padding: 0.85rem;">
+            <img id="reelCoverPreview" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Cover" style="width: 60px; height: 90px; object-fit: cover; border-radius: 6px; border: 1px solid var(--admin-border);">
+            <div style="flex: 1;">
+              <button type="button" class="admin-btn admin-btn-outline" onclick="document.getElementById('reelCoverFileInput').click()" style="font-size: 0.8rem; margin-bottom: 0.35rem;">
+                📁 Browse &amp; Upload Cover Photo
+              </button>
+              <div style="font-size: 0.72rem; color: var(--admin-text-muted);">Auto-uploads to Vercel Blob CDN • Recommended 9:16 vertical ratio</div>
+              <input type="file" id="reelCoverFileInput" accept="image/*" style="display: none;" onchange="handleReelCoverUpload(this)">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="admin-btn admin-btn-outline" onclick="closeReelModal()">Cancel</button>
+        <button class="admin-btn admin-btn-primary" onclick="saveReelFromModal()">Save Reel to Showcase</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Add New Product Modal -->
   <div class="modal-backdrop" id="newProdModal">
     <div class="modal-content">
@@ -800,8 +1146,10 @@
   <script src="admin/js/navigation.js?v=4.0"></script>
   <script src="admin/js/tab-products.js?v=4.0"></script>
   <script src="admin/js/tab-categories.js?v=4.0"></script>
-  <script src="admin/js/tab-media.js?v=4.0"></script>
   <script src="admin/js/tab-storefront.js?v=4.0"></script>
+  <script src="admin/js/tab-reels.js?v=4.0"></script>
+  <script src="admin/js/tab-content.js?v=4.0"></script>
+  <script src="admin/js/tab-media.js?v=4.0"></script>
   <script src="admin/js/tab-settings.js?v=4.0"></script>
   <script src="admin/js/main.js?v=4.0"></script>
 </body>

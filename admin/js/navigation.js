@@ -11,13 +11,21 @@ const TAB_CONFIG = {
     title: 'Categories & Tiers',
     breadcrumb: 'Store Setup / Tiers & Global Pricing'
   },
+  storefront: {
+    title: 'Storefront & Banners',
+    breadcrumb: 'Customer Experience / Announcement Bar & Hero Banners'
+  },
+  reels: {
+    title: 'Instagram Reels Manager',
+    breadcrumb: 'Customer Experience / Social Video Showcases'
+  },
+  content: {
+    title: 'Brand Story & Content',
+    breadcrumb: 'Pages / Heritage Lore, Artisan Pillars & Contact Info'
+  },
   media: {
     title: 'Media Library',
     breadcrumb: 'Cloud Assets / Vercel Blob Storage CDN'
-  },
-  storefront: {
-    title: 'Storefront & Banners',
-    breadcrumb: 'Customer Experience / Announcement Bar & Brand Info'
   },
   settings: {
     title: 'Settings & Database',
@@ -59,10 +67,14 @@ function switchAdminTab(tabId) {
     if (typeof updateMetrics === 'function') updateMetrics();
   } else if (tabId === 'categories') {
     if (typeof renderCategoriesTab === 'function') renderCategoriesTab();
-  } else if (tabId === 'media') {
-    if (typeof loadMediaLibrary === 'function') loadMediaLibrary();
   } else if (tabId === 'storefront') {
     if (typeof renderStorefrontTab === 'function') renderStorefrontTab();
+  } else if (tabId === 'reels') {
+    if (typeof renderReelsTab === 'function') renderReelsTab();
+  } else if (tabId === 'content') {
+    if (typeof renderContentTab === 'function') renderContentTab();
+  } else if (tabId === 'media') {
+    if (typeof loadMediaLibrary === 'function') loadMediaLibrary();
   } else if (tabId === 'settings') {
     if (typeof renderSettingsTab === 'function') renderSettingsTab();
   }

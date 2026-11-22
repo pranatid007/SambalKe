@@ -13,6 +13,9 @@ function updateMetrics() {
 
   const navCount = document.getElementById('navProductCount');
   if (navCount) navCount.textContent = totalItems;
+
+  const navReels = document.getElementById('navReelsCount');
+  if (navReels) navReels.textContent = (window.AdminState.reelsList || []).length;
 }
 
 function renderSidebarFilterChips() {

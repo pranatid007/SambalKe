@@ -501,6 +501,18 @@ async function syncLiveProductsFromNeon() {
         applyStorefrontSettings(data.storefront_settings);
       }
 
+      if (data.reels && Array.isArray(data.reels) && data.reels.length > 0) {
+        REELS_DATA.length = 0;
+        data.reels.forEach(r => REELS_DATA.push(r));
+        localStorage.setItem('sambalke_custom_reels', JSON.stringify(data.reels));
+        if (typeof initReels === 'function') initReels();
+      }
+
+      if (data.brand_content && typeof data.brand_content === 'object') {
+        localStorage.setItem('sambalke_brand_content', JSON.stringify(data.brand_content));
+        applyBrandContent(data.brand_content);
+      }
+
       if (hasUpdates) {
         loadAppEditionPricing();
         renderLuluTierFilterChips();
@@ -522,10 +534,73 @@ function applyStorefrontSettings(s) {
   const content = document.querySelector('.announcement-content');
   if (bar && s.announcementEnabled === false) {
     bar.style.display = 'none';
-  } else if (bar && content && s.announcementText) {
+  } else if (bar && content) {
     bar.style.display = 'block';
-    content.innerHTML = `<span>${s.announcementText}</span>` + 
-      (s.announcementLink ? ` <a href="${s.announcementLink}" class="announcement-link">Explore →</a>` : '');
+    if (s.announcementTheme === 'dark') {
+      bar.style.background = '#1C1917';
+      bar.style.color = '#FFFFFF';
+    } else if (s.announcementTheme === 'gold') {
+      bar.style.background = '#C59B27';
+      bar.style.color = '#1C1917';
+    } else {
+      bar.style.background = '#8B1E2B';
+      bar.style.color = '#FFFFFF';
+    }
+    if (s.announcementText) {
+      content.innerHTML = `<span>${s.announcementText}</span>` + 
+        (s.announcementLink ? ` <a href="${s.announcementLink}" class="announcement-link">Explore →</a>` : '');
+    }
+  }
+
+  // Hero section updates
+  if (s.heroHeadline) {
+    const heroTitle = document.querySelector('.hero-title');
+    if (heroTitle) heroTitle.textContent = s.heroHeadline;
+  }
+  if (s.heroSubhead) {
+    const heroDesc = document.querySelector('.hero-description');
+    if (heroDesc) heroDesc.textContent = s.heroSubhead;
+  }
+  if (s.heroBadge) {
+    const badgeSpan = document.querySelector('.hero-badge span:last-child');
+    if (badgeSpan) badgeSpan.textContent = s.heroBadge;
+  }
+}
+
+function applyBrandContent(c) {
+  if (!c || typeof c !== 'object') return;
+
+  // Story & Heritage
+  if (c.storyHeading) {
+    const titleEl = document.querySelector('.heritage-title');
+    if (titleEl) titleEl.innerHTML = c.storyHeading;
+  }
+  if (c.storyLead) {
+    const leadEl = document.querySelector('.heritage-lead');
+    if (leadEl) leadEl.innerHTML = c.storyLead;
+  }
+
+  // 3 Pillars
+  const items = document.querySelectorAll('.story-points .point-item');
+  if (items.length >= 3) {
+    if (c.point1Title) items[0].querySelector('h3').textContent = c.point1Title;
+    if (c.point1Desc) items[0].querySelector('p').textContent = c.point1Desc;
+    if (c.point2Title) items[1].querySelector('h3').textContent = c.point2Title;
+    if (c.point2Desc) items[1].querySelector('p').textContent = c.point2Desc;
+    if (c.point3Title) items[2].querySelector('h3').textContent = c.point3Title;
+    if (c.point3Desc) items[2].querySelector('p').textContent = c.point3Desc;
+  }
+
+  // Contact Channels
+  if (c.whatsappNumber) {
+    const waPill = document.querySelector('.floating-contact-stack .wa-pill-link');
+    const greeting = encodeURIComponent(c.whatsappGreeting || 'Hi SambalKe Studio!');
+    if (waPill) waPill.href = `https://wa.me/${c.whatsappNumber}?text=${greeting}`;
+  }
+  if (c.instagramUrl) {
+    document.querySelectorAll('a[href*="instagram.com"]').forEach(a => {
+      a.href = c.instagramUrl;
+    });
   }
 }
 

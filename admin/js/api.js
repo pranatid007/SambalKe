@@ -109,13 +109,39 @@ async function loadCatalogueData() {
     } catch (e) {}
   }
 
+  // 5. Load Instagram Reels
+  const savedReels = localStorage.getItem('sambalke_custom_reels');
+  if (savedReels) {
+    try { window.AdminState.reelsList = JSON.parse(savedReels); } catch (e) {}
+  } else if (typeof REELS_DATA !== 'undefined' && Array.isArray(REELS_DATA)) {
+    window.AdminState.reelsList = JSON.parse(JSON.stringify(REELS_DATA));
+  }
+  window.AdminState.reelsList.forEach(r => {
+    if (r.image) r.image = resolveCdnUrl(r.image);
+  });
+
+  // 6. Load Brand Story & Content
+  const savedContent = localStorage.getItem('sambalke_brand_content');
+  if (savedContent) {
+    try { window.AdminState.brandContent = { ...window.AdminState.brandContent, ...JSON.parse(savedContent) }; } catch (e) {}
+  } else {
+    if (typeof BRAND_DATA !== 'undefined') {
+      window.AdminState.brandContent.whatsappNumber = BRAND_DATA.whatsappNumber || window.AdminState.brandContent.whatsappNumber;
+      window.AdminState.brandContent.instagramHandle = BRAND_DATA.handle || window.AdminState.brandContent.instagramHandle;
+      window.AdminState.brandContent.instagramUrl = BRAND_DATA.instagramUrl || window.AdminState.brandContent.instagramUrl;
+    }
+    if (typeof ARTISAN_STORIES !== 'undefined') {
+      window.AdminState.brandContent.originLocation = ARTISAN_STORIES.region || window.AdminState.brandContent.originLocation;
+    }
+  }
+
   // Highlight check
   if (![...window.AdminState.printsList, ...window.AdminState.otherProductsList].some(p => p.isHighlighted === true) && window.AdminState.printsList.length > 0) {
     const defaultHighlight = window.AdminState.printsList.find(p => p.id === 'luxe-crimson-passapalli' || p.name === 'Crimson Passapalli') || window.AdminState.printsList[0];
     if (defaultHighlight) defaultHighlight.isHighlighted = true;
   }
 
-  // 5. Asynchronously fetch live catalogue from Neon Postgres API (cache-busted)
+  // 7. Asynchronously fetch live catalogue from Neon Postgres API (cache-busted)
   try {
     const resp = await fetch(`/api/products?t=${Date.now()}`);
     if (resp.ok) {
@@ -152,6 +178,19 @@ async function loadCatalogueData() {
         updated = true;
       }
 
+      if (cloudData.reels && Array.isArray(cloudData.reels) && cloudData.reels.length > 0) {
+        window.AdminState.reelsList = cloudData.reels;
+        window.AdminState.reelsList.forEach(r => { if (r.image) r.image = resolveCdnUrl(r.image); });
+        localStorage.setItem('sambalke_custom_reels', JSON.stringify(window.AdminState.reelsList));
+        updated = true;
+      }
+
+      if (cloudData.brand_content && typeof cloudData.brand_content === 'object') {
+        window.AdminState.brandContent = { ...window.AdminState.brandContent, ...cloudData.brand_content };
+        localStorage.setItem('sambalke_brand_content', JSON.stringify(window.AdminState.brandContent));
+        updated = true;
+      }
+
       window.AdminState.lastSyncTime = cloudData.updated_at || new Date().toISOString();
       updateDbBadge('connected', 'Cloud DB: Connected & Synced');
 
@@ -160,6 +199,8 @@ async function loadCatalogueData() {
         if (typeof renderAllTierDropdownsAndButtons === 'function') renderAllTierDropdownsAndButtons();
         if (typeof renderCategoriesTab === 'function') renderCategoriesTab();
         if (typeof renderStorefrontTab === 'function') renderStorefrontTab();
+        if (typeof renderReelsTab === 'function') renderReelsTab();
+        if (typeof renderContentTab === 'function') renderContentTab();
         if (typeof updateMetrics === 'function') updateMetrics();
 
         if (window.AdminState.activeItem) {
@@ -187,6 +228,8 @@ async function saveAllChanges(isSilent = false) {
   localStorage.setItem('sambalke_custom_other_products', JSON.stringify(window.AdminState.otherProductsList));
   localStorage.setItem('sambalke_edition_pricing', JSON.stringify(window.AdminState.editionPricing));
   localStorage.setItem('sambalke_storefront_settings', JSON.stringify(window.AdminState.storefrontSettings));
+  localStorage.setItem('sambalke_custom_reels', JSON.stringify(window.AdminState.reelsList));
+  localStorage.setItem('sambalke_brand_content', JSON.stringify(window.AdminState.brandContent));
 
   // 2. Push to cloud Neon Postgres Database via /api/products
   const creds = getAdminCredentials();
@@ -204,7 +247,9 @@ async function saveAllChanges(isSilent = false) {
         prints: window.AdminState.printsList,
         other_products: window.AdminState.otherProductsList,
         edition_pricing: window.AdminState.editionPricing,
-        storefront_settings: window.AdminState.storefrontSettings
+        storefront_settings: window.AdminState.storefrontSettings,
+        reels: window.AdminState.reelsList,
+        brand_content: window.AdminState.brandContent
       })
     });
 
@@ -264,16 +309,34 @@ function exportDataJs() {
     ALL_TIERS: window.AdminState.editionPricing
   };
 
+  const brandData = {
+    name: "SambalKe",
+    tagline: window.AdminState.storefrontSettings.heroHeadline || "Sambalpuri, Reimagined.",
+    bio: window.AdminState.storefrontSettings.heroSubhead || "Modern handbags • Handmade with love • Rooted in Odisha",
+    handle: window.AdminState.brandContent.instagramHandle || "@sambal.ke",
+    instagramUrl: window.AdminState.brandContent.instagramUrl || "https://www.instagram.com/sambal.ke/",
+    whatsappNumber: window.AdminState.brandContent.whatsappNumber || "918971188019",
+    origin: window.AdminState.brandContent.originLocation || "Bargarh & Western Odisha, India"
+  };
+
+  const artisanStories = {
+    region: window.AdminState.brandContent.originLocation || "Bargarh, Western Odisha",
+    craft: "Bandha Kala (Double Ikat Weaving)",
+    heritageYears: "800+",
+    ethos: window.AdminState.brandContent.storyLead || "Every SambalKe bag is woven on traditional wooden pit looms.",
+    weaverImpact: window.AdminState.brandContent.point3Desc || "100% fair wages directly to artisan families, preserving intangible cultural heritage."
+  };
+
   const fileContent = `// SambalKe Handcrafted Luxury — Product & Brand Database
 // Auto-generated from Studio Manager on ${new Date().toLocaleString()}
 
-const BRAND_DATA = ${JSON.stringify(typeof BRAND_DATA !== 'undefined' ? BRAND_DATA : {}, null, 2)};
+const BRAND_DATA = ${JSON.stringify(brandData, null, 2)};
 
 const CURRENCIES = ${JSON.stringify(typeof CURRENCIES !== 'undefined' ? CURRENCIES : {}, null, 2)};
 
 const GIFT_PACKAGING = ${JSON.stringify(typeof GIFT_PACKAGING !== 'undefined' ? GIFT_PACKAGING : {}, null, 2)};
 
-const REELS_DATA = ${JSON.stringify(typeof REELS_DATA !== 'undefined' ? REELS_DATA : [], null, 2)};
+const REELS_DATA = ${JSON.stringify(window.AdminState.reelsList, null, 2)};
 
 const PRICING_TIERS = ${JSON.stringify(pricingData, null, 2)};
 
@@ -283,7 +346,7 @@ const PRODUCTS_DATA = PRINTS_DATA;
 
 const OTHER_PRODUCTS_DATA = ${JSON.stringify(window.AdminState.otherProductsList, null, 2)};
 
-const ARTISAN_STORIES = ${JSON.stringify(typeof ARTISAN_STORIES !== 'undefined' ? ARTISAN_STORIES : {}, null, 2)};
+const ARTISAN_STORIES = ${JSON.stringify(artisanStories, null, 2)};
 `;
 
   const blob = new Blob([fileContent], { type: 'text/javascript;charset=utf-8' });
