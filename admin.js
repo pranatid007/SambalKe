@@ -619,9 +619,11 @@ function changeProductEdition(newEdition) {
     activeItem.price = tierInfo.price || 2990;
     activeItem.originalPrice = tierInfo.originalPrice || Math.round(activeItem.price * 1.2);
     activeItem.badge = `${tierInfo.emoji || ''} ${tierInfo.name || newEdition}`.trim();
+    activeItem.tag = activeItem.badge;
     delete activeItem.isPriceOverridden;
   } else if (newEdition === 'other') {
     activeItem.badge = 'Heritage Line';
+    activeItem.tag = 'Heritage Line';
   }
 
   // Handle seamless migration between printsList and otherProductsList
@@ -640,7 +642,8 @@ function changeProductEdition(newEdition) {
   // Update input fields
   document.getElementById('editPrice').value = activeItem.price;
   document.getElementById('editOriginalPrice').value = activeItem.originalPrice;
-  document.getElementById('editBadge').value = activeItem.badge;
+  const editBadgeEl = document.getElementById('editBadge');
+  if (editBadgeEl) editBadgeEl.value = activeItem.badge;
 
   handleFormChange();
   saveAllChanges();
@@ -722,7 +725,8 @@ function populateForm(item) {
   const isOther = item.tier === 'other' || otherProductsList.some(o => o.id === item.id);
   renderTierSelectOptions();
   document.getElementById('editTier').value = isOther ? 'other' : (item.tier || 'luxe');
-  document.getElementById('editBadge').value = item.badge || '';
+  const editBadgeEl = document.getElementById('editBadge');
+  if (editBadgeEl) editBadgeEl.value = item.badge || '';
   document.getElementById('editFabric').value = item.fabric || '';
   document.getElementById('editOrigin').value = item.origin || '';
   document.getElementById('editDimensions').value = item.dimensions || '';
@@ -777,7 +781,9 @@ function handleFormChange() {
     activeItem.tier = newTier;
   }
 
-  activeItem.badge = document.getElementById('editBadge').value;
+  const tierInfo = editionPricing[activeItem.tier];
+  activeItem.badge = tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name || activeItem.tier}`.trim() : (activeItem.tier === 'other' ? 'Heritage Line' : 'Artisan Collection');
+  activeItem.tag = activeItem.badge;
   activeItem.fabric = document.getElementById('editFabric').value;
   activeItem.origin = document.getElementById('editOrigin').value;
   activeItem.dimensions = document.getElementById('editDimensions').value;
@@ -1397,7 +1403,7 @@ function setupEventListeners() {
 
   // Live input changes
   const formInputs = [
-    'editTitle', 'editPrice', 'editOriginalPrice', 'editTier', 'editBadge',
+    'editTitle', 'editPrice', 'editOriginalPrice', 'editTier',
     'editFabric', 'editOrigin', 'editDimensions', 'editMotif',
     'editShortDesc', 'editDescription', 'editImage', 'editSwatch'
   ];
