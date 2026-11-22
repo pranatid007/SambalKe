@@ -176,7 +176,7 @@ Uploads base64-encoded image payloads from the admin media picker into Vercel Bl
 ## 📂 Project Directory Structure
 
 ```
-website1/
+sambalke/
 ├── index.html                   # Customer storefront layout & semantic structure
 ├── styles.css                   # Master CSS design system (tokens, components, responsive layout)
 ├── app.js                       # Storefront logic, cart/wishlist engines, Neon sync
