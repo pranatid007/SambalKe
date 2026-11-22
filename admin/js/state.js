@@ -27,7 +27,17 @@ window.AdminState = {
     heroCtaPrimaryText: "Explore Weaves →",
     heroCtaPrimaryLink: "#collection",
     heroCtaSecondaryText: "Watch Reels 🎬",
-    heroCtaSecondaryLink: "#reels"
+    heroCtaSecondaryLink: "#reels",
+    sections: [
+      { id: 'announcement', name: 'Top Announcement Bar', icon: '📢', visible: true, tag: 'Header' },
+      { id: 'hero', name: 'Hero Banner & Headline', icon: '✨', visible: true, tag: 'Hero' },
+      { id: 'collection', name: 'Core Edition Collections (Luxe & Premium)', icon: '👜', visible: true, tag: 'Products' },
+      { id: 'other-products', name: 'Bags & Accessories by Category', icon: '🎒', visible: true, tag: 'Products' },
+      { id: 'reels', name: 'Instagram Video Reels & Hooks', icon: '🎬', visible: true, tag: 'Engagement' },
+      { id: 'heritage', name: 'Artisan Heritage & Craft Story', icon: '🧵', visible: true, tag: 'Story' },
+      { id: 'reviews', name: 'Customer Testimonials & Trust', icon: '⭐', visible: true, tag: 'Social Proof' },
+      { id: 'ig-feed', name: 'Live Instagram Feed & Community', icon: '📸', visible: true, tag: 'Community' }
+    ]
   },
   reelsList: [],
   brandContent: {
@@ -50,7 +60,71 @@ window.AdminState = {
     atelierCity: "Bargarh & Bhubaneswar, Odisha, India",
     trustBadge1: "100% Certified Authentic Handloom",
     trustBadge2: "Fair Wages Direct to Artisan Families",
-    trustBadge3: "Dispatched within 24-48 Hours"
+    trustBadge3: "Dispatched within 24-48 Hours",
+    artisans: [
+      {
+        id: "artisan-1",
+        name: "Master Weaver Arjun Meher",
+        village: "Barpali, Bargarh",
+        craft: "Passapalli & Konark Double Ikat",
+        experience: "34 Years on Loom",
+        photo: "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_tote_bag.jpg",
+        quote: "Our threads carry 800 years of Odisha history. Every pass of the shuttle is a prayer for beauty and endurance."
+      },
+      {
+        id: "artisan-2",
+        name: "Sanju & Ramesh Meher",
+        village: "Bhatli, Western Odisha",
+        craft: "Natural Vegetable Dyeing & Bandha Kala",
+        experience: "28 Years on Loom",
+        photo: "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_shoulder_bag.jpg",
+        quote: "We tie and dye every thread by hand before it touches the loom. No two bags are ever 100% identical."
+      }
+    ],
+    craftSteps: [
+      {
+        step: 1,
+        title: "Yarn Selection & Reeling",
+        desc: "Pure mulberry silk and high-twist combed cotton yarns are hand-reeled for structural longevity."
+      },
+      {
+        step: 2,
+        title: "Mathematical Bandha Tie-Dye",
+        desc: "Yarns are bound with precision resist wraps and dipped in rich vat dyes, creating patterns directly in thread."
+      },
+      {
+        step: 3,
+        title: "Wooden Pit Loom Weaving",
+        desc: "Master artisans align warp and weft millimeter-by-millimeter. Motifs are woven into the fabric's core."
+      },
+      {
+        step: 4,
+        title: "Architectural Bag Tailoring",
+        desc: "Reinforced structured base, water-resistant interior lining, and solid antique brass YKK zips."
+      }
+    ],
+    faqs: [
+      {
+        id: "faq-1",
+        q: "How do I clean and care for my Sambalpuri Handloom Bag?",
+        a: "Spot clean gently with a damp cotton cloth and mild cleanser. For deep restoration, professional dry cleaning is recommended. Store in your complimentary dust bag away from direct sunlight."
+      },
+      {
+        id: "faq-2",
+        q: "Are these authentic handloom weaves or digital prints?",
+        a: "100% authentic hand-woven Sambalpuri Bandha (Ikat) crafted on traditional wooden pit looms by master weaver communities in Bargarh, Western Odisha."
+      },
+      {
+        id: "faq-3",
+        q: "What are your shipping timelines across India?",
+        a: "Ready pieces dispatch within 24–48 hours. Express courier delivers across metropolitan cities in 2–4 business days, and rest of India in 4–6 business days."
+      },
+      {
+        id: "faq-4",
+        q: "Can I place a customized corporate or festive gift order?",
+        a: "Yes! We craft bespoke gift hampers, corporate artisan sets, and personalized monogramming for bulk orders. Contact us directly on WhatsApp."
+      }
+    ]
   },
   mediaList: [],
   activeTab: 'products',

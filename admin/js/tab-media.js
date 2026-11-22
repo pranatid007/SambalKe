@@ -210,3 +210,154 @@ async function handleBulkMediaFiles(files) {
   renderMediaGrid();
   showToast(`✓ Uploaded ${successCount} of ${validFiles.length} images to CDN.`);
 }
+
+/* ==========================================================================
+   Universal Media Picker (WordPress-Style Asset Chooser)
+   ========================================================================== */
+let mediaPickerTargetInputId = null;
+let mediaPickerPreviewImgId = null;
+let mediaPickerFilter = 'all';
+let mediaPickerSearchQuery = '';
+
+function openMediaPicker(targetInputId, previewImgId) {
+  mediaPickerTargetInputId = targetInputId;
+  mediaPickerPreviewImgId = previewImgId;
+  mediaPickerSearchQuery = '';
+  mediaPickerFilter = 'all';
+
+  let modal = document.getElementById('universalMediaPickerModal');
+  if (!modal) {
+    createMediaPickerModalDom();
+    modal = document.getElementById('universalMediaPickerModal');
+  }
+
+  // Ensure assets are harvested
+  if (!window.AdminState.mediaList || window.AdminState.mediaList.length === 0) {
+    loadMediaLibrary().then(() => {
+      renderMediaPickerItems();
+    });
+  } else {
+    renderMediaPickerItems();
+  }
+
+  modal.classList.add('show');
+}
+
+function closeMediaPicker() {
+  const modal = document.getElementById('universalMediaPickerModal');
+  if (modal) modal.classList.remove('show');
+}
+
+function createMediaPickerModalDom() {
+  const div = document.createElement('div');
+  div.id = 'universalMediaPickerModal';
+  div.className = 'media-picker-modal-backdrop';
+  div.innerHTML = `
+    <div class="media-picker-modal-window">
+      <div class="media-picker-header">
+        <div class="media-picker-title">
+          <h3>Choose from Media Library</h3>
+          <p>Click any photo to instantly assign it to your selected field</p>
+        </div>
+        <button type="button" class="media-picker-close-btn" onclick="closeMediaPicker()">&times;</button>
+      </div>
+
+      <div class="media-picker-toolbar">
+        <input type="text" class="media-picker-search" placeholder="Search images by name..." oninput="onMediaPickerSearch(this.value)">
+        <div style="display: flex; gap: 0.4rem;">
+          <button type="button" class="media-filter-chip active" onclick="setMediaPickerFilter('all', this)">All</button>
+          <button type="button" class="media-filter-chip" onclick="setMediaPickerFilter('bag', this)">Bags</button>
+          <button type="button" class="media-filter-chip" onclick="setMediaPickerFilter('swatch', this)">Swatches</button>
+        </div>
+      </div>
+
+      <div class="media-picker-body">
+        <div class="media-picker-grid" id="mediaPickerGrid">
+          <!-- Items injected here -->
+        </div>
+      </div>
+
+      <div class="media-picker-footer">
+        <span id="mediaPickerItemCount">Loading assets...</span>
+        <button type="button" class="admin-btn admin-btn-outline" onclick="closeMediaPicker()">Cancel</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(div);
+
+  // Close on backdrop click
+  div.addEventListener('click', (e) => {
+    if (e.target === div) closeMediaPicker();
+  });
+}
+
+function setMediaPickerFilter(filter, btn) {
+  mediaPickerFilter = filter;
+  const modal = document.getElementById('universalMediaPickerModal');
+  if (modal) {
+    modal.querySelectorAll('.media-filter-chip').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+  renderMediaPickerItems();
+}
+
+function onMediaPickerSearch(val) {
+  mediaPickerSearchQuery = (val || '').toLowerCase();
+  renderMediaPickerItems();
+}
+
+function renderMediaPickerItems() {
+  const grid = document.getElementById('mediaPickerGrid');
+  const countEl = document.getElementById('mediaPickerItemCount');
+  if (!grid) return;
+
+  const assets = window.AdminState.mediaList || [];
+  const filtered = assets.filter(asset => {
+    const name = (asset.pathname || asset.url || '').toLowerCase();
+    if (mediaPickerSearchQuery && !name.includes(mediaPickerSearchQuery)) {
+      return false;
+    }
+    if (mediaPickerFilter === 'bag' && asset.type !== 'bag') return false;
+    if (mediaPickerFilter === 'swatch' && asset.type !== 'swatch') return false;
+    return true;
+  });
+
+  if (countEl) countEl.textContent = `${filtered.length} photos ready in library`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: var(--admin-text-muted);">
+        No matching photos found in Media Library.
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(a => {
+    const rawName = a.pathname || a.url.split('/').pop() || 'photo';
+    const cleanName = rawName.replace(/^images\//, '');
+    return `
+      <div class="media-picker-item" onclick="selectMediaItem('${a.url}')" title="Select: ${cleanName}">
+        <img src="${a.url}" class="media-picker-item-thumb" alt="${cleanName}" loading="lazy">
+        <span class="media-picker-item-name">${cleanName}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectMediaItem(url) {
+  if (mediaPickerTargetInputId) {
+    const input = document.getElementById(mediaPickerTargetInputId);
+    if (input) {
+      input.value = url;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  if (mediaPickerPreviewImgId) {
+    const img = document.getElementById(mediaPickerPreviewImgId);
+    if (img) img.src = url;
+  }
+  closeMediaPicker();
+  showToast('✓ Image selected from Media Library');
+}

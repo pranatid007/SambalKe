@@ -250,3 +250,162 @@
   color: #FFFFFF;
   border-color: #16A34A;
 }
+
+/* ==========================================================================
+   Universal Media Picker Modal (WordPress Style Asset Chooser)
+   ========================================================================== */
+.media-picker-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 25, 23, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.media-picker-modal-backdrop.show {
+  display: flex;
+}
+
+.media-picker-modal-window {
+  background: #FFFFFF;
+  border-radius: 14px;
+  width: 900px;
+  max-width: 95vw;
+  height: 80vh;
+  max-height: 750px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  border: 1px solid #E7DFC6;
+  overflow: hidden;
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.media-picker-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #F0EAE1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FAF7F2;
+}
+
+.media-picker-title h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--admin-primary);
+  margin: 0 0 0.2rem 0;
+}
+
+.media-picker-title p {
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+  margin: 0;
+}
+
+.media-picker-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  line-height: 1;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.media-picker-close-btn:hover {
+  background: #EFE8DC;
+  color: #1C1917;
+}
+
+.media-picker-toolbar {
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  border-bottom: 1px solid #F4EFE6;
+  background: #FFFFFF;
+  flex-wrap: wrap;
+}
+
+.media-picker-search {
+  flex: 1;
+  min-width: 220px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.media-picker-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+  background: #FDFBF7;
+}
+
+.media-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 1rem;
+}
+
+.media-picker-item {
+  border: 2px solid #EFE8DC;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.media-picker-item:hover {
+  border-color: var(--admin-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(139, 30, 43, 0.15);
+}
+
+.media-picker-item-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #F5EFEB;
+}
+
+.media-picker-item-name {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--admin-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  background: #FFFFFF;
+}
+
+.media-picker-footer {
+  padding: 0.85rem 1.5rem;
+  border-top: 1px solid #F0EAE1;
+  background: #FAF7F2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+}

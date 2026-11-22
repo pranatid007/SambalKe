@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Master Stylesheet & Modular CSS -->
-  <link rel="stylesheet" href="admin.css?v=4.5">
-  <link rel="stylesheet" href="admin/css/layout.css?v=4.5">
-  <link rel="stylesheet" href="admin/css/products.css?v=4.5">
-  <link rel="stylesheet" href="admin/css/categories.css?v=4.5">
-  <link rel="stylesheet" href="admin/css/storefront.css?v=4.5">
-  <link rel="stylesheet" href="admin/css/reels.css?v=4.5">
-  <link rel="stylesheet" href="admin/css/content.css?v=4.5">
-  <link rel="stylesheet" href="admin/css/media.css?v=4.5">
-  <link rel="stylesheet" href="admin/css/settings.css?v=4.5">
+  <link rel="stylesheet" href="admin.css?v=4.6">
+  <link rel="stylesheet" href="admin/css/layout.css?v=4.6">
+  <link rel="stylesheet" href="admin/css/products.css?v=4.6">
+  <link rel="stylesheet" href="admin/css/categories.css?v=4.6">
+  <link rel="stylesheet" href="admin/css/storefront.css?v=4.6">
+  <link rel="stylesheet" href="admin/css/reels.css?v=4.6">
+  <link rel="stylesheet" href="admin/css/content.css?v=4.6">
+  <link rel="stylesheet" href="admin/css/media.css?v=4.6">
+  <link rel="stylesheet" href="admin/css/settings.css?v=4.6">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 </head>
 <body>
@@ -153,6 +153,10 @@
         </div>
 
         <div class="wp-header-right">
+          <button class="admin-btn admin-btn-primary" onclick="openLiveStorefrontPreview()" style="gap: 0.45rem;" title="Interactive live preview of customer storefront (mobile &amp; desktop)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+            📱 Live Preview
+          </button>
           <button class="admin-btn admin-btn-outline" onclick="exportDataJs()" title="Download updated data.js to commit to Git">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Export data.js
@@ -316,7 +320,12 @@
 
                     <!-- Main Bag Image -->
                     <div class="form-group">
-                      <label style="font-weight: 700; margin-bottom: 0.45rem; display: block;">Main Showcase Photo (Travertine Plinth Staging)</label>
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                        <label style="font-weight: 700; margin-bottom: 0;">Main Showcase Photo (Travertine Plinth Staging)</label>
+                        <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;" onclick="openMediaPicker('editImage', 'mainImgPreview')">
+                          📷 Pick from Library
+                        </button>
+                      </div>
                       <input type="hidden" id="editImage">
 
                       <div class="image-dropzone" id="mainImageDropzone"
@@ -344,7 +353,12 @@
 
                     <!-- Swatch Circle Image -->
                     <div class="form-group" style="margin-top: 1.25rem;">
-                      <label style="font-weight: 700; margin-bottom: 0.45rem; display: block;">Circular Studio Swatch Photo</label>
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                        <label style="font-weight: 700; margin-bottom: 0;">Circular Studio Swatch Photo</label>
+                        <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;" onclick="openMediaPicker('editSwatch', 'swatchImgPreview')">
+                          📷 Pick from Library
+                        </button>
+                      </div>
                       <input type="hidden" id="editSwatch">
 
                       <div class="image-dropzone" id="swatchImageDropzone"
@@ -623,6 +637,26 @@
               </button>
             </div>
 
+            <!-- Modular Homepage Section Organizer Card (Shopify Style) -->
+            <div class="storefront-section-card">
+              <div class="storefront-card-header">
+                <div class="storefront-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                  Homepage Section Layout &amp; Flow (Modular Block Customizer)
+                </div>
+                <span style="font-size: 0.8rem; color: var(--admin-text-muted);">
+                  Reorder flow with ↑/↓ or toggle visibility on/off
+                </span>
+              </div>
+              <p style="font-size: 0.84rem; color: var(--admin-text-muted); margin-bottom: 0.75rem;">
+                Control the exact narrative flow of your storefront. Move Reels above the Heritage story, rearrange product sections, or hide off-season blocks with one click.
+              </p>
+
+              <div class="section-builder-list" id="homepageSectionList">
+                <!-- Injected dynamically via renderSectionOrganizer() -->
+              </div>
+            </div>
+
             <!-- Announcement Bar Section -->
             <div class="storefront-section-card">
               <div class="storefront-card-header">
@@ -810,7 +844,16 @@
               </div>
 
               <div class="form-group">
-                <label for="editStoryLead">Lead Narrative Story</label>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                  <label for="editStoryLead" style="margin-bottom: 0;">Lead Narrative Story</label>
+                  <div class="editor-format-toolbar">
+                    <button type="button" class="editor-format-btn" onclick="insertFormatting('editStoryLead', 'b')" title="Bold"><b>B</b></button>
+                    <button type="button" class="editor-format-btn" onclick="insertFormatting('editStoryLead', 'i')" title="Italic"><i>I</i></button>
+                    <button type="button" class="editor-format-btn" onclick="insertFormatting('editStoryLead', 'quote')" title="Quote">❝ Quote</button>
+                    <button type="button" class="editor-format-btn" onclick="insertFormatting('editStoryLead', 'ul')" title="Bullet List">• List</button>
+                    <button type="button" class="editor-format-btn" onclick="insertFormatting('editStoryLead', 'mark')" title="Highlight">Highlight</button>
+                  </div>
+                </div>
                 <textarea id="editStoryLead" class="form-control" rows="3" placeholder="A playful yet profound confluence of two identities: 'Sambal' honoring the historic Sambalpuri Bandha heritage..."></textarea>
               </div>
 
@@ -881,6 +924,113 @@
                   <label for="editPillar3Desc">Pillar Description</label>
                   <textarea id="editPillar3Desc" class="form-control" rows="2" placeholder="Every bag you carry directly funds generational weaver families in Bargarh..."></textarea>
                 </div>
+              </div>
+            </div>
+
+            <!-- Master Artisans & Weavers Community Card -->
+            <div class="content-section-card">
+              <div class="content-card-header">
+                <div class="content-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Master Artisans &amp; Weavers Community (Loom Master Profiles)
+                </div>
+                <span style="font-size: 0.8rem; color: var(--admin-text-muted);">
+                  Featured in Heritage &amp; Craft Showcase
+                </span>
+              </div>
+              <p style="font-size: 0.84rem; color: var(--admin-text-muted); margin-bottom: 0.85rem;">
+                Give customers an intimate connection to the makers. Each weaver profile displays their village, weaving specialization, and personal quote on the storefront.
+              </p>
+
+              <!-- Dynamic Grid of Artisans -->
+              <div class="artisan-admin-grid" id="artisansAdminGrid">
+                <!-- Rendered dynamically via renderArtisansList() -->
+              </div>
+
+              <!-- Add New Artisan Form -->
+              <div style="background: #FAF8F5; border: 1.5px dashed #D6C7B2; border-radius: 8px; padding: 1.25rem; margin-top: 1.25rem;">
+                <h4 style="font-size: 0.92rem; font-weight: 700; color: var(--admin-primary); margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+                  <span>➕</span> Add Master Weaver / Artisan Profile
+                </h4>
+                <div class="form-grid-3">
+                  <div class="form-group">
+                    <label for="newArtisanName" style="font-size: 0.74rem;">Artisan Full Name *</label>
+                    <input type="text" id="newArtisanName" class="form-control" placeholder="e.g. Master Weaver Arjun Meher">
+                  </div>
+                  <div class="form-group">
+                    <label for="newArtisanVillage" style="font-size: 0.74rem;">Weaving Village / District</label>
+                    <input type="text" id="newArtisanVillage" class="form-control" placeholder="e.g. Barpali, Bargarh">
+                  </div>
+                  <div class="form-group">
+                    <label for="newArtisanCraft" style="font-size: 0.74rem;">Specialization / Technique</label>
+                    <input type="text" id="newArtisanCraft" class="form-control" placeholder="e.g. Passapalli &amp; Konark Double Ikat">
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="newArtisanExp" style="font-size: 0.74rem;">Years of Experience on Pit Loom</label>
+                    <input type="text" id="newArtisanExp" class="form-control" placeholder="e.g. 34 Years on Loom">
+                  </div>
+                  <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <label for="newArtisanPhoto" style="font-size: 0.74rem; margin-bottom: 0;">Artisan Portrait Photo URL</label>
+                      <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.72rem; padding: 0.15rem 0.45rem;" onclick="openMediaPicker('newArtisanPhoto', 'newArtisanPhotoPreview')">
+                        📷 Pick from Library
+                      </button>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
+                      <img id="newArtisanPhotoPreview" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/categories/cat_tote_bag.jpg" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid var(--admin-border);">
+                      <input type="text" id="newArtisanPhoto" class="form-control" placeholder="Paste CDN URL or pick from library" oninput="document.getElementById('newArtisanPhotoPreview').src = this.value">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="newArtisanQuote" style="font-size: 0.74rem;">Artisan Quote / Philosophy</label>
+                  <input type="text" id="newArtisanQuote" class="form-control" placeholder="e.g. Our threads carry 800 years of Odisha history. Every pass of the shuttle is a prayer.">
+                </div>
+
+                <button type="button" class="admin-btn admin-btn-primary" style="font-size: 0.82rem; padding: 0.45rem 1rem;" onclick="addNewArtisan()">
+                  ➕ Add Master Weaver
+                </button>
+              </div>
+            </div>
+
+            <!-- "Loom to Luxury" 4-Stage Craft Process -->
+            <div class="content-section-card">
+              <div class="content-card-header">
+                <div class="content-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  "Loom to Luxury" Craft Stages (Step-by-Step Heritage Process)
+                </div>
+              </div>
+              <p style="font-size: 0.84rem; color: var(--admin-text-muted); margin-bottom: 0.75rem;">
+                Explain how raw silk/cotton is transformed into SambalKe's luxury handbags. These 4 stages educate customers on why authentic handloom is an enduring investment.
+              </p>
+
+              <div class="craft-steps-list" id="craftStepsList">
+                <!-- Rendered dynamically via renderCraftSteps() -->
+              </div>
+            </div>
+
+            <!-- Handloom Care Guide & FAQ Manager -->
+            <div class="content-section-card">
+              <div class="content-card-header">
+                <div class="content-card-title">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                  Handloom Care Guide &amp; Customer FAQ Accordion
+                </div>
+                <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.76rem; padding: 0.35rem 0.65rem;" onclick="addNewFaq()">
+                  ➕ Add New FAQ
+                </button>
+              </div>
+              <p style="font-size: 0.84rem; color: var(--admin-text-muted); margin-bottom: 0.75rem;">
+                Manage the interactive FAQ accordion on the storefront covering fabric maintenance, dry cleaning, pit loom authenticity, and express delivery.
+              </p>
+
+              <div class="faq-admin-list" id="faqAdminList">
+                <!-- Rendered dynamically via renderFaqList() -->
               </div>
             </div>
 
@@ -1141,15 +1291,25 @@
 
         <!-- Reel Cover Image Upload -->
         <div class="form-group" style="margin-bottom: 0;">
-          <label style="font-weight: 700; margin-bottom: 0.45rem; display: block;">Reel Vertical Video Poster / Cover Photo</label>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+            <label style="font-weight: 700; margin-bottom: 0;">Reel Vertical Video Poster / Cover Photo</label>
+            <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.74rem; padding: 0.2rem 0.5rem;" onclick="openMediaPicker('editReelImage', 'reelCoverPreview')">
+              📷 Pick from Library
+            </button>
+          </div>
           <input type="hidden" id="editReelImage">
 
           <div style="display: flex; gap: 1rem; align-items: center; background: #FAF7F2; border: 1.5px dashed #D6C7B2; border-radius: 8px; padding: 0.85rem;">
             <img id="reelCoverPreview" src="https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/brand_logo.jpg" alt="Cover" style="width: 60px; height: 90px; object-fit: cover; border-radius: 6px; border: 1px solid var(--admin-border);">
             <div style="flex: 1;">
-              <button type="button" class="admin-btn admin-btn-outline" onclick="document.getElementById('reelCoverFileInput').click()" style="font-size: 0.8rem; margin-bottom: 0.35rem;">
-                📁 Browse &amp; Upload Cover Photo
-              </button>
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
+                <button type="button" class="admin-btn admin-btn-outline" onclick="document.getElementById('reelCoverFileInput').click()" style="font-size: 0.8rem;">
+                  📁 Upload New File
+                </button>
+                <button type="button" class="admin-btn admin-btn-outline" onclick="openMediaPicker('editReelImage', 'reelCoverPreview')" style="font-size: 0.8rem;">
+                  📷 Choose from Media Library
+                </button>
+              </div>
               <div style="font-size: 0.72rem; color: var(--admin-text-muted);">Auto-uploads to Vercel Blob CDN • Recommended 9:16 vertical ratio</div>
               <input type="file" id="reelCoverFileInput" accept="image/*" style="display: none;" onchange="handleReelCoverUpload(this)">
             </div>
@@ -1199,18 +1359,18 @@
   <div class="admin-toast" id="adminToast"></div>
 
   <!-- Scripts (Loaded in modular dependency order) -->
-  <script src="data.js?v=4.5"></script>
-  <script src="admin/js/state.js?v=4.5"></script>
-  <script src="admin/js/auth.js?v=4.5"></script>
-  <script src="admin/js/api.js?v=4.5"></script>
-  <script src="admin/js/navigation.js?v=4.5"></script>
-  <script src="admin/js/tab-products.js?v=4.5"></script>
-  <script src="admin/js/tab-categories.js?v=4.5"></script>
-  <script src="admin/js/tab-storefront.js?v=4.5"></script>
-  <script src="admin/js/tab-reels.js?v=4.5"></script>
-  <script src="admin/js/tab-content.js?v=4.5"></script>
-  <script src="admin/js/tab-media.js?v=4.5"></script>
-  <script src="admin/js/tab-settings.js?v=4.5"></script>
-  <script src="admin/js/main.js?v=4.5"></script>
+  <script src="data.js?v=4.6"></script>
+  <script src="admin/js/state.js?v=4.6"></script>
+  <script src="admin/js/auth.js?v=4.6"></script>
+  <script src="admin/js/api.js?v=4.6"></script>
+  <script src="admin/js/navigation.js?v=4.6"></script>
+  <script src="admin/js/tab-products.js?v=4.6"></script>
+  <script src="admin/js/tab-categories.js?v=4.6"></script>
+  <script src="admin/js/tab-storefront.js?v=4.6"></script>
+  <script src="admin/js/tab-reels.js?v=4.6"></script>
+  <script src="admin/js/tab-content.js?v=4.6"></script>
+  <script src="admin/js/tab-media.js?v=4.6"></script>
+  <script src="admin/js/tab-settings.js?v=4.6"></script>
+  <script src="admin/js/main.js?v=4.6"></script>
 </body>
 </html>

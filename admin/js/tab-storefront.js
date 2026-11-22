@@ -36,6 +36,7 @@ function renderStorefrontTab() {
 
   highlightActiveThemeBtn();
   updateBannerLivePreview();
+  renderSectionOrganizer();
 }
 
 function setAnnouncementTheme(theme) {
@@ -98,6 +99,7 @@ function updateBannerLivePreview() {
 
 function saveStorefrontSettings() {
   window.AdminState.storefrontSettings = {
+    ...window.AdminState.storefrontSettings,
     announcementEnabled: document.getElementById('settingAnnEnabled')?.checked ?? true,
     announcementText: document.getElementById('settingAnnText')?.value.trim() || '',
     announcementLink: document.getElementById('settingAnnLink')?.value.trim() || '#collection',
@@ -114,4 +116,95 @@ function saveStorefrontSettings() {
 
   showToast('✓ Storefront banners and headlines saved');
   saveAllChanges(false);
+}
+
+/* ==========================================================================
+   Homepage Section Organizer (Shopify-Style Customizer Logic)
+   ========================================================================== */
+function renderSectionOrganizer() {
+  const container = document.getElementById('homepageSectionList');
+  if (!container) return;
+
+  const sections = window.AdminState.storefrontSettings.sections || [];
+  if (sections.length === 0) {
+    container.innerHTML = `<div style="text-align: center; color: var(--admin-text-muted); padding: 1rem;">No sections configured.</div>`;
+    return;
+  }
+
+  container.innerHTML = sections.map((sec, idx) => {
+    const isFirst = idx === 0;
+    const isLast = idx === sections.length - 1;
+    const isVisible = sec.visible !== false;
+
+    return `
+      <div class="section-builder-item ${isVisible ? '' : 'hidden-section'}">
+        <div class="section-info-left">
+          <span class="section-order-num">${idx + 1}</span>
+          <span class="section-icon-badge">${sec.icon || '📄'}</span>
+          <div class="section-name-wrap">
+            <span class="section-title">${sec.name}</span>
+            <span class="section-tag-badge">${sec.tag || 'Section'}</span>
+          </div>
+        </div>
+
+        <div class="section-builder-actions">
+          <button type="button" class="section-vis-toggle ${isVisible ? 'active' : 'inactive'}" onclick="toggleSectionVisibility(${idx})" title="Toggle whether customers see this section">
+            ${isVisible ? '👁️ Visible' : '🚫 Hidden'}
+          </button>
+
+          <button type="button" class="btn-move-section" ${isFirst ? 'disabled' : ''} onclick="moveSection(${idx}, -1)" title="Move section up">
+            ↑
+          </button>
+          <button type="button" class="btn-move-section" ${isLast ? 'disabled' : ''} onclick="moveSection(${idx}, 1)" title="Move section down">
+            ↓
+          </button>
+
+          <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.74rem; padding: 0.35rem 0.65rem;" onclick="jumpToSectionConfig('${sec.id}')" title="Configure section content">
+            Configure ⚙️
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function moveSection(idx, direction) {
+  const sections = window.AdminState.storefrontSettings.sections;
+  if (!sections) return;
+
+  const targetIdx = idx + direction;
+  if (targetIdx < 0 || targetIdx >= sections.length) return;
+
+  // Swap
+  const temp = sections[idx];
+  sections[idx] = sections[targetIdx];
+  sections[targetIdx] = temp;
+
+  renderSectionOrganizer();
+  showToast(`✓ Moved "${temp.name}" ${direction < 0 ? 'up' : 'down'}`);
+  saveAllChanges(false);
+}
+
+function toggleSectionVisibility(idx) {
+  const sections = window.AdminState.storefrontSettings.sections;
+  if (!sections || !sections[idx]) return;
+
+  sections[idx].visible = sections[idx].visible === false ? true : false;
+  renderSectionOrganizer();
+  showToast(`✓ "${sections[idx].name}" is now ${sections[idx].visible ? 'visible' : 'hidden'}`);
+  saveAllChanges(false);
+}
+
+function jumpToSectionConfig(sectionId) {
+  if (sectionId === 'reels') {
+    switchAdminTab('reels');
+  } else if (sectionId === 'heritage' || sectionId === 'reviews') {
+    switchAdminTab('content');
+  } else if (sectionId === 'collection' || sectionId === 'other-products') {
+    switchAdminTab('products');
+  } else if (sectionId === 'hero' || sectionId === 'announcement') {
+    const el = document.getElementById(sectionId === 'hero' ? 'settingHeroHead' : 'settingAnnText');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el) el.focus();
+  }
 }

@@ -102,3 +102,103 @@ function closeMobileSidebar() {
   if (sidebar) sidebar.classList.remove('open');
   if (backdrop) backdrop.classList.remove('active');
 }
+
+/* ==========================================================================
+   Interactive Live Storefront Preview Controller (Mobile & Desktop)
+   ========================================================================== */
+let previewDeviceMode = 'mobile';
+
+function openLiveStorefrontPreview() {
+  let modal = document.getElementById('liveStorefrontPreviewModal');
+  if (!modal) {
+    createLivePreviewModalDom();
+    modal = document.getElementById('liveStorefrontPreviewModal');
+  }
+
+  // Persist current state so iframe gets the freshest local data immediately
+  if (typeof saveAllChanges === 'function') {
+    saveAllChanges(true);
+  }
+
+  refreshLivePreviewIframe();
+  modal.classList.add('show');
+}
+
+function closeLiveStorefrontPreview() {
+  const modal = document.getElementById('liveStorefrontPreviewModal');
+  if (modal) modal.classList.remove('show');
+}
+
+function setPreviewDeviceMode(mode) {
+  previewDeviceMode = mode;
+  const frame = document.getElementById('previewPhoneFrame');
+  const btnMobile = document.getElementById('btnPreviewMobile');
+  const btnDesktop = document.getElementById('btnPreviewDesktop');
+
+  if (frame) {
+    if (mode === 'desktop') {
+      frame.classList.add('desktop-mode');
+    } else {
+      frame.classList.remove('desktop-mode');
+    }
+  }
+
+  if (btnMobile) btnMobile.classList.toggle('active', mode === 'mobile');
+  if (btnDesktop) btnDesktop.classList.toggle('active', mode === 'desktop');
+}
+
+function refreshLivePreviewIframe() {
+  const iframe = document.getElementById('liveStorefrontIframe');
+  if (iframe) {
+    iframe.src = `index.html?preview=${Date.now()}`;
+  }
+}
+
+function createLivePreviewModalDom() {
+  const div = document.createElement('div');
+  div.id = 'liveStorefrontPreviewModal';
+  div.className = 'live-preview-backdrop';
+  div.innerHTML = `
+    <div class="live-preview-window">
+      <div class="live-preview-topbar">
+        <div class="live-preview-brand">
+          <span>SambalKe Storefront</span>
+          <span class="live-preview-badge">● Live Sync</span>
+        </div>
+
+        <div class="live-preview-devices">
+          <button type="button" class="device-toggle-btn active" id="btnPreviewMobile" onclick="setPreviewDeviceMode('mobile')">
+            📱 Mobile (375px)
+          </button>
+          <button type="button" class="device-toggle-btn" id="btnPreviewDesktop" onclick="setPreviewDeviceMode('desktop')">
+            💻 Desktop
+          </button>
+        </div>
+
+        <div class="live-preview-actions">
+          <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.74rem; padding: 0.3rem 0.6rem; color: #E7E5E4; border-color: rgba(255,255,255,0.2);" onclick="refreshLivePreviewIframe()" title="Refresh preview frame">
+            ↺ Refresh
+          </button>
+          <a href="index.html" target="_blank" class="admin-btn admin-btn-outline" style="font-size: 0.74rem; padding: 0.3rem 0.6rem; color: #E7E5E4; border-color: rgba(255,255,255,0.2); text-decoration: none;" title="Open live storefront in new browser tab">
+            ↗ New Tab
+          </a>
+          <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.74rem; padding: 0.3rem 0.6rem; color: #E7E5E4; border-color: rgba(255,255,255,0.2);" onclick="closeLiveStorefrontPreview()">
+            ✕ Close
+          </button>
+        </div>
+      </div>
+
+      <div class="live-preview-stage">
+        <div class="phone-mockup-frame" id="previewPhoneFrame">
+          <div class="phone-dynamic-island"></div>
+          <iframe id="liveStorefrontIframe" class="preview-iframe" src="about:blank"></iframe>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(div);
+
+  div.addEventListener('click', (e) => {
+    if (e.target === div) closeLiveStorefrontPreview();
+  });
+}

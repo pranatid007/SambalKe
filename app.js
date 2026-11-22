@@ -453,6 +453,17 @@ document.addEventListener('DOMContentLoaded', () => {
   initOtherProducts(); // Products from official catalogue and custom tiers
   updateAllWishlistButtonStates();
   setupImageHoverZoom(); // Interactive Hover Zoom on Hero & Studio Showcase
+
+  // Load custom storefront sections and content from cache
+  const localStorefront = localStorage.getItem('sambalke_storefront_settings');
+  if (localStorefront) {
+    try { applyStorefrontSettings(JSON.parse(localStorefront)); } catch (e) {}
+  }
+  const localContent = localStorage.getItem('sambalke_brand_content');
+  if (localContent) {
+    try { applyBrandContent(JSON.parse(localContent)); } catch (e) {}
+  }
+
   syncLiveProductsFromNeon(); // Asynchronously sync with Neon Postgres cloud database
 });
 
@@ -466,6 +477,12 @@ window.addEventListener('storage', (e) => {
     initOtherProducts();
     updateHeroFeaturedCard();
     updateStaticCurrencyElements();
+  }
+  if (e.key === 'sambalke_storefront_settings' && e.newValue) {
+    try { applyStorefrontSettings(JSON.parse(e.newValue)); } catch (err) {}
+  }
+  if (e.key === 'sambalke_brand_content' && e.newValue) {
+    try { applyBrandContent(JSON.parse(e.newValue)); } catch (err) {}
   }
 });
 
@@ -565,6 +582,40 @@ function applyStorefrontSettings(s) {
     const badgeSpan = document.querySelector('.hero-badge span:last-child');
     if (badgeSpan) badgeSpan.textContent = s.heroBadge;
   }
+
+  // Modular Homepage Sections: Ordering & Visibility
+  if (Array.isArray(s.sections) && s.sections.length > 0) {
+    const sectionMap = {
+      'announcement': document.querySelector('.announcement-bar'),
+      'hero': document.querySelector('.hero-section'),
+      'collection': document.querySelector('#collection'),
+      'other-products': document.querySelector('#other-products'),
+      'reels': document.querySelector('#reels'),
+      'heritage': document.querySelector('#heritage'),
+      'reviews': document.querySelector('.reviews-section'),
+      'ig-feed': document.querySelector('.ig-feed-section')
+    };
+
+    // Reference anchor for ordering (footer or gratitude section)
+    const footerAnchor = document.querySelector('.gratitude-section') || document.querySelector('footer');
+
+    s.sections.forEach(sec => {
+      const el = sectionMap[sec.id];
+      if (!el) return;
+
+      // Visibility toggle
+      if (sec.visible === false) {
+        el.style.display = 'none';
+      } else {
+        if (el.style.display === 'none') el.style.display = '';
+      }
+
+      // Reorder flow (skip announcement bar which stays at top)
+      if (sec.id !== 'announcement' && footerAnchor && footerAnchor.parentNode) {
+        footerAnchor.parentNode.insertBefore(el, footerAnchor);
+      }
+    });
+  }
 }
 
 function applyBrandContent(c) {
@@ -601,6 +652,81 @@ function applyBrandContent(c) {
     document.querySelectorAll('a[href*="instagram.com"]').forEach(a => {
       a.href = c.instagramUrl;
     });
+  }
+
+  // Render Master Artisans Community Cards
+  const artisanCardsContainer = document.getElementById('storefrontArtisanCards');
+  const artisanSection = document.getElementById('storefrontArtisanSection');
+  if (artisanCardsContainer && Array.isArray(c.artisans) && c.artisans.length > 0) {
+    if (artisanSection) artisanSection.style.display = 'block';
+    artisanCardsContainer.innerHTML = c.artisans.map(a => {
+      const photo = a.photo || `${VERCEL_BLOB_BASE}/images/categories/cat_tote_bag.jpg`;
+      return `
+        <div class="storefront-artisan-card">
+          <div class="storefront-artisan-top">
+            <img src="${photo}" class="storefront-artisan-avatar" alt="${a.name}" onerror="this.src='${VERCEL_BLOB_BASE}/images/brand_logo.jpg'">
+            <div>
+              <div class="storefront-artisan-name">${a.name}</div>
+              <div class="storefront-artisan-loc">📍 ${a.village || 'Bargarh, Odisha'}</div>
+              <div class="storefront-artisan-craft">${a.craft || 'Double Ikat Weave'} • ${a.experience || '20+ Yrs'}</div>
+            </div>
+          </div>
+          <div class="storefront-artisan-quote">
+            "${a.quote || 'Weaving heritage with pride and enduring love.'}"
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else if (artisanSection && (!c.artisans || c.artisans.length === 0)) {
+    artisanSection.style.display = 'none';
+  }
+
+  // Render "Loom to Luxury" Craft Steps
+  const craftStepsContainer = document.getElementById('storefrontCraftSteps');
+  const craftSection = document.getElementById('storefrontCraftSection');
+  if (craftStepsContainer && Array.isArray(c.craftSteps) && c.craftSteps.length > 0) {
+    if (craftSection) craftSection.style.display = 'block';
+    craftStepsContainer.innerHTML = c.craftSteps.map((step, idx) => `
+      <div class="craft-step-card">
+        <div class="craft-step-badge">${step.step || idx + 1}</div>
+        <h3 class="craft-step-title">${step.title}</h3>
+        <p class="craft-step-desc">${step.desc}</p>
+      </div>
+    `).join('');
+  } else if (craftSection && (!c.craftSteps || c.craftSteps.length === 0)) {
+    craftSection.style.display = 'none';
+  }
+
+  // Render Handloom Care & Customer FAQ Accordion
+  const faqContainer = document.getElementById('storefrontFaqAccordion');
+  const faqSection = document.getElementById('storefrontFaqSection');
+  if (faqContainer && Array.isArray(c.faqs) && c.faqs.length > 0) {
+    if (faqSection) faqSection.style.display = 'block';
+    faqContainer.innerHTML = c.faqs.map((f, idx) => `
+      <div class="faq-item ${idx === 0 ? 'active' : ''}">
+        <button type="button" class="faq-trigger" onclick="toggleStorefrontFaq(this)">
+          <span>${f.q}</span>
+          <span class="faq-chevron">▾</span>
+        </button>
+        <div class="faq-content">
+          ${f.a}
+        </div>
+      </div>
+    `).join('');
+  } else if (faqSection && (!c.faqs || c.faqs.length === 0)) {
+    faqSection.style.display = 'none';
+  }
+}
+
+function toggleStorefrontFaq(btn) {
+  const item = btn.closest('.faq-item');
+  if (!item) return;
+  const wasActive = item.classList.contains('active');
+
+  // Accordion behavior: close others if desired or toggle
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+  if (!wasActive) {
+    item.classList.add('active');
   }
 }
 
