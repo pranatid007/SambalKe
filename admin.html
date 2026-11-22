@@ -55,13 +55,6 @@
     </div>
 
     <div class="admin-nav-actions">
-      <!-- Quick Change Product on Top Nav -->
-      <div class="top-nav-product-wrap" style="display: flex; align-items: center; gap: 0.35rem;" title="Select or change product from list">
-        <select id="navProductSelect" class="form-control" style="font-size: 0.78rem; padding: 0.35rem 0.6rem; max-width: 190px; height: 34px; background: #FFF; border: 1px solid var(--admin-border); border-radius: 8px; font-weight: 600; cursor: pointer;" onchange="handleProductSelectFromDropdown(this.value)">
-          <option value="" disabled selected>⇄ Change Product...</option>
-        </select>
-      </div>
-
       <!-- Cloud Database Live Status Badge -->
       <div id="cloudDbBadge" style="display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;" title="Real-time Neon Postgres Database Sync Status">
         <span id="cloudDbDot" style="width: 8px; height: 8px; border-radius: 50%; background: #D97706; display: inline-block;"></span>
@@ -170,10 +163,13 @@
             </button>
           </div>
 
-          <!-- Highlight on Page Checkbox (Only 1 product can be true at a time) -->
-          <label class="highlight-toggle-pill" for="editHighlight" style="display: flex; align-items: center; gap: 0.55rem; background: #FFFBEB; padding: 0.35rem 0.85rem; border-radius: 20px; border: 1.5px solid #FCD34D; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; user-select: none;" title="Feature this product as the primary highlighted item on the storefront">
-            <input type="checkbox" id="editHighlight" onchange="toggleHighlightStatus(this.checked)" style="width: 17px; height: 17px; accent-color: #D97706; cursor: pointer;">
-            <span id="highlightStatusLabel" style="font-weight: 700; font-size: 0.82rem; color: #92400E;">⭐ Highlight on page</span>
+          <!-- Active / Inactive Listing Toggle Checkbox -->
+          <label class="active-toggle-pill" for="editActive" style="display: flex; align-items: center; gap: 0.55rem; background: #FFF; padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid #D6C7B2; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; user-select: none;" title="Toggle whether this product is visible to customers on the storefront">
+            <span class="switch">
+              <input type="checkbox" id="editActive" checked onchange="toggleActiveStatus(this.checked)">
+              <span class="slider"></span>
+            </span>
+            <span id="activeStatusLabel" style="font-weight: 700; font-size: 0.8rem; color: #166534;">Active (Visible to Customers)</span>
           </label>
 
           <button class="admin-btn admin-btn-danger" onclick="deleteActiveProduct()">
@@ -199,7 +195,7 @@
             <div id="highlightCallout" style="background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 8px; padding: 0.65rem 0.95rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
               <label for="editHighlightForm" style="margin: 0; display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 700; color: #92400E; font-size: 0.88rem;">
                 <input type="checkbox" id="editHighlightForm" onchange="toggleHighlightStatus(this.checked)" style="width: 18px; height: 18px; accent-color: #D97706; cursor: pointer;">
-                <span>Highlight on page</span>
+                <span id="highlightFormText">Highlight on page</span>
               </label>
               <span id="highlightHelpText" style="font-size: 0.78rem; color: #B45309; font-weight: 600;">Only 1 product can be highlighted at a time (featured in Hero &amp; Studio showcase)</span>
             </div>

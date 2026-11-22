@@ -423,13 +423,18 @@ function toggleHighlightStatus(isHighlight) {
 
 // Update Highlight Status Checkboxes & Labels
 function updateHighlightStatusLabel(isHighlighted) {
-  const labelEl = document.getElementById('highlightStatusLabel');
   const checkTop = document.getElementById('editHighlight');
   const checkForm = document.getElementById('editHighlightForm');
+  const formText = document.getElementById('highlightFormText');
 
   if (checkTop) checkTop.checked = !!isHighlighted;
   if (checkForm) checkForm.checked = !!isHighlighted;
 
+  if (formText) {
+    formText.textContent = isHighlighted ? '⭐ Highlighted on page' : 'Highlight on page';
+  }
+
+  const labelEl = document.getElementById('highlightStatusLabel');
   if (labelEl) {
     if (isHighlighted) {
       labelEl.textContent = '⭐ Highlighted on page';
@@ -636,6 +641,12 @@ function populateForm(item) {
   document.getElementById('editMotif').value = item.motif || '';
   document.getElementById('editShortDesc').value = item.desc || '';
   document.getElementById('editDescription').value = item.description || '';
+
+  // Active / Inactive Listing Status
+  const isActive = item.isActive !== false;
+  const activeCheckbox = document.getElementById('editActive');
+  if (activeCheckbox) activeCheckbox.checked = isActive;
+  updateActiveStatusLabel(isActive);
 
   // Highlight on Page Status
   const isHighlighted = item.isHighlighted === true;
