@@ -1,0 +1,10 @@
+# Robots.txt for SambalKe
+# Official Storefront: https://www.sambalke.com
+
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+
+# Canonical Sitemap
+Sitemap: https://www.sambalke.com/sitemap.xml
