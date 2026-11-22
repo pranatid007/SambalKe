@@ -67,9 +67,15 @@ function checkAdminOverrides() {
     if (customStorefront) {
       const parsedStorefront = JSON.parse(customStorefront);
       if (parsedStorefront && Array.isArray(parsedStorefront.sections)) {
-        const faqSec = parsedStorefront.sections.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
-        parsedStorefront.sections = parsedStorefront.sections.filter(x => x.id !== 'faq');
-        parsedStorefront.sections.push(faqSec);
+        let secs = parsedStorefront.sections;
+        const gratSec = secs.find(x => x.id === 'gratitude') || { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' };
+        const reelsSec = secs.find(x => x.id === 'reels') || { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' };
+        const faqSec = secs.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+        secs = secs.filter(x => x.id !== 'gratitude' && x.id !== 'reels' && x.id !== 'faq');
+        secs.push(gratSec);
+        secs.push(reelsSec);
+        secs.push(faqSec);
+        parsedStorefront.sections = secs;
         localStorage.setItem('sambalke_storefront_settings', JSON.stringify(parsedStorefront));
       }
     }
@@ -525,9 +531,15 @@ async function syncLiveProductsFromNeon() {
 
       if (data.storefront_settings && typeof data.storefront_settings === 'object') {
         if (Array.isArray(data.storefront_settings.sections)) {
-          const faqSec = data.storefront_settings.sections.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
-          data.storefront_settings.sections = data.storefront_settings.sections.filter(x => x.id !== 'faq');
-          data.storefront_settings.sections.push(faqSec);
+          let secs = data.storefront_settings.sections;
+          const gratSec = secs.find(x => x.id === 'gratitude') || { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' };
+          const reelsSec = secs.find(x => x.id === 'reels') || { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' };
+          const faqSec = secs.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+          secs = secs.filter(x => x.id !== 'gratitude' && x.id !== 'reels' && x.id !== 'faq');
+          secs.push(gratSec);
+          secs.push(reelsSec);
+          secs.push(faqSec);
+          data.storefront_settings.sections = secs;
         }
         localStorage.setItem('sambalke_storefront_settings', JSON.stringify(data.storefront_settings));
         applyStorefrontSettings(data.storefront_settings);
@@ -600,10 +612,16 @@ function applyStorefrontSettings(s) {
 
   // Modular Homepage Sections: Ordering & Visibility
   if (Array.isArray(s.sections) && s.sections.length > 0) {
-    // Defensively ensure FAQ is always positioned as the final section before footer
-    const faqSec = s.sections.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
-    s.sections = s.sections.filter(x => x.id !== 'faq');
-    s.sections.push(faqSec);
+    // Defensively ensure gratitude is above reels, and FAQ is the final section before footer
+    let secs = s.sections;
+    const gratSec = secs.find(x => x.id === 'gratitude') || { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' };
+    const reelsSec = secs.find(x => x.id === 'reels') || { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' };
+    const faqSec = secs.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+    secs = secs.filter(x => x.id !== 'gratitude' && x.id !== 'reels' && x.id !== 'faq');
+    secs.push(gratSec);
+    secs.push(reelsSec);
+    secs.push(faqSec);
+    s.sections = secs;
 
     const sectionMap = {
       'announcement': document.querySelector('.announcement-bar'),
