@@ -33,11 +33,12 @@ window.AdminState = {
       { id: 'hero', name: 'Hero Banner & Headline', icon: '✨', visible: true, tag: 'Hero' },
       { id: 'collection', name: 'Core Edition Collections (Luxe & Premium)', icon: '👜', visible: true, tag: 'Products' },
       { id: 'other-products', name: 'Bags & Accessories by Category', icon: '🎒', visible: true, tag: 'Products' },
-      { id: 'reels', name: 'Instagram Video Reels & Hooks', icon: '🎬', visible: true, tag: 'Engagement' },
+      { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' },
       { id: 'heritage', name: 'Artisan Heritage & Craft Story', icon: '🧵', visible: true, tag: 'Story' },
       { id: 'reviews', name: 'Customer Testimonials (Carried by Women)', icon: '⭐', visible: true, tag: 'Social Proof' },
       { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' },
-      { id: 'ig-feed', name: 'Live Instagram Feed & Community', icon: '📸', visible: true, tag: 'Community' }
+      { id: 'ig-feed', name: 'Live Instagram Feed & Community', icon: '📸', visible: true, tag: 'Community' },
+      { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' }
     ]
   },
   reelsList: [],

@@ -590,15 +590,16 @@ function applyStorefrontSettings(s) {
       'hero': document.querySelector('.hero-section'),
       'collection': document.querySelector('#collection'),
       'other-products': document.querySelector('#other-products'),
-      'reels': document.querySelector('#reels'),
+      'gratitude': document.querySelector('#gratitude') || document.querySelector('.gratitude-section'),
       'heritage': document.querySelector('#heritage'),
       'reviews': document.querySelector('.reviews-section'),
       'faq': document.querySelector('#faq') || document.querySelector('.faq-section'),
-      'ig-feed': document.querySelector('.ig-feed-section')
+      'ig-feed': document.querySelector('.ig-feed-section'),
+      'reels': document.querySelector('#reels')
     };
 
-    // Reference anchor for ordering (footer or gratitude section)
-    const footerAnchor = document.querySelector('.gratitude-section') || document.querySelector('footer');
+    // Reference anchor for ordering (footer)
+    const footerAnchor = document.querySelector('footer');
 
     s.sections.forEach(sec => {
       const el = sectionMap[sec.id];
