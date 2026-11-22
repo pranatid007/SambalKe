@@ -102,9 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (printsList.length > 0) {
     selectProduct(printsList[0]);
   }
-  updateMetrics();
-  renderTierSelectOptions();
-  renderQuickTierButtons();
+  renderAllTierDropdownsAndButtons();
   renderSidebarFilterChips();
   renderProductSelectDropdowns();
 });
@@ -152,7 +150,11 @@ async function loadCatalogueData() {
     editionPricing.premium.originalPrice = PRICING_TIERS.PREMIUM_ORIGINAL || Math.round(editionPricing.premium.price * 1.2);
     editionPricing.luxe.price = PRICING_TIERS.LUXE_BASE || 2990;
     editionPricing.luxe.originalPrice = PRICING_TIERS.LUXE_ORIGINAL || Math.round(editionPricing.luxe.price * 1.2);
+    if (PRICING_TIERS.ALL_TIERS && typeof PRICING_TIERS.ALL_TIERS === 'object') {
+      editionPricing = { ...editionPricing, ...PRICING_TIERS.ALL_TIERS };
+    }
   }
+  normalizeEditionPricing();
 
   const savedPrints = localStorage.getItem('sambalke_custom_prints');
   if (savedPrints) {
@@ -191,7 +193,9 @@ async function loadCatalogueData() {
       let updated = false;
 
       if (cloudData.edition_pricing && typeof cloudData.edition_pricing === 'object') {
-        editionPricing = cloudData.edition_pricing;
+        // Merge cloud edition_pricing with local editionPricing to preserve newly created custom tiers
+        editionPricing = { ...editionPricing, ...cloudData.edition_pricing };
+        normalizeEditionPricing();
         localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
         updated = true;
       }
@@ -222,8 +226,7 @@ async function loadCatalogueData() {
         } else if (printsList.length > 0) {
           selectProduct(printsList[0]);
         }
-        updateMetrics();
-        renderProductSelectDropdowns();
+        renderAllTierDropdownsAndButtons();
       }
     } else {
       const err = await resp.json().catch(() => ({}));
@@ -303,6 +306,49 @@ function renderTierSelectOptions() {
   if (currentVal) {
     select.value = currentVal;
   }
+}
+
+// Render Category / Line Options in Add New Product Modal
+function renderNewProdTierOptions() {
+  const select = document.getElementById('newProdTier');
+  if (!select) return;
+
+  const currentVal = select.value || 'luxe';
+  let html = '';
+
+  Object.entries(editionPricing).forEach(([key, tier]) => {
+    const emoji = tier.emoji || '🏷️';
+    const name = tier.name || key;
+    const priceStr = (tier.price || 0).toLocaleString('en-IN');
+    html += `<option value="${key}">${emoji} ${name} (₹${priceStr})</option>`;
+  });
+  html += `<option value="other">👜 Other Product Line</option>`;
+
+  select.innerHTML = html;
+  if (editionPricing[currentVal] || currentVal === 'other') {
+    select.value = currentVal;
+  }
+}
+
+// 1-Click change tier in Add New Product modal (updates default price automatically)
+function onNewProdTierChange(tierKey) {
+  const priceInput = document.getElementById('newProdPrice');
+  if (!priceInput) return;
+  if (editionPricing[tierKey]) {
+    priceInput.value = editionPricing[tierKey].price || 2990;
+  } else if (tierKey === 'other') {
+    priceInput.value = 1990;
+  }
+}
+
+// Master Refresh for all Tier Dropdowns, Buttons, Filters, and Metrics
+function renderAllTierDropdownsAndButtons() {
+  normalizeEditionPricing();
+  renderTierSelectOptions();
+  renderNewProdTierOptions();
+  renderQuickTierButtons();
+  renderSidebarFilterChips();
+  updateMetrics();
 }
 
 // Render Quick Tier Switch Buttons in Product Editor
@@ -415,11 +461,16 @@ function renderSidebarList() {
     li.className = `product-list-item ${isSelected ? 'active' : ''} ${isInactive ? 'is-inactive' : ''}`;
     li.onclick = () => selectProduct(item);
 
+    const tierInfo = editionPricing[item.tier];
+    const editionName = tierInfo ? tierInfo.name : (item.tier === 'other' ? 'Other Line' : 'Line');
+    const editionEmoji = tierInfo ? (tierInfo.emoji || '') : (item.tier === 'other' ? '👜' : '');
     const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
-    const editionName = item.tier === 'luxe' ? 'Luxe' : (item.tier === 'premium' ? 'Premium' : 'Line');
     const thumbSrc = item.image || 'images/brand_logo.jpg';
     const overrideIndicator = item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.72rem; margin-left: 0.2rem;">⚡</span>' : '';
     const highlightBadge = isHighlighted ? '<span class="highlight-badge">⭐ HIGHLIGHTED</span>' : '';
+    const customStyle = (tierInfo && item.tier !== 'luxe' && item.tier !== 'premium')
+      ? 'background: #FAF5FF; color: #6B21A8; border: 1px solid #D8B4FE;'
+      : '';
 
     li.innerHTML = `
       <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='images/brand_logo.jpg'">
@@ -427,7 +478,7 @@ function renderSidebarList() {
         <div class="item-title">${item.name}${highlightBadge}</div>
         <div class="item-meta">
           <span class="item-price">₹${(item.price || 0).toLocaleString('en-IN')}${overrideIndicator}</span>
-          <span class="tier-pill ${tierClass}">${editionName}</span>
+          <span class="tier-pill ${tierClass}" style="${customStyle}">${editionEmoji ? editionEmoji + ' ' : ''}${editionName}</span>
         </div>
       </div>
     `;
@@ -928,18 +979,16 @@ async function saveAllChanges(isSilent = false) {
 // Add New Product
 function openAddProductModal() {
   document.getElementById('newProdName').value = '';
-  document.getElementById('newProdPrice').value = editionPricing.luxe?.price || '2990';
-  
+
+  // Render fresh tier options so any newly added tier is always visible!
+  renderNewProdTierOptions();
+
   const tierSelect = document.getElementById('newProdTier');
-  if (tierSelect) {
-    let html = '';
-    Object.entries(editionPricing).forEach(([k, t]) => {
-      html += `<option value="${k}">${t.emoji || '🏷️'} ${t.name || k} (₹${(t.price || 0).toLocaleString('en-IN')})</option>`;
-    });
-    html += `<option value="other">👜 Other Line</option>`;
-    tierSelect.innerHTML = html;
-    tierSelect.value = 'luxe';
-  }
+  const defaultTier = (tierSelect && tierSelect.options.length > 0) ? tierSelect.options[0].value : 'luxe';
+  if (tierSelect) tierSelect.value = defaultTier;
+
+  const defaultPrice = editionPricing[defaultTier]?.price || 2990;
+  document.getElementById('newProdPrice').value = defaultPrice;
 
   document.getElementById('newProdModal').classList.add('active');
 }
@@ -955,8 +1004,8 @@ function confirmAddNewProduct() {
     return;
   }
 
-  const price = parseFloat(document.getElementById('newProdPrice').value) || 2490;
   const tier = document.getElementById('newProdTier').value;
+  const price = parseFloat(document.getElementById('newProdPrice').value) || (editionPricing[tier]?.price || 2490);
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const id = `${tier}-${slug}-${Date.now().toString().slice(-4)}`;
   const tierInfo = editionPricing[tier];
@@ -989,10 +1038,12 @@ function confirmAddNewProduct() {
 
   closeAddProductModal();
   saveAllChanges();
+  activeCategoryFilter = 'all'; // Reset filter to 'all' so new product is immediately visible in sidebar!
+  renderSidebarFilterChips();
   renderSidebarList();
   selectProduct(newProduct);
   updateMetrics();
-  showToast(`Created new product: ${name}`);
+  showToast(`✓ Created new product: "${name}" in ${badgeText}`);
 }
 
 // Delete Active Product
@@ -1176,10 +1227,7 @@ function addNewTier() {
   if (origPriceInput) origPriceInput.value = '';
 
   openEditionPricingModal();
-  updateMetrics();
-  renderTierSelectOptions();
-  renderQuickTierButtons();
-  renderSidebarFilterChips();
+  renderAllTierDropdownsAndButtons();
   saveAllChanges();
 
   showToast(`✓ New tier "${emoji} ${name}" created successfully!`);
@@ -1218,10 +1266,7 @@ function deleteTier(tierKey) {
   }
 
   openEditionPricingModal();
-  updateMetrics();
-  renderTierSelectOptions();
-  renderQuickTierButtons();
-  renderSidebarFilterChips();
+  renderAllTierDropdownsAndButtons();
   renderSidebarList();
   saveAllChanges();
 
@@ -1229,6 +1274,29 @@ function deleteTier(tierKey) {
 }
 
 function saveGlobalEditionPricing() {
+  // If user typed into new tier inputs before clicking Save, auto-create the tier!
+  const newNameInput = document.getElementById('newTierName');
+  const newName = (newNameInput?.value || '').trim();
+  if (newName) {
+    const newEmoji = (document.getElementById('newTierEmoji')?.value || '').trim() || '🏷️';
+    const newPrice = parseFloat(document.getElementById('newTierBasePrice')?.value) || 2990;
+    const newOrig = parseFloat(document.getElementById('newTierOrigPrice')?.value) || Math.round(newPrice * 1.2);
+    let key = newName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    if (!key) key = 'tier_' + Date.now();
+    if (!editionPricing[key] && key !== 'other') {
+      editionPricing[key] = {
+        name: newName,
+        emoji: newEmoji,
+        price: newPrice,
+        originalPrice: newOrig
+      };
+      if (newNameInput) newNameInput.value = '';
+      if (document.getElementById('newTierEmoji')) document.getElementById('newTierEmoji').value = '';
+      if (document.getElementById('newTierBasePrice')) document.getElementById('newTierBasePrice').value = '';
+      if (document.getElementById('newTierOrigPrice')) document.getElementById('newTierOrigPrice').value = '';
+    }
+  }
+
   Object.keys(editionPricing).forEach(key => {
     const priceEl = document.getElementById(`tierPrice_${key}`);
     const origEl = document.getElementById(`tierOrigPrice_${key}`);
@@ -1240,11 +1308,9 @@ function saveGlobalEditionPricing() {
     }
   });
 
+  normalizeEditionPricing();
   localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
-  updateMetrics();
-  renderTierSelectOptions();
-  renderQuickTierButtons();
-  renderSidebarFilterChips();
+  renderAllTierDropdownsAndButtons();
 
   if (activeItem) {
     populateForm(activeItem);
@@ -1286,9 +1352,7 @@ function applyEditionPriceToAllBags(tier, forceOverride) {
     const refreshed = printsList.find(p => p.id === activeItem.id) || activeItem;
     selectProduct(refreshed);
   }
-  updateMetrics();
-  renderTierSelectOptions();
-  renderQuickTierButtons();
+  renderAllTierDropdownsAndButtons();
   saveAllChanges();
 
   const tierName = editionPricing[tier]?.name || tier;
