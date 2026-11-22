@@ -317,38 +317,13 @@ function onNewProdTierChange(tierKey) {
   }
 }
 
-// Master Refresh for all Tier Dropdowns, Buttons, Filters, and Metrics
+// Master Refresh for all Tier Dropdowns, Filters, and Metrics
 function renderAllTierDropdownsAndButtons() {
   normalizeEditionPricing();
   renderTierSelectOptions();
   renderNewProdTierOptions();
-  renderQuickTierButtons();
   renderSidebarFilterChips();
   updateMetrics();
-}
-
-// Render Quick Tier Switch Buttons in Product Editor
-function renderQuickTierButtons() {
-  const group = document.getElementById('quickTierBtnGroup');
-  if (!group) return;
-
-  let html = '';
-  Object.entries(editionPricing).forEach(([key, tier]) => {
-    const emoji = tier.emoji || '🏷️';
-    const name = tier.name || key;
-    const priceStr = (tier.price || 0).toLocaleString('en-IN');
-    html += `
-      <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('${key}')">
-        ${emoji} Make ${name} (₹${priceStr})
-      </button>
-    `;
-  });
-  html += `
-    <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('other')">
-      👜 Move to Other Line
-    </button>
-  `;
-  group.innerHTML = html;
 }
 
 // Render Sidebar Filter Chips Dynamically
