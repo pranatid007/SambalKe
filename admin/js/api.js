@@ -117,10 +117,15 @@ async function loadCatalogueData() {
       { id: 'gratitude', name: 'A Story Woven in Tradition (Brand Card)', icon: '📜', visible: true, tag: 'Story' },
       { id: 'heritage', name: 'Artisan Heritage & Craft Story', icon: '🧵', visible: true, tag: 'Story' },
       { id: 'reviews', name: 'Customer Testimonials (Carried by Women)', icon: '⭐', visible: true, tag: 'Social Proof' },
-      { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' },
       { id: 'ig-feed', name: 'Live Instagram Feed & Community', icon: '📸', visible: true, tag: 'Community' },
-      { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' }
+      { id: 'reels', name: 'Trending Reels & Cultural Drops', icon: '🎬', visible: true, tag: 'Engagement' },
+      { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' }
     ];
+  } else {
+    // If faq was at an older position or missing, move it to the end
+    const faqItem = window.AdminState.storefrontSettings.sections.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+    window.AdminState.storefrontSettings.sections = window.AdminState.storefrontSettings.sections.filter(x => x.id !== 'faq');
+    window.AdminState.storefrontSettings.sections.push(faqItem);
   }
 
   // 5. Load Instagram Reels
@@ -229,6 +234,11 @@ async function loadCatalogueData() {
 
       if (cloudData.storefront_settings && typeof cloudData.storefront_settings === 'object') {
         window.AdminState.storefrontSettings = { ...window.AdminState.storefrontSettings, ...cloudData.storefront_settings };
+        if (Array.isArray(window.AdminState.storefrontSettings.sections)) {
+          const faqItem = window.AdminState.storefrontSettings.sections.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+          window.AdminState.storefrontSettings.sections = window.AdminState.storefrontSettings.sections.filter(x => x.id !== 'faq');
+          window.AdminState.storefrontSettings.sections.push(faqItem);
+        }
         localStorage.setItem('sambalke_storefront_settings', JSON.stringify(window.AdminState.storefrontSettings));
         updated = true;
       }

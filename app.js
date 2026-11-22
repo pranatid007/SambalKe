@@ -63,6 +63,16 @@ function checkAdminOverrides() {
         localStorage.setItem('sambalke_custom_other_products', JSON.stringify(OTHER_PRODUCTS_DATA));
       }
     }
+    const customStorefront = localStorage.getItem('sambalke_storefront_settings');
+    if (customStorefront) {
+      const parsedStorefront = JSON.parse(customStorefront);
+      if (parsedStorefront && Array.isArray(parsedStorefront.sections)) {
+        const faqSec = parsedStorefront.sections.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+        parsedStorefront.sections = parsedStorefront.sections.filter(x => x.id !== 'faq');
+        parsedStorefront.sections.push(faqSec);
+        localStorage.setItem('sambalke_storefront_settings', JSON.stringify(parsedStorefront));
+      }
+    }
   } catch (err) {
     console.warn("Could not load custom admin catalogue overrides", err);
   }
@@ -514,6 +524,11 @@ async function syncLiveProductsFromNeon() {
       }
 
       if (data.storefront_settings && typeof data.storefront_settings === 'object') {
+        if (Array.isArray(data.storefront_settings.sections)) {
+          const faqSec = data.storefront_settings.sections.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+          data.storefront_settings.sections = data.storefront_settings.sections.filter(x => x.id !== 'faq');
+          data.storefront_settings.sections.push(faqSec);
+        }
         localStorage.setItem('sambalke_storefront_settings', JSON.stringify(data.storefront_settings));
         applyStorefrontSettings(data.storefront_settings);
       }
@@ -585,6 +600,11 @@ function applyStorefrontSettings(s) {
 
   // Modular Homepage Sections: Ordering & Visibility
   if (Array.isArray(s.sections) && s.sections.length > 0) {
+    // Defensively ensure FAQ is always positioned as the final section before footer
+    const faqSec = s.sections.find(x => x.id === 'faq') || { id: 'faq', name: 'Frequently Asked Questions (Care & FAQ)', icon: '❓', visible: true, tag: 'Support' };
+    s.sections = s.sections.filter(x => x.id !== 'faq');
+    s.sections.push(faqSec);
+
     const sectionMap = {
       'announcement': document.querySelector('.announcement-bar'),
       'hero': document.querySelector('.hero-section'),
@@ -593,9 +613,9 @@ function applyStorefrontSettings(s) {
       'gratitude': document.querySelector('#gratitude') || document.querySelector('.gratitude-section'),
       'heritage': document.querySelector('#heritage'),
       'reviews': document.querySelector('.reviews-section'),
-      'faq': document.querySelector('#faq') || document.querySelector('.faq-section'),
       'ig-feed': document.querySelector('.ig-feed-section'),
-      'reels': document.querySelector('#reels')
+      'reels': document.querySelector('#reels'),
+      'faq': document.querySelector('#faq') || document.querySelector('.faq-section')
     };
 
     // Reference anchor for ordering (footer)
