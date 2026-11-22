@@ -63,11 +63,35 @@ let activeItem = null;
 let activeCategoryFilter = 'all';
 let searchQuery = '';
 
-// Global Edition Base Pricing
+// Global Edition Base Pricing (Supports Luxe, Premium, and dynamic custom tiers)
 let editionPricing = {
-  luxe: { price: 2990, originalPrice: 3590 },
-  premium: { price: 2490, originalPrice: 2990 }
+  luxe: { name: 'Luxe', emoji: '✨', price: 2990, originalPrice: 3590 },
+  premium: { name: 'Premium', emoji: '🌿', price: 2490, originalPrice: 2990 }
 };
+
+// Normalize and ensure each tier in editionPricing has required fields
+function normalizeEditionPricing() {
+  if (!editionPricing || typeof editionPricing !== 'object') {
+    editionPricing = {
+      luxe: { name: 'Luxe', emoji: '✨', price: 2990, originalPrice: 3590 },
+      premium: { name: 'Premium', emoji: '🌿', price: 2490, originalPrice: 2990 }
+    };
+  }
+  if (!editionPricing.luxe) editionPricing.luxe = { price: 2990, originalPrice: 3590 };
+  if (!editionPricing.premium) editionPricing.premium = { price: 2490, originalPrice: 2990 };
+
+  if (!editionPricing.luxe.name) editionPricing.luxe.name = 'Luxe';
+  if (!editionPricing.luxe.emoji) editionPricing.luxe.emoji = '✨';
+  if (!editionPricing.premium.name) editionPricing.premium.name = 'Premium';
+  if (!editionPricing.premium.emoji) editionPricing.premium.emoji = '🌿';
+
+  Object.entries(editionPricing).forEach(([k, t]) => {
+    if (!t.name) t.name = k.charAt(0).toUpperCase() + k.slice(1);
+    if (!t.emoji) t.emoji = '🏷️';
+    if (typeof t.price !== 'number') t.price = parseFloat(t.price) || 2990;
+    if (typeof t.originalPrice !== 'number') t.originalPrice = parseFloat(t.originalPrice) || Math.round(t.price * 1.2);
+  });
+}
 
 // Initialize Dashboard
 document.addEventListener('DOMContentLoaded', () => {
@@ -79,6 +103,9 @@ document.addEventListener('DOMContentLoaded', () => {
     selectProduct(printsList[0]);
   }
   updateMetrics();
+  renderTierSelectOptions();
+  renderQuickTierButtons();
+  renderSidebarFilterChips();
   renderProductSelectDropdowns();
 });
 
@@ -209,41 +236,140 @@ async function loadCatalogueData() {
   }
 }
 
-// Update Top Metrics
+// Update Top Metrics (Dynamically renders each edition tier)
 function updateMetrics() {
   const allItems = [...printsList, ...otherProductsList];
   const total = allItems.length;
   const inactiveCount = allItems.filter(p => p.isActive === false).length;
-  const luxe = printsList.filter(p => p.tier === 'luxe').length;
-  const premium = printsList.filter(p => p.tier === 'premium').length;
-  const other = otherProductsList.length;
+  const otherCount = otherProductsList.length;
 
-  document.getElementById('metricTotal').textContent = total;
-  document.getElementById('metricLuxe').textContent = luxe;
-  document.getElementById('metricPremium').textContent = premium;
-  document.getElementById('metricOther').textContent = other;
+  const metricsBar = document.getElementById('adminMetricsBar');
+  if (metricsBar) {
+    let metricsHtml = `
+      <div class="metric-item">
+        <span>Total Products:</span>
+        <strong id="metricTotal">${total}</strong>
+      </div>
+    `;
 
-  const luxeLabel = document.getElementById('metricLuxeLabel');
-  if (luxeLabel) luxeLabel.textContent = `✨ Luxe (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')}):`;
-  const premLabel = document.getElementById('metricPremiumLabel');
-  if (premLabel) premLabel.textContent = `🌿 Premium (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')}):`;
+    Object.entries(editionPricing).forEach(([key, tier]) => {
+      const emoji = tier.emoji || '🏷️';
+      const name = tier.name || key;
+      const count = printsList.filter(p => p.tier === key).length;
+      const priceStr = (tier.price || 0).toLocaleString('en-IN');
+      metricsHtml += `
+        <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage ${name} pricing">
+          <span>${emoji} ${name} (₹${priceStr}):</span>
+          <strong>${count}</strong>
+        </div>
+      `;
+    });
 
-  const quickLuxe = document.getElementById('quickLuxeBtn');
-  if (quickLuxe) quickLuxe.textContent = `✨ Make Luxe (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')})`;
-  const quickPrem = document.getElementById('quickPremiumBtn');
-  if (quickPrem) quickPrem.textContent = `🌿 Make Premium (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')})`;
+    metricsHtml += `
+      <div class="metric-item">
+        <span>👜 Other Lines:</span>
+        <strong id="metricOther">${otherCount}</strong>
+      </div>
+      <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer; background: #FFF; border: 1px dashed var(--admin-border); border-radius: 6px; padding: 0.2rem 0.55rem; margin-left: auto;" title="Configure base pricing or add new tiers">
+        <span style="color: var(--admin-primary); font-weight: 700;">⚙️ Manage / + Add Tier</span>
+      </div>
+    `;
 
-  const optL = document.getElementById('optLuxe');
-  if (optL) optL.textContent = `✨ Luxe (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')})`;
-  const optP = document.getElementById('optPremium');
-  if (optP) optP.textContent = `🌿 Premium (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')})`;
+    metricsBar.innerHTML = metricsHtml;
+  }
 
   const hiddenNote = inactiveCount > 0 ? ` (${inactiveCount} hidden)` : '';
   const filteredCount = getFilteredItems().length;
-  document.getElementById('sidebarCount').textContent = `Showing ${filteredCount} of ${total} products${hiddenNote}`;
+  const sidebarCount = document.getElementById('sidebarCount');
+  if (sidebarCount) {
+    sidebarCount.textContent = `Showing ${filteredCount} of ${total} products${hiddenNote}`;
+  }
 }
 
-// Filter Items
+// Render Category / Line Options in Product Editor Form
+function renderTierSelectOptions() {
+  const select = document.getElementById('editTier');
+  if (!select) return;
+
+  const currentVal = activeItem ? (activeItem.tier || 'luxe') : select.value;
+  let html = '';
+
+  Object.entries(editionPricing).forEach(([key, tier]) => {
+    const emoji = tier.emoji || '🏷️';
+    const name = tier.name || key;
+    const priceStr = (tier.price || 0).toLocaleString('en-IN');
+    html += `<option value="${key}">${emoji} ${name} (₹${priceStr})</option>`;
+  });
+  html += `<option value="other">👜 Other Catalogue Category</option>`;
+
+  select.innerHTML = html;
+  if (currentVal) {
+    select.value = currentVal;
+  }
+}
+
+// Render Quick Tier Switch Buttons in Product Editor
+function renderQuickTierButtons() {
+  const group = document.getElementById('quickTierBtnGroup');
+  if (!group) return;
+
+  let html = '';
+  Object.entries(editionPricing).forEach(([key, tier]) => {
+    const emoji = tier.emoji || '🏷️';
+    const name = tier.name || key;
+    const priceStr = (tier.price || 0).toLocaleString('en-IN');
+    html += `
+      <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('${key}')">
+        ${emoji} Make ${name} (₹${priceStr})
+      </button>
+    `;
+  });
+  html += `
+    <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.78rem; padding: 0.35rem 0.65rem;" onclick="changeProductEdition('other')">
+      👜 Move to Other Line
+    </button>
+  `;
+  group.innerHTML = html;
+}
+
+// Render Sidebar Filter Chips Dynamically
+function renderSidebarFilterChips() {
+  const container = document.getElementById('sidebarFilters');
+  if (!container) return;
+
+  let html = `
+    <button class="filter-chip ${activeCategoryFilter === 'all' ? 'active' : ''}" data-filter="all">All Items</button>
+    <button class="filter-chip ${activeCategoryFilter === 'active' ? 'active' : ''}" data-filter="active">✓ Active Only</button>
+    <button class="filter-chip ${activeCategoryFilter === 'inactive' ? 'active' : ''}" data-filter="inactive">Hidden (Inactive)</button>
+  `;
+
+  Object.entries(editionPricing).forEach(([key, tier]) => {
+    const emoji = tier.emoji || '🏷️';
+    const name = tier.name || key;
+    html += `
+      <button class="filter-chip ${activeCategoryFilter === key ? 'active' : ''}" data-filter="${key}">${emoji} ${name}</button>
+    `;
+  });
+
+  html += `
+    <button class="filter-chip ${activeCategoryFilter === 'other' ? 'active' : ''}" data-filter="other">👜 Other Lines</button>
+  `;
+
+  container.innerHTML = html;
+
+  // Bind click handlers
+  container.querySelectorAll('.filter-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategoryFilter = btn.getAttribute('data-filter');
+      renderSidebarList();
+      updateMetrics();
+    });
+  });
+}
+
+// Filter Items (Supports standard and custom edition tiers)
 function getFilteredItems() {
   let combined = [];
   
@@ -253,12 +379,11 @@ function getFilteredItems() {
     combined = [...printsList, ...otherProductsList].filter(p => p.isActive !== false);
   } else if (activeCategoryFilter === 'inactive') {
     combined = [...printsList, ...otherProductsList].filter(p => p.isActive === false);
-  } else if (activeCategoryFilter === 'luxe') {
-    combined = printsList.filter(p => p.tier === 'luxe');
-  } else if (activeCategoryFilter === 'premium') {
-    combined = printsList.filter(p => p.tier === 'premium');
   } else if (activeCategoryFilter === 'other') {
     combined = [...otherProductsList];
+  } else {
+    // Custom or standard tier filter
+    combined = printsList.filter(p => p.tier === activeCategoryFilter);
   }
 
   if (searchQuery.trim() !== '') {
@@ -451,7 +576,7 @@ function toggleActiveStatus(isActive) {
   showToast(isActive ? `✓ "${activeItem.name}" is now Active (Visible)!` : `✓ "${activeItem.name}" is now Inactive (Hidden)!`);
 }
 
-// 1-Click Change Bag Category (Luxe vs Premium vs Other)
+// 1-Click Change Bag Category (Luxe vs Premium vs Custom Tier vs Other)
 function changeProductEdition(newEdition) {
   if (!activeItem) return;
 
@@ -459,15 +584,11 @@ function changeProductEdition(newEdition) {
   const selectEl = document.getElementById('editTier');
   if (selectEl) selectEl.value = newEdition;
 
-  if (newEdition === 'luxe') {
-    activeItem.price = editionPricing.luxe.price || 2990;
-    activeItem.originalPrice = editionPricing.luxe.originalPrice || 3590;
-    activeItem.badge = '✨ Luxe';
-    delete activeItem.isPriceOverridden;
-  } else if (newEdition === 'premium') {
-    activeItem.price = editionPricing.premium.price || 2490;
-    activeItem.originalPrice = editionPricing.premium.originalPrice || 2990;
-    activeItem.badge = '🌿 Premium';
+  if (editionPricing[newEdition]) {
+    const tierInfo = editionPricing[newEdition];
+    activeItem.price = tierInfo.price || 2990;
+    activeItem.originalPrice = tierInfo.originalPrice || Math.round(activeItem.price * 1.2);
+    activeItem.badge = `${tierInfo.emoji || ''} ${tierInfo.name || newEdition}`.trim();
     delete activeItem.isPriceOverridden;
   } else if (newEdition === 'other') {
     activeItem.badge = 'Heritage Line';
@@ -493,7 +614,10 @@ function changeProductEdition(newEdition) {
 
   handleFormChange();
   saveAllChanges();
-  const label = newEdition === 'luxe' ? `✨ Luxe (₹${(editionPricing.luxe.price || 2990).toLocaleString('en-IN')})` : (newEdition === 'premium' ? `🌿 Premium (₹${(editionPricing.premium.price || 2490).toLocaleString('en-IN')})` : '👜 Other Line');
+  const tierInfo = editionPricing[newEdition];
+  const label = tierInfo 
+    ? `${tierInfo.emoji || ''} ${tierInfo.name || newEdition} (₹${(tierInfo.price || 0).toLocaleString('en-IN')})` 
+    : '👜 Other Line';
   showToast(`✓ Switched to ${label}`);
 }
 
@@ -566,6 +690,7 @@ function populateForm(item) {
   document.getElementById('editPrice').value = item.price || '';
   document.getElementById('editOriginalPrice').value = item.originalPrice || '';
   const isOther = item.tier === 'other' || otherProductsList.some(o => o.id === item.id);
+  renderTierSelectOptions();
   document.getElementById('editTier').value = isOther ? 'other' : (item.tier || 'luxe');
   document.getElementById('editBadge').value = item.badge || '';
   document.getElementById('editFabric').value = item.fabric || '';
@@ -593,7 +718,8 @@ function populateForm(item) {
 
   // Active Title Display
   document.getElementById('activeProductNameDisplay').textContent = item.name || 'Untitled Product';
-  const editionLabel = item.tier === 'luxe' ? 'Luxe' : (item.tier === 'premium' ? 'Premium' : 'Catalogue Line');
+  const tierInfo = editionPricing[item.tier];
+  const editionLabel = tierInfo ? tierInfo.name : (isOther ? 'Other Line' : 'Catalogue Line');
   document.getElementById('activeProductIdDisplay').textContent = `ID: ${item.id} • ${item.badge || editionLabel}`;
 
   // Update Price Override Status Indicator
@@ -677,7 +803,8 @@ function updateLivePreview(item) {
   document.getElementById('previewBagImg').src = item.image || 'images/brand_logo.jpg';
   document.getElementById('previewSwatchImg').src = item.swatch || item.image || 'images/brand_logo.jpg';
   document.getElementById('previewTitle').textContent = item.name || 'Product Title';
-  document.getElementById('previewBadge').textContent = item.badge || (item.tier === 'luxe' ? '✨ Luxe' : (item.tier === 'premium' ? '🌿 Premium' : 'Catalogue Line'));
+  const previewTierInfo = editionPricing[item.tier];
+  document.getElementById('previewBadge').textContent = item.badge || (previewTierInfo ? `${previewTierInfo.emoji || ''} ${previewTierInfo.name}`.trim() : 'Catalogue Line');
   document.getElementById('previewPrice').textContent = `₹${(item.price || 0).toLocaleString('en-IN')}`;
 
   const origEl = document.getElementById('previewOrigPrice');
@@ -804,8 +931,19 @@ async function saveAllChanges(isSilent = false) {
 // Add New Product
 function openAddProductModal() {
   document.getElementById('newProdName').value = '';
-  document.getElementById('newProdPrice').value = '2990';
-  document.getElementById('newProdTier').value = 'luxe';
+  document.getElementById('newProdPrice').value = editionPricing.luxe?.price || '2990';
+  
+  const tierSelect = document.getElementById('newProdTier');
+  if (tierSelect) {
+    let html = '';
+    Object.entries(editionPricing).forEach(([k, t]) => {
+      html += `<option value="${k}">${t.emoji || '🏷️'} ${t.name || k} (₹${(t.price || 0).toLocaleString('en-IN')})</option>`;
+    });
+    html += `<option value="other">👜 Other Line</option>`;
+    tierSelect.innerHTML = html;
+    tierSelect.value = 'luxe';
+  }
+
   document.getElementById('newProdModal').classList.add('active');
 }
 
@@ -824,6 +962,8 @@ function confirmAddNewProduct() {
   const tier = document.getElementById('newProdTier').value;
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const id = `${tier}-${slug}-${Date.now().toString().slice(-4)}`;
+  const tierInfo = editionPricing[tier];
+  const badgeText = tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : (tier === 'other' ? "Heritage Line" : "Catalogue Line");
 
   const newProduct = {
     id: id,
@@ -834,7 +974,7 @@ function confirmAddNewProduct() {
     image: "images/brand_logo.jpg",
     swatch: "images/brand_logo.jpg",
     desc: `Handcrafted ${name} in authentic Sambalpuri handloom`,
-    badge: tier === 'luxe' ? "✨ Luxe" : (tier === 'premium' ? "🌿 Premium" : "Catalogue Line"),
+    badge: badgeText,
     fabric: "Pure Mulberry Silk & Cotton Handloom",
     origin: "Master Weavers of Bargarh, Odisha",
     dimensions: "12in W x 8.5in H x 3.5in D",
@@ -879,11 +1019,12 @@ function deleteActiveProduct() {
 // Export Updated data.js File
 function exportDataJs() {
   const pricingData = {
-    "PREMIUM_BASE": editionPricing.premium.price || 2490,
-    "PREMIUM_ORIGINAL": editionPricing.premium.originalPrice || 2990,
-    "LUXE_BASE": editionPricing.luxe.price || 2990,
-    "LUXE_ORIGINAL": editionPricing.luxe.originalPrice || 3590,
-    "LUXE_MULTIPLIER": 1.2
+    "PREMIUM_BASE": editionPricing.premium?.price || 2490,
+    "PREMIUM_ORIGINAL": editionPricing.premium?.originalPrice || 2990,
+    "LUXE_BASE": editionPricing.luxe?.price || 2990,
+    "LUXE_ORIGINAL": editionPricing.luxe?.originalPrice || 3590,
+    "LUXE_MULTIPLIER": 1.2,
+    "ALL_TIERS": editionPricing
   };
 
   const fullCode = `// SambalKe Official Data - Updated from Studio Admin Manager
@@ -918,21 +1059,60 @@ const ARTISAN_STORIES = ${JSON.stringify(typeof ARTISAN_STORIES !== 'undefined' 
   showToast('✓ Downloaded updated data.js ready to save!');
 }
 
-// Edition Pricing Settings Modal Handlers
+// Dynamic Tier & Pricing Manager Modal Handlers
 function openEditionPricingModal() {
-  document.getElementById('globalLuxePrice').value = editionPricing.luxe.price || 2990;
-  document.getElementById('globalLuxeOrigPrice').value = editionPricing.luxe.originalPrice || 3590;
-  document.getElementById('globalPremiumPrice').value = editionPricing.premium.price || 2490;
-  document.getElementById('globalPremiumOrigPrice').value = editionPricing.premium.originalPrice || 2990;
+  normalizeEditionPricing();
+  const container = document.getElementById('tiersListContainer');
+  if (!container) return;
 
-  const luxeCount = printsList.filter(p => p.tier === 'luxe').length;
-  const premCount = printsList.filter(p => p.tier === 'premium').length;
-  const luxeOverridden = printsList.filter(p => p.tier === 'luxe' && p.isPriceOverridden).length;
-  const premOverridden = printsList.filter(p => p.tier === 'premium' && p.isPriceOverridden).length;
+  let html = '';
+  Object.entries(editionPricing).forEach(([key, tier]) => {
+    const isBuiltIn = key === 'luxe' || key === 'premium';
+    const emoji = tier.emoji || '🏷️';
+    const name = tier.name || key;
+    const count = printsList.filter(p => p.tier === key).length;
+    const overridden = printsList.filter(p => p.tier === key && p.isPriceOverridden).length;
+    const countText = `${count} Products${overridden > 0 ? ` (${overridden} custom)` : ''}`;
 
-  document.getElementById('globalLuxeCount').textContent = `${luxeCount} Products${luxeOverridden > 0 ? ` (${luxeOverridden} custom)` : ''}`;
-  document.getElementById('globalPremiumCount').textContent = `${premCount} Products${premOverridden > 0 ? ` (${premOverridden} custom)` : ''}`;
+    const bg = key === 'luxe' ? '#FDF4E5' : (key === 'premium' ? '#EBF4EC' : '#F8FAFC');
+    const border = key === 'luxe' ? '#F5E1B5' : (key === 'premium' ? '#CFE6D2' : '#E2E8F0');
+    const titleColor = key === 'luxe' ? '#925C05' : (key === 'premium' ? '#1E6B24' : '#1E293B');
 
+    html += `
+      <div style="background: ${bg}; border: 1px solid ${border}; border-radius: 8px; padding: 1rem; margin-bottom: 1.15rem;" data-tier-card="${key}">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <strong style="color: ${titleColor}; font-size: 0.95rem;">${emoji} ${name} Base Pricing</strong>
+            <span style="font-size: 0.72rem; color: #78716C; font-family: monospace;">(${key})</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="tier-pill ${key}" style="font-size: 0.75rem; font-weight: 700;">${countText}</span>
+            ${!isBuiltIn ? `<button type="button" class="admin-btn admin-btn-danger" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; height: auto;" onclick="deleteTier('${key}')" title="Delete this custom tier">Delete Tier</button>` : ''}
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="tierPrice_${key}">Base Selling Price (₹)</label>
+            <input type="number" id="tierPrice_${key}" class="form-control" value="${tier.price || 0}" oninput="updateTierOrigPriceCalculations('${key}')">
+          </div>
+          <div class="form-group">
+            <label for="tierOrigPrice_${key}">Strikethrough Price (₹)</label>
+            <input type="number" id="tierOrigPrice_${key}" class="form-control" value="${tier.originalPrice || Math.round((tier.price || 0) * 1.2)}">
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap;">
+          <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.75rem; padding: 0.3rem 0.65rem; background: #FFF;" onclick="applyEditionPriceToAllBags('${key}', false)">
+            Update Non-Overridden ${name} Bags
+          </button>
+          <button type="button" class="admin-btn admin-btn-outline" style="font-size: 0.75rem; padding: 0.3rem 0.65rem; background: #FFF;" onclick="applyEditionPriceToAllBags('${key}', true)">
+            Force Update All ${name} Bags
+          </button>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
   document.getElementById('editionPricingModal').classList.add('active');
 }
 
@@ -940,46 +1120,151 @@ function closeEditionPricingModal() {
   document.getElementById('editionPricingModal').classList.remove('active');
 }
 
-function updatePricingModalCalculations() {
-  const lPrice = parseFloat(document.getElementById('globalLuxePrice').value) || 0;
-  const pPrice = parseFloat(document.getElementById('globalPremiumPrice').value) || 0;
-  if (lPrice > 0) {
-    document.getElementById('globalLuxeOrigPrice').value = Math.round(lPrice * 1.2);
-  }
-  if (pPrice > 0) {
-    document.getElementById('globalPremiumOrigPrice').value = Math.round(pPrice * 1.2);
+function updateTierOrigPriceCalculations(tierKey) {
+  const pInput = document.getElementById(`tierPrice_${tierKey}`);
+  const oInput = document.getElementById(`tierOrigPrice_${tierKey}`);
+  if (pInput && oInput) {
+    const p = parseFloat(pInput.value) || 0;
+    if (p > 0) {
+      oInput.value = Math.round(p * 1.2);
+    }
   }
 }
 
-function saveGlobalEditionPricing() {
-  const lPrice = parseFloat(document.getElementById('globalLuxePrice').value) || 2990;
-  const lOrig = parseFloat(document.getElementById('globalLuxeOrigPrice').value) || Math.round(lPrice * 1.2);
-  const pPrice = parseFloat(document.getElementById('globalPremiumPrice').value) || 2490;
-  const pOrig = parseFloat(document.getElementById('globalPremiumOrigPrice').value) || Math.round(pPrice * 1.2);
+function calculateNewTierOrigPrice(val) {
+  const p = parseFloat(val) || 0;
+  const oInput = document.getElementById('newTierOrigPrice');
+  if (oInput && p > 0) {
+    oInput.value = Math.round(p * 1.2);
+  }
+}
 
-  editionPricing.luxe.price = lPrice;
-  editionPricing.luxe.originalPrice = lOrig;
-  editionPricing.premium.price = pPrice;
-  editionPricing.premium.originalPrice = pOrig;
+function addNewTier() {
+  const nameInput = document.getElementById('newTierName');
+  const emojiInput = document.getElementById('newTierEmoji');
+  const priceInput = document.getElementById('newTierBasePrice');
+  const origPriceInput = document.getElementById('newTierOrigPrice');
+
+  const name = (nameInput?.value || '').trim();
+  if (!name) {
+    alert('Please enter a display name for the new tier (e.g. "Heritage", "Classic").');
+    if (nameInput) nameInput.focus();
+    return;
+  }
+
+  let key = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  if (!key) key = 'tier_' + Date.now();
+
+  if (editionPricing[key] || key === 'other') {
+    alert(`A tier with identifier "${key}" already exists. Please choose a different name.`);
+    return;
+  }
+
+  const emoji = (emojiInput?.value || '').trim() || '🏷️';
+  const price = parseFloat(priceInput?.value) || 2990;
+  const originalPrice = parseFloat(origPriceInput?.value) || Math.round(price * 1.2);
+
+  editionPricing[key] = {
+    name: name,
+    emoji: emoji,
+    price: price,
+    originalPrice: originalPrice
+  };
+
+  localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+
+  if (nameInput) nameInput.value = '';
+  if (emojiInput) emojiInput.value = '';
+  if (priceInput) priceInput.value = '';
+  if (origPriceInput) origPriceInput.value = '';
+
+  openEditionPricingModal();
+  updateMetrics();
+  renderTierSelectOptions();
+  renderQuickTierButtons();
+  renderSidebarFilterChips();
+  saveAllChanges();
+
+  showToast(`✓ New tier "${emoji} ${name}" created successfully!`);
+}
+
+function deleteTier(tierKey) {
+  if (tierKey === 'luxe' || tierKey === 'premium') {
+    alert('Built-in tiers (Luxe & Premium) cannot be deleted.');
+    return;
+  }
+
+  const tier = editionPricing[tierKey];
+  const name = tier ? tier.name : tierKey;
+  const affected = printsList.filter(p => p.tier === tierKey);
+
+  const confirmMsg = affected.length > 0
+    ? `Delete tier "${name}"? ${affected.length} bags currently assigned to this tier will be re-assigned to "Luxe".`
+    : `Delete tier "${name}"?`;
+
+  if (!confirm(confirmMsg)) return;
+
+  affected.forEach(p => {
+    p.tier = 'luxe';
+    p.badge = '✨ Luxe';
+    p.price = editionPricing.luxe.price || 2990;
+    p.originalPrice = editionPricing.luxe.originalPrice || 3590;
+  });
+
+  delete editionPricing[tierKey];
+  localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+
+  if (activeItem && activeItem.tier === tierKey) {
+    activeItem.tier = 'luxe';
+    populateForm(activeItem);
+    updateLivePreview(activeItem);
+  }
+
+  openEditionPricingModal();
+  updateMetrics();
+  renderTierSelectOptions();
+  renderQuickTierButtons();
+  renderSidebarFilterChips();
+  renderSidebarList();
+  saveAllChanges();
+
+  showToast(`✓ Tier "${name}" deleted.`);
+}
+
+function saveGlobalEditionPricing() {
+  Object.keys(editionPricing).forEach(key => {
+    const priceEl = document.getElementById(`tierPrice_${key}`);
+    const origEl = document.getElementById(`tierOrigPrice_${key}`);
+    if (priceEl && origEl) {
+      const p = parseFloat(priceEl.value) || editionPricing[key].price || 0;
+      const o = parseFloat(origEl.value) || editionPricing[key].originalPrice || Math.round(p * 1.2);
+      editionPricing[key].price = p;
+      editionPricing[key].originalPrice = o;
+    }
+  });
 
   localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
   updateMetrics();
+  renderTierSelectOptions();
+  renderQuickTierButtons();
+  renderSidebarFilterChips();
+
   if (activeItem) {
     populateForm(activeItem);
     updateLivePreview(activeItem);
   }
+
   saveAllChanges();
   closeEditionPricingModal();
-  showToast(`✓ Pricing updated! Luxe: ₹${lPrice.toLocaleString('en-IN')}, Premium: ₹${pPrice.toLocaleString('en-IN')}`);
+  showToast('✓ Tier pricing updated successfully!');
 }
 
 function applyEditionPriceToAllBags(tier, forceOverride) {
-  const newPrice = tier === 'luxe' 
-    ? (parseFloat(document.getElementById('globalLuxePrice').value) || 2990)
-    : (parseFloat(document.getElementById('globalPremiumPrice').value) || 2490);
-  const newOrig = tier === 'luxe'
-    ? (parseFloat(document.getElementById('globalLuxeOrigPrice').value) || Math.round(newPrice * 1.2))
-    : (parseFloat(document.getElementById('globalPremiumOrigPrice').value) || Math.round(newPrice * 1.2));
+  const priceEl = document.getElementById(`tierPrice_${tier}`);
+  const origEl = document.getElementById(`tierOrigPrice_${tier}`);
+  const fallback = editionPricing[tier] || { price: 2990, originalPrice: 3590 };
+  const newPrice = priceEl ? (parseFloat(priceEl.value) || fallback.price) : fallback.price;
+  const newOrig = origEl ? (parseFloat(origEl.value) || Math.round(newPrice * 1.2)) : fallback.originalPrice;
 
   let updatedCount = 0;
   printsList.forEach(p => {
@@ -993,10 +1278,11 @@ function applyEditionPriceToAllBags(tier, forceOverride) {
     }
   });
 
-  // Update editionPricing base
-  editionPricing[tier].price = newPrice;
-  editionPricing[tier].originalPrice = newOrig;
-  localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+  if (editionPricing[tier]) {
+    editionPricing[tier].price = newPrice;
+    editionPricing[tier].originalPrice = newOrig;
+    localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+  }
 
   renderSidebarList();
   if (activeItem) {
@@ -1004,11 +1290,14 @@ function applyEditionPriceToAllBags(tier, forceOverride) {
     selectProduct(refreshed);
   }
   updateMetrics();
+  renderTierSelectOptions();
+  renderQuickTierButtons();
   saveAllChanges();
 
+  const tierName = editionPricing[tier]?.name || tier;
   const msg = forceOverride 
-    ? `✓ Force updated all ${updatedCount} ${tier === 'luxe' ? 'Luxe' : 'Premium'} bags to ₹${newPrice.toLocaleString('en-IN')}!`
-    : `✓ Updated ${updatedCount} standard ${tier === 'luxe' ? 'Luxe' : 'Premium'} bags to ₹${newPrice.toLocaleString('en-IN')} (custom overrides preserved)!`;
+    ? `✓ Force updated all ${updatedCount} ${tierName} bags to ₹${newPrice.toLocaleString('en-IN')}!`
+    : `✓ Updated ${updatedCount} standard ${tierName} bags to ₹${newPrice.toLocaleString('en-IN')} (custom overrides preserved)!`;
   showToast(msg);
 }
 
