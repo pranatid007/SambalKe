@@ -313,6 +313,12 @@ function resolveItemById(id) {
   return null;
 }
 
+function isItemWishlisted(id) {
+  if (!id) return false;
+  const canonical = typeof id === 'string' ? id.replace(/^crescent-/, '') : id;
+  return wishlist.has(canonical) || wishlist.has(`crescent-${canonical}`) || wishlist.has(id);
+}
+
 function loadSavedState() {
   // 1. Restore Wishlist / Favorites from localStorage and Cookie
   try {
@@ -320,7 +326,7 @@ function loadSavedState() {
     if (savedFavs) {
       const parsed = JSON.parse(savedFavs);
       if (Array.isArray(parsed)) {
-        wishlist = new Set(parsed);
+        wishlist = new Set(parsed.map(id => typeof id === 'string' ? id.replace(/^crescent-/, '') : id));
       }
     }
   } catch (e) {
@@ -415,6 +421,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateWishlistUI();
   updateCartUI();
   initOtherProducts(); // Products from official catalogue and custom tiers
+  updateAllWishlistButtonStates();
   setupImageHoverZoom(); // Interactive Hover Zoom on Hero & Studio Showcase
   syncLiveProductsFromNeon(); // Asynchronously sync with Neon Postgres cloud database
 });
@@ -649,9 +656,12 @@ function renderLuluTierFilterChips() {
   let html = `<button class="lulu-chip ${activeLuluFilterTier === 'all' ? 'active' : ''}" data-tier="all">All ${totalCount} Studio Weaves</button>`;
 
   Object.entries(appEditionPricing).forEach(([key, tier]) => {
+    const count = activePrints.filter(p => p.tier === key).length;
+    // If there is no product in this category, do not show on storefront!
+    if (count === 0) return;
+
     const emoji = tier.emoji || (key === 'luxe' ? '✨' : (key === 'premium' ? '🌿' : '🏷️'));
     const name = tier.name || (key.charAt(0).toUpperCase() + key.slice(1));
-    const count = activePrints.filter(p => p.tier === key).length;
     const priceVal = tier.price || 0;
     const priceStr = formatPrice(priceVal);
     const isActive = activeLuluFilterTier === key ? 'active' : '';
@@ -662,6 +672,10 @@ function renderLuluTierFilterChips() {
       </button>
     `;
   });
+
+  if (activeLuluFilterTier !== 'all' && activePrints.filter(p => p.tier === activeLuluFilterTier).length === 0) {
+    activeLuluFilterTier = 'all';
+  }
 
   container.innerHTML = html;
 
@@ -881,10 +895,13 @@ function updateLuluUI() {
   if (addPriceBtn) addPriceBtn.textContent = priceFormatted;
 
   if (wishBtn) {
-    const isWish = wishlist.has(`crescent-${activeLuluPrint.id}`) || wishlist.has(activeLuluPrint.id);
+    const isWish = isItemWishlisted(activeLuluPrint.id);
     wishBtn.classList.toggle('active', isWish);
     const svg = wishBtn.querySelector('svg');
-    if (svg) svg.setAttribute('fill', isWish ? 'var(--primary-accent)' : 'none');
+    if (svg) {
+      svg.setAttribute('fill', isWish ? '#DC2626' : 'none');
+      svg.setAttribute('stroke', isWish ? '#DC2626' : 'currentColor');
+    }
   }
 
   if (waBtn) {
@@ -945,6 +962,15 @@ function initOtherProducts(filterQuery = '') {
     }
   });
 
+  const section = document.getElementById('otherProductsSection') || (container ? container.closest('.collection-section, section') : null);
+  if (allItems.length === 0) {
+    if (section) section.style.display = 'none';
+    container.innerHTML = '';
+    return;
+  } else if (section) {
+    section.style.display = '';
+  }
+
   // Filter if search query exists
   let displayList = allItems;
   if (filterQuery && filterQuery.trim() !== '') {
@@ -978,7 +1004,7 @@ function initOtherProducts(filterQuery = '') {
   }
 
   container.innerHTML = displayList.map(item => {
-    const isWish = wishlist.has(item.id);
+    const isWish = isItemWishlisted(item.id);
     const isHighlighted = item.isHighlighted === true;
     const highlightBadge = isHighlighted 
       ? '<span class="other-card-highlight-badge" style="position: absolute; top: 12px; left: 12px; background: #FEF3C7; color: #92400E; border: 1.5px solid #FCD34D; font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 20px; z-index: 4; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">⭐ Highlighted on Page</span>' 
@@ -998,9 +1024,10 @@ function initOtherProducts(filterQuery = '') {
           ${highlightBadge}
           <span class="other-card-badge" style="${isHighlighted ? 'top: 42px;' : ''}">${badgeText}</span>
           <button class="other-card-wish-btn ${isWish ? 'active' : ''}" 
-                  onclick="event.stopPropagation(); toggleWishlist('${item.id}'); this.classList.toggle('active');" 
+                  data-id="${item.id}"
+                  onclick="event.stopPropagation(); toggleWishlist('${item.id}');" 
                   aria-label="Save ${item.name} to wishlist">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isWish ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isWish ? '#DC2626' : 'none'}" stroke="${isWish ? '#DC2626' : 'currentColor'}" stroke-width="2">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
             </svg>
           </button>
@@ -1154,7 +1181,7 @@ function initProducts() {
   }
 
   container.innerHTML = products.map(prod => {
-    const isWishlisted = wishlist.has(prod.id);
+    const isWishlisted = isItemWishlisted(prod.id);
     const discount = Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100);
 
     return `
@@ -1164,9 +1191,10 @@ function initProducts() {
           <span class="product-badge">${prod.tag}</span>
           
           <button class="product-wish-btn ${isWishlisted ? 'active' : ''}" 
+                  data-id="${prod.id}"
                   onclick="event.stopPropagation(); toggleWishlist('${prod.id}')"
                   aria-label="Save to Wishlist">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isWishlisted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isWishlisted ? '#DC2626' : 'none'}" stroke="${isWishlisted ? '#DC2626' : 'currentColor'}" stroke-width="2">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
             </svg>
           </button>
@@ -1388,26 +1416,71 @@ function setupGiftPackaging() {
 // ==========================================================================
 // 5. Wishlist System (Persists to Browser Cache & Cookie)
 // ==========================================================================
-function toggleWishlist(prodId) {
-  let isAdded = false;
-  if (wishlist.has(prodId)) {
-    wishlist.delete(prodId);
-  } else {
-    // If it's a crescent prefix, also remove any bare print ID duplicate
-    if (prodId.startsWith('crescent-')) {
-      wishlist.delete(prodId.replace('crescent-', ''));
+function updateAllWishlistButtonStates() {
+  // 1. Studio wish button
+  const luluWishBtn = document.getElementById('luluWishBtn');
+  if (luluWishBtn && activeLuluPrint) {
+    const isWish = isItemWishlisted(activeLuluPrint.id);
+    luluWishBtn.classList.toggle('active', isWish);
+    const svg = luluWishBtn.querySelector('svg');
+    if (svg) {
+      svg.setAttribute('fill', isWish ? '#DC2626' : 'none');
+      svg.setAttribute('stroke', isWish ? '#DC2626' : 'currentColor');
     }
-    wishlist.add(prodId);
+  }
+
+  // 2. All product card wish buttons in otherProductsContainer and productsContainer
+  document.querySelectorAll('.other-card-wish-btn, .product-wish-btn').forEach(btn => {
+    const wrap = btn.closest('.other-card-img-wrap, .product-img-wrap');
+    const id = btn.dataset.id || (wrap && wrap.id ? wrap.id.replace('wrap-', '') : null);
+    if (id) {
+      const isWish = isItemWishlisted(id);
+      btn.classList.toggle('active', isWish);
+      const svg = btn.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('fill', isWish ? '#DC2626' : 'none');
+        svg.setAttribute('stroke', isWish ? '#DC2626' : 'currentColor');
+      }
+    }
+  });
+
+  // 3. Quick view modal favorite button if open
+  document.querySelectorAll('[id^="modalFavBtn-"]').forEach(btn => {
+    const id = btn.id.replace('modalFavBtn-', '');
+    const isWish = isItemWishlisted(id);
+    btn.className = `btn ${isWish ? 'btn-primary' : 'btn-outline'}`;
+    const svg = btn.querySelector('svg');
+    if (svg) {
+      svg.setAttribute('fill', isWish ? 'currentColor' : 'none');
+    }
+    const textEl = document.getElementById(`modalFavText-${id}`);
+    if (textEl) textEl.textContent = isWish ? 'Saved in Favorites ❤️' : 'Save to Favorites';
+  });
+}
+
+function toggleWishlist(rawId) {
+  if (!rawId) return;
+  const canonical = typeof rawId === 'string' ? rawId.replace(/^crescent-/, '') : rawId;
+  const crescent = `crescent-${canonical}`;
+
+  let isAdded = false;
+  if (wishlist.has(canonical) || wishlist.has(crescent) || wishlist.has(rawId)) {
+    wishlist.delete(canonical);
+    wishlist.delete(crescent);
+    wishlist.delete(rawId);
+    isAdded = false;
+  } else {
+    wishlist.add(canonical);
     isAdded = true;
   }
 
   // Immediately persist to localStorage and Cookie!
   persistWishlist();
   updateWishlistUI();
-  initProducts();
   updateLuluUI();
+  updateAllWishlistButtonStates();
 
-  const item = resolveItemById(prodId);
+  const item = resolveItemById(canonical) || resolveItemById(rawId);
   const prodName = item ? item.name : 'Handbag';
   if (isAdded) {
     showToast(`Saved "${prodName}" to Favorites ❤️`);
@@ -1487,6 +1560,7 @@ function addAllWishlistToCart() {
   updateCartUI();
   initProducts();
   updateLuluUI();
+  updateAllWishlistButtonStates();
   openCartDrawer();
   showToast(`Moved ${items.length} ${items.length === 1 ? 'item' : 'items'} to Bag 👜`);
 }
@@ -1772,7 +1846,7 @@ function openProductModal(prodId) {
   const content = document.getElementById('modalProductContent');
   if (!modal || !content) return;
 
-  const isWishlisted = wishlist.has(prod.id);
+  const isWishlisted = isItemWishlisted(prod.id);
   const discount = Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100);
   const tierKey = prod.tier;
   const tierInfo = appEditionPricing[tierKey];
@@ -1881,19 +1955,16 @@ function updateModalFavBtn(prodId) {
   const btn = document.getElementById(`modalFavBtn-${prodId}`);
   const text = document.getElementById(`modalFavText-${prodId}`);
   if (!btn) return;
-  const isWishlisted = wishlist.has(prodId);
+  const isWish = isItemWishlisted(prodId);
   const svg = btn.querySelector('svg');
   if (svg) {
-    svg.setAttribute('fill', isWishlisted ? 'currentColor' : 'none');
+    svg.setAttribute('fill', isWish ? 'currentColor' : 'none');
   }
   if (text) {
-    text.textContent = isWishlisted ? 'Saved' : 'Save to Favorites';
+    text.textContent = isWish ? 'Saved in Favorites ❤️' : 'Save to Favorites';
   }
-  if (isWishlisted) {
-    btn.className = 'btn btn-primary';
-  } else {
-    btn.className = 'btn btn-outline';
-  }
+  btn.className = isWish ? 'btn btn-primary' : 'btn btn-outline';
+  btn.title = isWish ? 'Remove from Favorites' : 'Save to Favorites';
 }
 
 function selectModalSwatch(prodId, swatchId) {

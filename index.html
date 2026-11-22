@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="192x192" href="favicon-192x192.png">
   <link rel="shortcut icon" href="favicon.ico">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2.9">
 </head>
 <body>
 
@@ -233,11 +233,9 @@
               <span class="lulu-tier-indicator luxe" id="luluTierIndicator">Luxe</span>
             </div>
 
-            <!-- Category Filter Chips (All, Luxe, Premium) -->
+            <!-- Category Filter Chips (Dynamic based on available products) -->
             <div class="lulu-tier-filter-chips" id="luluTierFilterChips">
-              <button class="lulu-chip active" data-tier="all">All 36 Studio Weaves</button>
-              <button class="lulu-chip" data-tier="luxe" id="luluChipLuxe">✨ Luxe (16) • <span class="chip-price">₹2,990</span></button>
-              <button class="lulu-chip" data-tier="premium" id="luluChipPremium">🌿 Premium (20) • <span class="chip-price">₹2,490</span></button>
+              <button class="lulu-chip active" data-tier="all">All Studio Weaves</button>
             </div>
 
             <!-- Lululemon Circular Swatch Grid -->
@@ -715,7 +713,7 @@
   </aside>
 
   <!-- Scripts -->
-  <script src="data.js?v=2.8"></script>
-  <script src="app.js?v=2.8"></script>
+  <script src="data.js?v=2.9"></script>
+  <script src="app.js?v=2.9"></script>
 </body>
 </html>

@@ -1051,17 +1051,24 @@ button {
   box-shadow: var(--shadow-sm);
   color: var(--text-secondary);
   transition: var(--transition-base);
+  z-index: 10 !important;
+  pointer-events: auto !important;
 }
 
-.product-wish-btn:hover,
-.product-wish-btn.active {
-  color: var(--primary-accent);
+.product-wish-btn:hover {
+  color: #DC2626;
   background: #FFF;
   transform: scale(1.1);
 }
 
+.product-wish-btn.active {
+  color: #DC2626;
+  background: #FFF;
+}
+
 .product-wish-btn.active svg {
-  fill: var(--primary-accent);
+  fill: #DC2626 !important;
+  stroke: #DC2626 !important;
 }
 
 .product-quick-view {
@@ -2750,11 +2757,15 @@ button {
   cursor: crosshair;
 }
 
-.lulu-image-wrap.is-zoomed .lulu-tier-badge,
-.lulu-image-wrap.is-zoomed .lulu-wish-btn {
+.lulu-image-wrap.is-zoomed .lulu-tier-badge {
   opacity: 0.18;
   pointer-events: none;
   transition: opacity 0.25s ease;
+}
+
+.lulu-image-wrap.is-zoomed .lulu-wish-btn {
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
 .zoom-hint-pill {
@@ -2835,20 +2846,27 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
   transition: var(--transition-base);
   cursor: pointer;
   border: none;
+  z-index: 10 !important;
+  pointer-events: auto !important;
 }
 
-.lulu-wish-btn:hover,
-.lulu-wish-btn.active {
-  color: var(--primary-accent);
+.lulu-wish-btn:hover {
+  color: #DC2626;
   transform: scale(1.1);
 }
 
+.lulu-wish-btn.active {
+  color: #DC2626;
+  background: #FFF;
+}
+
 .lulu-wish-btn.active svg {
-  fill: var(--primary-accent);
+  fill: #DC2626 !important;
+  stroke: #DC2626 !important;
 }
 
 
@@ -3356,28 +3374,36 @@ button {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: #1C1917;
   transition: all 0.2s ease;
-  z-index: 2;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  z-index: 10 !important;
+  pointer-events: auto !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .other-card-wish-btn:hover {
-  transform: scale(1.1);
-  color: var(--primary-accent);
+  transform: scale(1.12);
+  background: #FFF;
+  color: #DC2626;
 }
 
 .other-card-wish-btn.active {
-  color: var(--primary-accent);
+  background: #FFF;
+  color: #DC2626;
+}
+
+.other-card-wish-btn.active svg {
+  fill: #DC2626 !important;
+  stroke: #DC2626 !important;
 }
 
 .other-card-body {
