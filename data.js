@@ -37,6 +37,7 @@ const REELS_DATA = [
     "caption": "From statement crescent hobos to everyday sling bags, from traditional prints to customised school bags — we’re bringing our love for Sambalpuri art into bags you can carry everywhere. Every print has a story. Every bag has a little piece of Odisha.",
     "sound": "SambalKe Original • Artisan Loom Beats",
     "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_1.jpg",
+    "url": "https://www.instagram.com/reel/C8SambalKe1/",
     "views": "14.2K",
     "likes": "1.8K",
     "badge": "Trending Reel"
@@ -49,6 +50,7 @@ const REELS_DATA = [
     "caption": "For the woman who walks into meetings with confidence, builds her own dreams, and loves a little individuality in everything she wears. Meet your new statement bag — Konark Chakra inspired by the rich history of Odisha textiles. Because tradition doesn't belong only at festivals. It deserves a place in your 9-to-5, too.",
     "sound": "Trending Corporate Chic • Aesthetic Vibe",
     "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_3.jpg",
+    "url": "https://www.instagram.com/reel/C8SambalKe2/",
     "views": "28.5K",
     "likes": "3.4K",
     "badge": "Viral"
@@ -61,6 +63,7 @@ const REELS_DATA = [
     "caption": "A little tradition, a little drama, a whole lot of colour! From the beautiful looms of Western Odisha to handbags that deserve the spotlight, SambalKe is all about carrying a piece of our heritage with style.",
     "sound": "Dilruba Dilnasheen • Handloom Remix",
     "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_4.jpg",
+    "url": "https://www.instagram.com/reel/C8SambalKe3/",
     "views": "19.8K",
     "likes": "2.6K",
     "badge": "Most Loved"
@@ -73,6 +76,7 @@ const REELS_DATA = [
     "caption": "Gulaabi hai aankhein hamari... Jo judge kar rahein kyu nahi aa rahi order tumhari? Regal Bloom is made to be noticed. Crafted with pure Sambalpuri floral handloom weave.",
     "sound": "Gulabi Aankhen Acoustic Vibe",
     "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_2.jpg",
+    "url": "https://www.instagram.com/reel/C8SambalKe4/",
     "views": "22.1K",
     "likes": "2.9K",
     "badge": "Fan Favorite"
@@ -85,6 +89,7 @@ const REELS_DATA = [
     "caption": "Our festive potlis bring a touch of tradition with a whole lot of SambalKe charm. Your festive look deserves its own little statement. Limited artisan pieces woven in pure Bandha.",
     "sound": "Festive Dhol & Shehnai Harmony",
     "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_5.jpg",
+    "url": "https://www.instagram.com/reel/C8SambalKe5/",
     "views": "16.4K",
     "likes": "2.1K",
     "badge": "Limited Edition"
@@ -97,6 +102,7 @@ const REELS_DATA = [
     "caption": "The Hirak Arc is an architectural ode to Odisha's heritage. Hand-tied Bandha threads woven on wooden looms, transformed into a chic ergonomic luxury bag.",
     "sound": "Artisan Looms of Bargarh • Ambient",
     "image": "https://svmvajktxq5173vq.public.blob.vercel-storage.com/images/product_6.jpg",
+    "url": "https://www.instagram.com/reel/C8SambalKe6/",
     "views": "31.0K",
     "likes": "4.2K",
     "badge": "Bestseller"

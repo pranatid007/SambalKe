@@ -118,6 +118,7 @@ async function loadCatalogueData() {
   }
   window.AdminState.reelsList.forEach(r => {
     if (r.image) r.image = resolveCdnUrl(r.image);
+    if (!r.url) r.url = 'https://www.instagram.com/sambal.ke/';
   });
 
   // 6. Load Brand Story & Content

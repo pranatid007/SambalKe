@@ -2108,13 +2108,19 @@ function openReelModal(reelId) {
   const content = document.getElementById('reelModalContent');
   if (!modal || !content) return;
 
+  const targetUrl = reel.url || reel.instagramUrl || BRAND_DATA.instagramUrl || 'https://www.instagram.com/sambal.ke/';
+
   content.innerHTML = `
     <div class="reel-modal-video-wrap">
-      <img src="${reel.image}" alt="${reel.title}">
-      <div class="reel-play-sim">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      </div>
-      <div style="position: absolute; bottom: 15px; left: 15px; right: 15px; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; background: rgba(0,0,0,0.5); padding: 0.5rem 0.8rem; border-radius: var(--radius-full);">
+      ${reel.videoUrl ? `
+        <video src="${reel.videoUrl}" controls autoplay playsinline poster="${reel.image}" style="width: 100%; height: 100%; object-fit: cover;"></video>
+      ` : `
+        <img src="${reel.image}" alt="${reel.title}">
+        <div class="reel-play-sim">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+      `}
+      <div style="position: absolute; bottom: 15px; left: 15px; right: 15px; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; background: rgba(0,0,0,0.5); padding: 0.5rem 0.8rem; border-radius: var(--radius-full); z-index: 2;">
         <span>🎵 ${reel.sound}</span>
         <span style="color: #FFD700;">★ Trending</span>
       </div>
@@ -2128,8 +2134,9 @@ function openReelModal(reelId) {
       <p class="reel-modal-caption">${reel.caption}</p>
       
       <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-        <a href="${BRAND_DATA.instagramUrl}" target="_blank" rel="noopener" class="btn btn-secondary" style="flex: 1; padding: 0.6rem; font-size: 0.85rem;">
-          View on Instagram
+        <a href="${targetUrl}" target="_blank" rel="noopener" class="btn btn-secondary" style="flex: 1; padding: 0.6rem; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+          Watch on Instagram ↗
         </a>
         <a href="#collection" class="btn btn-primary" style="flex: 1; padding: 0.6rem; font-size: 0.85rem;" onclick="closeReelModal()">
           Shop This Collection

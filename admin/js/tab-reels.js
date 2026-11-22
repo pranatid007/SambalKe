@@ -39,6 +39,12 @@ function renderReelsTab() {
         <div class="reel-card-body">
           <div class="reel-card-title">${r.title || 'Untitled Reel'}</div>
           <div class="reel-card-quote">"${r.quote || r.caption || ''}"</div>
+          
+          <a href="${r.url || 'https://www.instagram.com/sambal.ke/'}" target="_blank" rel="noopener" class="reel-external-link" title="Open this reel on Instagram: ${r.url || 'https://www.instagram.com/sambal.ke/'}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            ${r.url ? '🔗 View on Instagram ↗' : '🔗 Set Reel URL'}
+          </a>
+
           <div class="reel-sound-tag">
             <span>🎵</span> ${r.sound || 'SambalKe Original • Artisan Loom Beats'}
           </div>
@@ -70,6 +76,14 @@ function openReelModal(reelId = null) {
   }
 
   document.getElementById('editReelTitle').value = existing ? existing.title : '';
+  const reelUrlEl = document.getElementById('editReelUrl');
+  if (reelUrlEl) {
+    reelUrlEl.value = existing ? (existing.url || existing.reelUrl || '') : '';
+  }
+  const reelVideoUrlEl = document.getElementById('editReelVideoUrl');
+  if (reelVideoUrlEl) {
+    reelVideoUrlEl.value = existing ? (existing.videoUrl || '') : '';
+  }
   document.getElementById('editReelTag').value = existing ? existing.tag : 'Trending';
   document.getElementById('editReelBadge').value = existing ? existing.badge : 'Viral';
   document.getElementById('editReelViews').value = existing ? existing.views : '18.5K';
@@ -124,6 +138,8 @@ function saveReelFromModal() {
   }
 
   const tag = document.getElementById('editReelTag')?.value.trim() || 'Trending';
+  const url = document.getElementById('editReelUrl')?.value.trim() || 'https://www.instagram.com/sambal.ke/';
+  const videoUrl = document.getElementById('editReelVideoUrl')?.value.trim() || '';
   const badge = document.getElementById('editReelBadge')?.value.trim() || 'Viral';
   const views = document.getElementById('editReelViews')?.value.trim() || '15K';
   const likes = document.getElementById('editReelLikes')?.value.trim() || '1.8K';
@@ -137,6 +153,8 @@ function saveReelFromModal() {
     const existing = window.AdminState.reelsList.find(r => r.id === activeEditingReelId);
     if (existing) {
       existing.title = title;
+      existing.url = url;
+      existing.videoUrl = videoUrl;
       existing.tag = tag;
       existing.badge = badge;
       existing.views = views;
@@ -153,6 +171,8 @@ function saveReelFromModal() {
     window.AdminState.reelsList.unshift({
       id,
       title,
+      url,
+      videoUrl,
       tag,
       badge,
       views,

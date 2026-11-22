@@ -239,19 +239,93 @@
   border-top: 1px solid #F4EFE6;
 }
 
-/* Add New Tier Box */
-.add-tier-panel {
-  background: #FFFFFF;
-  border: 2px dashed #D6C7B2;
-  border-radius: var(--admin-radius);
-  padding: 1.5rem;
-  margin-top: 1rem;
+/* Add New Collection Tier Section & Card */
+.add-tier-section {
+  margin-top: 2.25rem;
+  padding-top: 2rem;
+  border-top: 1px solid #EAE3D6;
 }
 
-.add-tier-panel h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--admin-text-main);
+.add-tier-section-header {
+  margin-bottom: 1.25rem;
+}
+
+.add-tier-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-bottom: 0.35rem;
+}
+
+.add-tier-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #FDF2F4;
+  color: var(--admin-primary);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.add-tier-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--admin-primary);
+  margin: 0;
+}
+
+.add-tier-subtitle {
+  font-size: 0.88rem;
+  color: var(--admin-text-muted);
+  margin: 0;
+  max-width: 680px;
+}
+
+.add-tier-card {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow-sm);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.add-tier-card:focus-within {
+  border-color: #D6C7B2;
+  box-shadow: var(--admin-shadow);
+}
+
+.add-tier-card-body {
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.add-tier-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.75rem;
+  background: #FAF8F5;
+  border-top: 1px solid #EFE8DC;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.add-tier-footer-note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--admin-text-muted);
+}
+
+.add-tier-footer-note svg {
+  color: #B45309;
+  flex-shrink: 0;
 }

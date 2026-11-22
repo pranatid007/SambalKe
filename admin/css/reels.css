@@ -161,6 +161,33 @@
   text-overflow: ellipsis;
 }
 
+/* Instagram Reel Link Badge */
+.reel-external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--admin-primary);
+  background: #FDF2F4;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  text-decoration: none;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(139, 21, 56, 0.15);
+  margin-top: 0.15rem;
+}
+
+.reel-external-link:hover {
+  background: var(--admin-primary);
+  color: #FFFFFF;
+}
+
 .reel-card-footer {
   padding: 0.75rem 1rem;
   border-top: 1px solid #F4EFE6;

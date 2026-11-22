@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Master Stylesheet & Modular CSS -->
-  <link rel="stylesheet" href="admin.css?v=4.1">
-  <link rel="stylesheet" href="admin/css/layout.css?v=4.1">
-  <link rel="stylesheet" href="admin/css/products.css?v=4.1">
-  <link rel="stylesheet" href="admin/css/categories.css?v=4.1">
-  <link rel="stylesheet" href="admin/css/storefront.css?v=4.1">
-  <link rel="stylesheet" href="admin/css/reels.css?v=4.1">
-  <link rel="stylesheet" href="admin/css/content.css?v=4.1">
-  <link rel="stylesheet" href="admin/css/media.css?v=4.1">
-  <link rel="stylesheet" href="admin/css/settings.css?v=4.1">
+  <link rel="stylesheet" href="admin.css?v=4.2">
+  <link rel="stylesheet" href="admin/css/layout.css?v=4.2">
+  <link rel="stylesheet" href="admin/css/products.css?v=4.2">
+  <link rel="stylesheet" href="admin/css/categories.css?v=4.2">
+  <link rel="stylesheet" href="admin/css/storefront.css?v=4.2">
+  <link rel="stylesheet" href="admin/css/reels.css?v=4.2">
+  <link rel="stylesheet" href="admin/css/content.css?v=4.2">
+  <link rel="stylesheet" href="admin/css/media.css?v=4.2">
+  <link rel="stylesheet" href="admin/css/settings.css?v=4.2">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 </head>
 <body>
@@ -488,49 +488,65 @@
               <!-- Rendered dynamically via renderCategoriesTab() -->
             </div>
 
-            <!-- Add New Tier Panel -->
-            <div class="add-tier-panel">
-              <h3>➕ Add New Collection Tier</h3>
-              <p style="font-size: 0.82rem; color: var(--admin-text-muted); margin-bottom: 1.25rem;">Create a custom edition line with its own icon and base pricing structure.</p>
-
-              <div class="form-grid-3">
-                <div class="form-group">
-                  <label for="newTierName">Tier Display Name *</label>
-                  <input type="text" id="newTierName" class="form-control" placeholder="e.g. Heritage, Festive, Royal">
+            <!-- Add New Tier Section (Modern Out-of-Box Header & Card) -->
+            <div class="add-tier-section">
+              <div class="add-tier-section-header">
+                <div class="add-tier-title-row">
+                  <span class="add-tier-badge-icon">➕</span>
+                  <h3 class="add-tier-title">Add New Collection Tier</h3>
                 </div>
-                <div class="form-group">
-                  <label for="newTierEmoji">Emoji Icon</label>
-                  <input type="text" id="newTierEmoji" class="form-control" placeholder="e.g. 👑, 🎨, ⭐" maxlength="4">
-                </div>
-                <div class="form-group">
-                  <label for="newTierTagline">Collection Tagline</label>
-                  <input type="text" id="newTierTagline" class="form-control" placeholder="e.g. Handcrafted Silk &amp; Zari Edition">
-                </div>
+                <p class="add-tier-subtitle">Create a custom edition line with its own icon, collection tagline, and base pricing structure.</p>
               </div>
 
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label for="newTierBasePrice">Base Selling Price *</label>
-                  <div class="price-input-addon-wrap">
-                    <span class="price-addon-symbol">₹</span>
-                    <input type="number" id="newTierBasePrice" class="tier-price-input" placeholder="2490" oninput="calculateNewTierOrigPrice(this.value)">
+              <div class="add-tier-card">
+                <div class="add-tier-card-body">
+                  <div class="form-grid-3">
+                    <div class="form-group">
+                      <label for="newTierName">Tier Display Name *</label>
+                      <input type="text" id="newTierName" class="form-control" placeholder="e.g. Heritage, Festive, Royal">
+                    </div>
+                    <div class="form-group">
+                      <label for="newTierEmoji">Emoji Icon</label>
+                      <input type="text" id="newTierEmoji" class="form-control" placeholder="e.g. 👑, 🎨, ⭐" maxlength="4">
+                    </div>
+                    <div class="form-group">
+                      <label for="newTierTagline">Collection Tagline</label>
+                      <input type="text" id="newTierTagline" class="form-control" placeholder="e.g. Handcrafted Silk &amp; Zari Edition">
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label for="newTierBasePrice">Base Selling Price *</label>
+                      <div class="price-input-addon-wrap">
+                        <span class="price-addon-symbol">₹</span>
+                        <input type="number" id="newTierBasePrice" class="tier-price-input" placeholder="2490" oninput="calculateNewTierOrigPrice(this.value)">
+                      </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+                        <label for="newTierOrigPrice" style="margin-bottom: 0;">Strikethrough Price</label>
+                        <span class="tier-discount-badge" id="newTierDiscountBadge" style="display: none;">20% OFF</span>
+                      </div>
+                      <div class="price-input-addon-wrap">
+                        <span class="price-addon-symbol">₹</span>
+                        <input type="number" id="newTierOrigPrice" class="tier-orig-price-input" placeholder="2990" oninput="updateNewTierDiscountBadge()">
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div class="form-group">
-                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
-                    <label for="newTierOrigPrice" style="margin-bottom: 0;">Strikethrough Price</label>
-                    <span class="tier-discount-badge" id="newTierDiscountBadge" style="display: none;">20% OFF</span>
+
+                <div class="add-tier-card-footer">
+                  <div class="add-tier-footer-note">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    New tier will immediately appear in the catalog dropdowns and filter chips.
                   </div>
-                  <div class="price-input-addon-wrap">
-                    <span class="price-addon-symbol">₹</span>
-                    <input type="number" id="newTierOrigPrice" class="tier-orig-price-input" placeholder="2990" oninput="updateNewTierDiscountBadge()">
-                  </div>
+                  <button type="button" class="admin-btn admin-btn-primary" onclick="addNewTier()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Create Collection Tier
+                  </button>
                 </div>
               </div>
-
-              <button type="button" class="admin-btn admin-btn-primary" onclick="addNewTier()">
-                + Create &amp; Add Tier
-              </button>
             </div>
           </div>
         </section>
@@ -1061,6 +1077,28 @@
           <input type="text" id="editReelTitle" class="form-control" placeholder="e.g. Hey, Stop Scrolling!">
         </div>
 
+        <!-- Instagram Reel Link / URL (Essential for adding any reel!) -->
+        <div class="form-group">
+          <label for="editReelUrl" style="font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            Instagram Reel URL / Share Link *
+          </label>
+          <div class="price-input-addon-wrap">
+            <span class="price-addon-symbol" style="font-size: 0.76rem; font-weight: 700; color: #8B1538; background: #FDF2F4; padding: 0 0.75rem;">🔗 Link</span>
+            <input type="url" id="editReelUrl" class="form-control" placeholder="https://www.instagram.com/reel/C8XYZ123abc/ or https://instagram.com/reel/..." required>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.35rem;">
+            Copy the reel link from Instagram (Share → Copy link). Tapping the reel opens this exact video on Instagram.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editReelVideoUrl" style="font-weight: 600; font-size: 0.82rem; color: #57534E;">
+            Direct MP4 Video URL (Optional — For Direct Video Playback)
+          </label>
+          <input type="url" id="editReelVideoUrl" class="form-control" placeholder="https://.../video.mp4 (optional for inline playing)">
+        </div>
+
         <div class="form-grid-3">
           <div class="form-group">
             <label for="editReelBadge">Badge Tag</label>
@@ -1157,18 +1195,18 @@
   <div class="admin-toast" id="adminToast"></div>
 
   <!-- Scripts (Loaded in modular dependency order) -->
-  <script src="data.js?v=4.1"></script>
-  <script src="admin/js/state.js?v=4.1"></script>
-  <script src="admin/js/auth.js?v=4.1"></script>
-  <script src="admin/js/api.js?v=4.1"></script>
-  <script src="admin/js/navigation.js?v=4.1"></script>
-  <script src="admin/js/tab-products.js?v=4.1"></script>
-  <script src="admin/js/tab-categories.js?v=4.1"></script>
-  <script src="admin/js/tab-storefront.js?v=4.1"></script>
-  <script src="admin/js/tab-reels.js?v=4.1"></script>
-  <script src="admin/js/tab-content.js?v=4.1"></script>
-  <script src="admin/js/tab-media.js?v=4.1"></script>
-  <script src="admin/js/tab-settings.js?v=4.1"></script>
-  <script src="admin/js/main.js?v=4.1"></script>
+  <script src="data.js?v=4.2"></script>
+  <script src="admin/js/state.js?v=4.2"></script>
+  <script src="admin/js/auth.js?v=4.2"></script>
+  <script src="admin/js/api.js?v=4.2"></script>
+  <script src="admin/js/navigation.js?v=4.2"></script>
+  <script src="admin/js/tab-products.js?v=4.2"></script>
+  <script src="admin/js/tab-categories.js?v=4.2"></script>
+  <script src="admin/js/tab-storefront.js?v=4.2"></script>
+  <script src="admin/js/tab-reels.js?v=4.2"></script>
+  <script src="admin/js/tab-content.js?v=4.2"></script>
+  <script src="admin/js/tab-media.js?v=4.2"></script>
+  <script src="admin/js/tab-settings.js?v=4.2"></script>
+  <script src="admin/js/main.js?v=4.2"></script>
 </body>
 </html>
