@@ -646,6 +646,20 @@ function applyStorefrontSettings(s) {
     }
   }
 
+  // Running Promotional Marquee Ticker
+  if (typeof s.marqueeText === 'string') {
+    const marqueeWrap = document.getElementById('storefrontMarquee');
+    const marqueeTrack = document.getElementById('storefrontMarqueeTrack');
+    if (marqueeWrap && marqueeTrack) {
+      if (!s.marqueeText.trim()) {
+        marqueeWrap.style.display = 'none';
+      } else {
+        marqueeWrap.style.display = '';
+        marqueeTrack.innerHTML = `<span>${s.marqueeText}</span><span aria-hidden="true">${s.marqueeText}</span>`;
+      }
+    }
+  }
+
   // Hero section updates
   if (s.heroHeadline) {
     const heroTitle = document.querySelector('.hero-title');
@@ -701,6 +715,7 @@ function applyStorefrontSettings(s) {
     const sectionMap = {
       'announcement': document.querySelector('.announcement-bar'),
       'hero': document.querySelector('.hero-section'),
+      'marquee': document.querySelector('#storefrontMarquee'),
       'collection': document.querySelector('#collection'),
       'crescent-studio': document.querySelector('#collection'),
       'other-products': document.querySelector('#other-products'),

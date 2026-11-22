@@ -698,6 +698,45 @@ button {
 }
 
 /* ==========================================================================
+   Running Promotional Marquee Ticker
+   ========================================================================== */
+.marquee-ticker-wrap {
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0.85rem 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  z-index: 10;
+}
+
+.marquee-ticker-track {
+  display: inline-flex;
+  gap: 3.5rem;
+  animation: marqueeScroll 35s linear infinite;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  will-change: transform;
+}
+
+.marquee-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ==========================================================================
    Section Common Utilities
    ========================================================================== */
 .section-container {

@@ -37,6 +37,11 @@ function renderStorefrontTab() {
   highlightActiveThemeBtn();
   updateBannerLivePreview();
   renderSectionOrganizer();
+
+  // Populate consolidated Brand Story & Content cards
+  if (typeof renderContentTab === 'function') {
+    renderContentTab();
+  }
 }
 
 function setAnnouncementTheme(theme) {
@@ -114,7 +119,12 @@ function saveStorefrontSettings() {
     heroCtaSecondaryLink: document.getElementById('settingCtaSecondaryLink')?.value.trim() || '#reels'
   };
 
-  showToast('✓ Storefront banners and headlines saved');
+  // Simultaneously save all brand lore, artisan, craft process, FAQ, and contact settings
+  if (typeof saveContentSettings === 'function') {
+    saveContentSettings(true);
+  }
+
+  showToast('✓ All Storefront & Page settings saved');
   saveAllChanges(false);
 }
 
@@ -198,31 +208,41 @@ function toggleSectionVisibility(idx) {
 function jumpToSectionConfig(sectionId) {
   if (sectionId === 'reels') {
     switchAdminTab('reels');
-  } else if (sectionId === 'heritage' || sectionId === 'gratitude') {
-    switchAdminTab('content');
-    const el = document.getElementById(sectionId === 'heritage' ? 'editStoryHeading' : 'editGratitudeText');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } else if (sectionId === 'artisans') {
-    switchAdminTab('content');
-    const el = document.getElementById('artisansAdminGrid');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } else if (sectionId === 'craft-process') {
-    switchAdminTab('content');
-    const el = document.getElementById('craftStepsContainer');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } else if (sectionId === 'faq') {
-    switchAdminTab('content');
-    const el = document.getElementById('faqAccordionContainer');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } else if (sectionId === 'reviews') {
-    switchAdminTab('content');
-  } else if (sectionId === 'collection' || sectionId === 'crescent-studio') {
+    return;
+  }
+  if (sectionId === 'collection' || sectionId === 'crescent-studio') {
     switchAdminTab('products');
-  } else if (sectionId === 'other-products' || sectionId === 'bespoke-banner') {
+    return;
+  }
+  if (sectionId === 'other-products') {
     switchAdminTab('products');
-  } else if (sectionId === 'hero' || sectionId === 'announcement') {
-    const el = document.getElementById(sectionId === 'hero' ? 'settingHeroHead' : 'settingAnnText');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (el) el.focus();
+    return;
+  }
+
+  const cardMap = {
+    'announcement': 'card-announcement',
+    'hero': 'card-hero',
+    'bespoke-banner': 'card-contact',
+    'heritage': 'card-story',
+    'artisans': 'card-artisans',
+    'craft-process': 'card-craft',
+    'faq': 'card-faq',
+    'reviews': 'card-story',
+    'gratitude': 'card-story'
+  };
+
+  const targetCardId = cardMap[sectionId];
+  if (targetCardId) {
+    const cardEl = document.getElementById(targetCardId);
+    if (cardEl) {
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cardEl.style.transition = 'box-shadow 0.3s ease, border-color 0.3s ease';
+      cardEl.style.borderColor = 'var(--admin-primary)';
+      cardEl.style.boxShadow = '0 0 0 3px rgba(139, 30, 43, 0.2)';
+      setTimeout(() => {
+        cardEl.style.borderColor = '';
+        cardEl.style.boxShadow = '';
+      }, 2000);
+    }
   }
 }

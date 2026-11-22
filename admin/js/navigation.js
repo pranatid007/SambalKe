@@ -12,8 +12,8 @@ const TAB_CONFIG = {
     breadcrumb: 'Store Setup / Tiers & Global Pricing'
   },
   storefront: {
-    title: 'Storefront & Banners',
-    breadcrumb: 'Customer Experience / Announcement Bar & Hero Banners'
+    title: 'Storefront & Page Builder',
+    breadcrumb: 'Customer Experience / Homepage Modular Builder, Lore & FAQs'
   },
   reels: {
     title: 'Instagram Reels Manager',
@@ -34,6 +34,23 @@ const TAB_CONFIG = {
 };
 
 function switchAdminTab(tabId) {
+  if (tabId === 'content') {
+    switchAdminTab('storefront');
+    setTimeout(() => {
+      const el = document.getElementById('card-story');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.borderColor = 'var(--admin-primary)';
+        el.style.boxShadow = '0 0 0 3px rgba(139, 30, 43, 0.2)';
+        setTimeout(() => {
+          el.style.borderColor = '';
+          el.style.boxShadow = '';
+        }, 2000);
+      }
+    }, 150);
+    return;
+  }
+
   if (!TAB_CONFIG[tabId]) tabId = 'products';
   window.AdminState.activeTab = tabId;
 
@@ -69,6 +86,7 @@ function switchAdminTab(tabId) {
     if (typeof renderCategoriesTab === 'function') renderCategoriesTab();
   } else if (tabId === 'storefront') {
     if (typeof renderStorefrontTab === 'function') renderStorefrontTab();
+    if (typeof renderContentTab === 'function') renderContentTab();
   } else if (tabId === 'reels') {
     if (typeof renderReelsTab === 'function') renderReelsTab();
   } else if (tabId === 'content') {

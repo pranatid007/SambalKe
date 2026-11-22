@@ -62,7 +62,7 @@ function renderContentTab() {
   renderFaqList();
 }
 
-function saveContentSettings() {
+function saveContentSettings(silent = false) {
   // Collect craft steps from inputs
   const craftSteps = [];
   document.querySelectorAll('.craft-step-item').forEach((item, idx) => {
@@ -122,8 +122,10 @@ function saveContentSettings() {
     faqs: faqs.length > 0 ? faqs : (window.AdminState.brandContent.faqs || [])
   };
 
-  showToast('✓ Brand story, artisan profiles & care FAQs saved');
-  saveAllChanges(false);
+  if (!silent) {
+    showToast('✓ Brand story, artisan profiles & care FAQs saved');
+    saveAllChanges(false);
+  }
 }
 
 /* ==========================================================================

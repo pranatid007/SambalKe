@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Master Stylesheet & Modular CSS -->
-  <link rel="stylesheet" href="admin.css?v=5.1">
-  <link rel="stylesheet" href="admin/css/layout.css?v=5.1">
-  <link rel="stylesheet" href="admin/css/products.css?v=5.1">
-  <link rel="stylesheet" href="admin/css/categories.css?v=5.1">
-  <link rel="stylesheet" href="admin/css/storefront.css?v=5.1">
-  <link rel="stylesheet" href="admin/css/reels.css?v=5.1">
-  <link rel="stylesheet" href="admin/css/content.css?v=5.1">
-  <link rel="stylesheet" href="admin/css/media.css?v=5.1">
-  <link rel="stylesheet" href="admin/css/settings.css?v=5.1">
+  <link rel="stylesheet" href="admin.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/layout.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/products.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/categories.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/storefront.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/reels.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/content.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/media.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/settings.css?v=5.2">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 </head>
 <body>
@@ -91,7 +91,7 @@
         <div class="wp-nav-heading" style="margin-top: 0.5rem;">Website Content &amp; Media</div>
         <button class="wp-nav-item" data-tab="storefront" onclick="switchAdminTab('storefront')">
           <span class="wp-nav-icon">✨</span>
-          <span>Storefront &amp; Banners</span>
+          <span>Storefront &amp; Page Builder</span>
         </button>
 
         <button class="wp-nav-item" data-tab="reels" onclick="switchAdminTab('reels')">
@@ -629,11 +629,11 @@
           <div class="storefront-container">
             <div class="storefront-header-section">
               <div class="storefront-intro">
-                <h2>Storefront &amp; Hero Banners</h2>
-                <p>Customize announcements, marquee tickers, hero headlines, and action buttons shown on the customer storefront.</p>
+                <h2>Storefront &amp; Page Builder</h2>
+                <p>Customize all homepage modular sections, hero banners, brand lore, master artisan profiles, care FAQs, and contact channels in one unified builder.</p>
               </div>
               <button class="admin-btn admin-btn-primary" onclick="saveStorefrontSettings()">
-                💾 Save Storefront Settings
+                💾 Save All Storefront &amp; Page Settings
               </button>
             </div>
 
@@ -658,7 +658,7 @@
             </div>
 
             <!-- Announcement Bar Section -->
-            <div class="storefront-section-card">
+            <div class="storefront-section-card" id="card-announcement">
               <div class="storefront-card-header">
                 <div class="storefront-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -698,7 +698,7 @@
             </div>
 
             <!-- Running Marquee Ticker -->
-            <div class="storefront-section-card">
+            <div class="storefront-section-card" id="card-marquee">
               <div class="storefront-card-header">
                 <div class="storefront-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -713,7 +713,7 @@
             </div>
 
             <!-- Hero Section Messaging -->
-            <div class="storefront-section-card">
+            <div class="storefront-section-card" id="card-hero">
               <div class="storefront-card-header">
                 <div class="storefront-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -784,53 +784,8 @@
                   </div>
                 </div>
               </div>
-            </div>
 
-          </div>
-        </section>
-
-        <!-- ===================================================================
-             TAB: INSTAGRAM REELS MANAGER
-             =================================================================== -->
-        <section class="admin-tab-panel" id="tab-reels">
-          <div class="reels-admin-container">
-            <div class="reels-admin-header">
-              <div class="reels-admin-intro">
-                <h2>Instagram Reels Showcase</h2>
-                <p>Manage viral styling videos, customer reviews, and weaving studio reels embedded on your storefront.</p>
-              </div>
-              <div style="display: flex; gap: 0.75rem; align-items: center;">
-                <span class="tier-pill luxe" id="reelsCountBadge">...</span>
-                <button class="admin-btn admin-btn-primary" onclick="openReelModal()">
-                  + Add New Reel
-                </button>
-              </div>
-            </div>
-
-            <!-- Reels Dynamic Grid -->
-            <div class="reels-admin-grid" id="reelsGridContainer">
-              <!-- Rendered dynamically via renderReelsTab() -->
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================================================================
-             TAB: BRAND STORY & CONTENT
-             =================================================================== -->
-        <section class="admin-tab-panel" id="tab-content">
-          <div class="content-admin-container">
-            <div class="content-admin-header">
-              <div class="content-admin-intro">
-                <h2>Brand Story &amp; Content Pages</h2>
-                <p>Manage "The Story Behind the Name", artisan heritage pillars, customer care contact channels, and certified handloom policies.</p>
-              </div>
-              <button class="admin-btn admin-btn-primary" onclick="saveContentSettings()">
-                💾 Save Story &amp; Content
-              </button>
-            </div>
-
-            <!-- Brand Lore / Heritage Section -->
-            <div class="content-section-card">
+<div class="content-section-card" id="card-story">
               <div class="content-card-header">
                 <div class="content-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -870,7 +825,7 @@
             </div>
 
             <!-- 3 Heritage Pillars -->
-            <div class="content-section-card">
+            <div class="content-section-card" id="card-pillars">
               <div class="content-card-header">
                 <div class="content-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
@@ -928,7 +883,7 @@
             </div>
 
             <!-- Master Artisans & Weavers Community Card -->
-            <div class="content-section-card">
+            <div class="content-section-card" id="card-artisans">
               <div class="content-card-header">
                 <div class="content-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -998,7 +953,7 @@
             </div>
 
             <!-- "Loom to Luxury" 4-Stage Craft Process -->
-            <div class="content-section-card">
+            <div class="content-section-card" id="card-craft">
               <div class="content-card-header">
                 <div class="content-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -1015,7 +970,7 @@
             </div>
 
             <!-- Handloom Care Guide & FAQ Manager -->
-            <div class="content-section-card">
+            <div class="content-section-card" id="card-faq">
               <div class="content-card-header">
                 <div class="content-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
@@ -1035,7 +990,7 @@
             </div>
 
             <!-- Contact & Studio Channels -->
-            <div class="content-section-card">
+            <div class="content-section-card" id="card-contact">
               <div class="content-card-header">
                 <div class="content-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1083,7 +1038,7 @@
             </div>
 
             <!-- Trust Badges -->
-            <div class="content-section-card">
+            <div class="content-section-card" id="card-trust">
               <div class="content-card-header">
                 <div class="content-card-title">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -1106,7 +1061,57 @@
                 </div>
               </div>
             </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 2rem; margin-bottom: 2rem;">
+              <button class="admin-btn admin-btn-primary" style="font-size: 0.95rem; padding: 0.75rem 1.75rem;" onclick="saveStorefrontSettings()">
+                💾 Save All Storefront &amp; Page Settings
+              </button>
+            </div>
+            </div>
 
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB: INSTAGRAM REELS MANAGER
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-reels">
+          <div class="reels-admin-container">
+            <div class="reels-admin-header">
+              <div class="reels-admin-intro">
+                <h2>Instagram Reels Showcase</h2>
+                <p>Manage viral styling videos, customer reviews, and weaving studio reels embedded on your storefront.</p>
+              </div>
+              <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <span class="tier-pill luxe" id="reelsCountBadge">...</span>
+                <button class="admin-btn admin-btn-primary" onclick="openReelModal()">
+                  + Add New Reel
+                </button>
+              </div>
+            </div>
+
+            <!-- Reels Dynamic Grid -->
+            <div class="reels-admin-grid" id="reelsGridContainer">
+              <!-- Rendered dynamically via renderReelsTab() -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB: BRAND STORY & CONTENT
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-content">
+          
+          <div class="content-admin-container" style="text-align: center; padding: 3rem 1.5rem;">
+            <div style="max-width: 550px; margin: 0 auto; background: #FFF; border: 1px solid var(--admin-border); border-radius: 12px; padding: 2.5rem 2rem; box-shadow: var(--admin-shadow-sm);">
+              <span style="font-size: 2.5rem; display: block; margin-bottom: 1rem;">✨</span>
+              <h2 style="font-size: 1.35rem; color: var(--admin-primary); margin-bottom: 0.75rem;">Consolidated into Storefront &amp; Page Builder</h2>
+              <p style="font-size: 0.88rem; color: var(--admin-text-muted); line-height: 1.6; margin-bottom: 1.5rem;">
+                All brand lore, master artisan profiles, craft stages, FAQs, and trust badges are now unified with the Modular Block Customizer in one seamless page builder.
+              </p>
+              <button class="admin-btn admin-btn-primary" onclick="switchAdminTab('storefront')">
+                Open Storefront &amp; Page Builder →
+              </button>
+            </div>
           </div>
         </section>
 
@@ -1359,18 +1364,18 @@
   <div class="admin-toast" id="adminToast"></div>
 
   <!-- Scripts (Loaded in modular dependency order) -->
-  <script src="data.js?v=5.1"></script>
-  <script src="admin/js/state.js?v=5.1"></script>
-  <script src="admin/js/auth.js?v=5.1"></script>
-  <script src="admin/js/api.js?v=5.1"></script>
-  <script src="admin/js/navigation.js?v=5.1"></script>
-  <script src="admin/js/tab-products.js?v=5.1"></script>
-  <script src="admin/js/tab-categories.js?v=5.1"></script>
-  <script src="admin/js/tab-storefront.js?v=5.1"></script>
-  <script src="admin/js/tab-reels.js?v=5.1"></script>
-  <script src="admin/js/tab-content.js?v=5.1"></script>
-  <script src="admin/js/tab-media.js?v=5.1"></script>
-  <script src="admin/js/tab-settings.js?v=5.1"></script>
-  <script src="admin/js/main.js?v=5.1"></script>
+  <script src="data.js?v=5.2"></script>
+  <script src="admin/js/state.js?v=5.2"></script>
+  <script src="admin/js/auth.js?v=5.2"></script>
+  <script src="admin/js/api.js?v=5.2"></script>
+  <script src="admin/js/navigation.js?v=5.2"></script>
+  <script src="admin/js/tab-products.js?v=5.2"></script>
+  <script src="admin/js/tab-categories.js?v=5.2"></script>
+  <script src="admin/js/tab-storefront.js?v=5.2"></script>
+  <script src="admin/js/tab-reels.js?v=5.2"></script>
+  <script src="admin/js/tab-content.js?v=5.2"></script>
+  <script src="admin/js/tab-media.js?v=5.2"></script>
+  <script src="admin/js/tab-settings.js?v=5.2"></script>
+  <script src="admin/js/main.js?v=5.2"></script>
 </body>
 </html>
