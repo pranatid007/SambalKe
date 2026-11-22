@@ -239,43 +239,25 @@ async function loadCatalogueData() {
   }
 }
 
-// Update Top Metrics (Dynamically renders each edition tier)
+// Update Top Metrics
 function updateMetrics() {
   const allItems = [...printsList, ...otherProductsList];
   const total = allItems.length;
   const inactiveCount = allItems.filter(p => p.isActive === false).length;
-  const otherCount = otherProductsList.length;
+  const totalCategories = Object.keys(editionPricing).length + 1; // Edition pricing tiers + Other Lines
 
   const metricsBar = document.getElementById('adminMetricsBar');
   if (metricsBar) {
-    let metricsHtml = `
+    metricsBar.innerHTML = `
       <div class="metric-item">
         <span>Total Products:</span>
         <strong id="metricTotal">${total}</strong>
       </div>
-    `;
-
-    Object.entries(editionPricing).forEach(([key, tier]) => {
-      const emoji = tier.emoji || '🏷️';
-      const name = tier.name || key;
-      const count = printsList.filter(p => p.tier === key).length;
-      const priceStr = (tier.price || 0).toLocaleString('en-IN');
-      metricsHtml += `
-        <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage ${name} pricing">
-          <span>${emoji} ${name} (₹${priceStr}):</span>
-          <strong>${count}</strong>
-        </div>
-      `;
-    });
-
-    metricsHtml += `
-      <div class="metric-item">
-        <span>👜 Other Lines:</span>
-        <strong id="metricOther">${otherCount}</strong>
+      <div class="metric-item" onclick="openEditionPricingModal()" style="cursor: pointer;" title="Click to manage tiers & categories">
+        <span>Total Category:</span>
+        <strong id="metricCategories">${totalCategories}</strong>
       </div>
     `;
-
-    metricsBar.innerHTML = metricsHtml;
   }
 
   const hiddenNote = inactiveCount > 0 ? ` (${inactiveCount} hidden)` : '';
