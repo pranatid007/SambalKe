@@ -55,6 +55,13 @@
     </div>
 
     <div class="admin-nav-actions">
+      <!-- Quick Change Product on Top Nav -->
+      <div class="top-nav-product-wrap" style="display: flex; align-items: center; gap: 0.35rem;" title="Select or change product from list">
+        <select id="navProductSelect" class="form-control" style="font-size: 0.78rem; padding: 0.35rem 0.6rem; max-width: 190px; height: 34px; background: #FFF; border: 1px solid var(--admin-border); border-radius: 8px; font-weight: 600; cursor: pointer;" onchange="handleProductSelectFromDropdown(this.value)">
+          <option value="" disabled selected>⇄ Change Product...</option>
+        </select>
+      </div>
+
       <!-- Cloud Database Live Status Badge -->
       <div id="cloudDbBadge" style="display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;" title="Real-time Neon Postgres Database Sync Status">
         <span id="cloudDbDot" style="width: 8px; height: 8px; border-radius: 50%; background: #D97706; display: inline-block;"></span>
@@ -148,7 +155,21 @@
           <h2 id="activeProductNameDisplay">Select a product</h2>
           <p id="activeProductIdDisplay">Choose any handbag from the left directory to modify</p>
         </div>
-        <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <!-- Top Right Product Selector & Full List -->
+          <div class="quick-product-picker-bar" style="display: flex; align-items: center; gap: 0.45rem; background: #FAF7F2; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid #D6C7B2;">
+            <label for="topProductSelect" style="font-size: 0.78rem; font-weight: 700; color: #57534E; margin: 0; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+              Change Product:
+            </label>
+            <select id="topProductSelect" class="form-control" style="font-size: 0.82rem; padding: 0.3rem 0.6rem; min-width: 220px; max-width: 290px; height: 32px; font-weight: 600; background: #FFF; border-radius: 6px; cursor: pointer;" onchange="handleProductSelectFromDropdown(this.value)">
+              <!-- Options populated dynamically -->
+            </select>
+            <button type="button" class="admin-btn admin-btn-outline" style="padding: 0.25rem 0.55rem; font-size: 0.75rem; height: 32px; white-space: nowrap; background: #FFF;" onclick="openProductPickerModal()" title="Open full list of products to select or mark active">
+              📋 Full List
+            </button>
+          </div>
+
           <!-- Active / Inactive Listing Toggle Checkbox -->
           <label class="active-toggle-pill" for="editActive" style="display: flex; align-items: center; gap: 0.55rem; background: #FFF; padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid #D6C7B2; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; user-select: none;">
             <span class="switch">
@@ -499,6 +520,65 @@
       <div class="modal-footer">
         <button class="admin-btn admin-btn-outline" onclick="closeEditionPricingModal()">Close</button>
         <button class="admin-btn admin-btn-primary" onclick="saveGlobalEditionPricing()">Save Pricing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Product Directory / Picker Modal -->
+  <div class="modal-backdrop" id="productPickerModal">
+    <div class="modal-content" style="max-width: 840px; width: 95%;">
+      <div class="modal-header">
+        <div>
+          <h3 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+            Select / Change Product
+          </h3>
+          <p style="font-size: 0.82rem; color: var(--admin-text-muted); margin: 0;">
+            Click any product to switch and edit it, or mark listings active/inactive directly from the list.
+          </p>
+        </div>
+        <button class="modal-close" onclick="closeProductPickerModal()">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.25rem;">
+        <!-- Search and Filter Bar inside Modal -->
+        <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center;">
+          <div style="flex: 1; min-width: 220px; position: relative;">
+            <input type="text" id="modalProductSearch" class="form-control" placeholder="Search by weave name, motif, ID..." oninput="renderModalProductList()" style="padding-left: 2.2rem; font-size: 0.85rem; height: 36px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--admin-text-muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <div class="modal-filter-chips" style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+            <button type="button" class="filter-chip active" data-modal-filter="all" onclick="setModalFilter('all')">All (<span id="modalCountAll">0</span>)</button>
+            <button type="button" class="filter-chip" data-modal-filter="active" onclick="setModalFilter('active')">✓ Active</button>
+            <button type="button" class="filter-chip" data-modal-filter="inactive" onclick="setModalFilter('inactive')">Hidden (Inactive)</button>
+            <button type="button" class="filter-chip" data-modal-filter="luxe" onclick="setModalFilter('luxe')">✨ Luxe</button>
+            <button type="button" class="filter-chip" data-modal-filter="premium" onclick="setModalFilter('premium')">🌿 Premium</button>
+            <button type="button" class="filter-chip" data-modal-filter="other" onclick="setModalFilter('other')">👜 Other Lines</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Table / List -->
+        <div style="max-height: 50vh; overflow-y: auto; border: 1px solid var(--admin-border); border-radius: 8px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+            <thead style="background: #FAF7F2; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--admin-border);">
+              <tr>
+                <th style="padding: 0.65rem 0.85rem; width: 90px; text-align: center;">Mark Active</th>
+                <th style="padding: 0.65rem 0.85rem;">Product / Weave</th>
+                <th style="padding: 0.65rem 0.85rem; width: 110px;">Category</th>
+                <th style="padding: 0.65rem 0.85rem; width: 105px;">Price</th>
+                <th style="padding: 0.65rem 0.85rem; width: 120px; text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="modalProductTableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <span id="modalProductCountLabel" style="font-size: 0.8rem; color: var(--admin-text-muted);">Showing 45 products</span>
+        <button class="admin-btn admin-btn-outline" onclick="closeProductPickerModal()">Close</button>
       </div>
     </div>
   </div>

@@ -760,6 +760,40 @@ textarea.form-control {
 }
 
 /* ==========================================================================
+   Top Right Product Selector & Product Picker Modal
+   ========================================================================== */
+.modal-product-row {
+  transition: background-color 0.15s ease;
+}
+.modal-product-row:hover {
+  background-color: #FAF5EB !important;
+}
+.modal-product-row.row-selected {
+  background-color: #FAF2E3 !important;
+}
+
+.list-item-check-wrap {
+  display: flex;
+  align-items: center;
+  margin-right: 0.4rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.list-item-check-wrap input[type="checkbox"] {
+  cursor: pointer;
+}
+
+.quick-product-picker-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #FAF7F2;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #D6C7B2;
+}
+
+/* ==========================================================================
    Admin Authentication Gate Screen
    ========================================================================== */
 
