@@ -285,6 +285,19 @@
 }
 
 /* Responsive adjustments */
+.wp-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 95;
+}
+
+.wp-sidebar-backdrop.active {
+  display: block;
+}
+
 @media (max-width: 900px) {
   .admin-wp-sidebar {
     position: fixed;
@@ -293,6 +306,7 @@
     bottom: 0;
     transform: translateX(-100%);
     box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+    z-index: 100;
   }
 
   .admin-wp-sidebar.open {

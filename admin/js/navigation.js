@@ -77,10 +77,16 @@ function handleHashChange() {
 
 function toggleMobileSidebar() {
   const sidebar = document.getElementById('wpSidebar');
-  if (sidebar) sidebar.classList.toggle('open');
+  const backdrop = document.getElementById('wpSidebarBackdrop');
+  if (sidebar) {
+    const isOpen = sidebar.classList.toggle('open');
+    if (backdrop) backdrop.classList.toggle('active', isOpen);
+  }
 }
 
 function closeMobileSidebar() {
   const sidebar = document.getElementById('wpSidebar');
+  const backdrop = document.getElementById('wpSidebarBackdrop');
   if (sidebar) sidebar.classList.remove('open');
+  if (backdrop) backdrop.classList.remove('active');
 }

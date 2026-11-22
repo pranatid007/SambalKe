@@ -58,6 +58,9 @@
   <!-- WordPress-Style Dashboard Shell -->
   <div class="admin-wp-app">
 
+    <!-- Mobile Drawer Backdrop Overlay -->
+    <div class="wp-sidebar-backdrop" id="wpSidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
     <!-- Persistent Vertical Left Sidebar -->
     <aside class="admin-wp-sidebar" id="wpSidebar">
       <!-- Brand Header -->
@@ -773,7 +776,7 @@
           </div>
           <div class="form-group">
             <label for="newProdTier">Category / Line</label>
-            <select id="newProdTier" class="form-control">
+            <select id="newProdTier" class="form-control" onchange="onNewProdTierChange(this.value)">
               <!-- Rendered dynamically -->
             </select>
           </div>

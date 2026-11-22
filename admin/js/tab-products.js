@@ -380,9 +380,11 @@ function updateLivePreview(item) {
   if (price) price.textContent = `₹${(item.price || 0).toLocaleString('en-IN')}`;
 
   if (origPrice) {
-    if (item.originalPrice && item.originalPrice > item.price) {
-      const disc = Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100);
-      origPrice.textContent = `₹${item.originalPrice.toLocaleString('en-IN')}`;
+    const curP = Number(item.price) || 0;
+    const origP = Number(item.originalPrice) || 0;
+    if (origP > curP && curP > 0) {
+      const disc = Math.round(((origP - curP) / origP) * 100);
+      origPrice.textContent = `₹${origP.toLocaleString('en-IN')}`;
       origPrice.style.display = 'inline';
       if (discBadge) {
         discBadge.textContent = `${disc}% OFF`;
@@ -563,7 +565,12 @@ function confirmAddNewProduct() {
     isActive: true
   };
 
-  window.AdminState.printsList.unshift(newProd);
+  if (tier === 'other') {
+    window.AdminState.otherProductsList.unshift(newProd);
+  } else {
+    window.AdminState.printsList.unshift(newProd);
+  }
+
   closeAddProductModal();
   renderSidebarList();
   selectProduct(newProd);
@@ -614,4 +621,13 @@ function renderTierSelectOptions() {
 function renderAllTierDropdownsAndButtons() {
   renderTierSelectOptions();
   renderNewProdTierOptions();
+}
+
+function onNewProdTierChange(tierKey) {
+  const priceInput = document.getElementById('newProdPrice');
+  if (!priceInput) return;
+  const tierInfo = window.AdminState.editionPricing[tierKey];
+  if (tierInfo && tierInfo.price) {
+    priceInput.value = tierInfo.price;
+  }
 }

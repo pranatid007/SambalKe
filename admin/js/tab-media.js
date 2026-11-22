@@ -140,7 +140,7 @@ function renderMediaGrid() {
           <span class="media-card-name" title="${filename}">${filename}</span>
           ${asset.productName ? `<span class="media-card-meta">${asset.productName}</span>` : ''}
           <div class="media-card-actions">
-            <button class="btn-copy-cdn" id="copyBtn_${idx}" onclick="copyMediaCdnUrl('${asset.url}', 'copyBtn_${idx}')">
+            <button class="btn-copy-cdn" data-url="${asset.url}" onclick="copyMediaCdnUrl(this)">
               <span>📋</span> Copy CDN URL
             </button>
           </div>
@@ -150,17 +150,18 @@ function renderMediaGrid() {
   }).join('');
 }
 
-function copyMediaCdnUrl(url, btnId) {
+function copyMediaCdnUrl(btn) {
+  if (!btn) return;
+  const url = btn.getAttribute('data-url');
+  if (!url) return;
+
   navigator.clipboard.writeText(url).then(() => {
-    const btn = document.getElementById(btnId);
-    if (btn) {
-      btn.classList.add('copied');
-      btn.innerHTML = '<span>✓</span> Copied!';
-      setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.innerHTML = '<span>📋</span> Copy CDN URL';
-      }, 2000);
-    }
+    btn.classList.add('copied');
+    btn.innerHTML = '<span>✓</span> Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<span>📋</span> Copy CDN URL';
+    }, 2000);
     showToast('✓ CDN URL copied to clipboard');
   }).catch(() => {
     prompt('Copy this CDN URL:', url);
