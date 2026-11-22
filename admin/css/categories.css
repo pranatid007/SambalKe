@@ -98,40 +98,127 @@
   gap: 0.85rem;
 }
 
+/* Tier Price Fields & Strikethrough Box */
 .tier-prices-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  gap: 0.85rem;
   background: #FAF7F2;
-  padding: 0.85rem;
+  padding: 0.85rem 1rem;
   border-radius: 8px;
   border: 1px solid #EFE8DC;
 }
 
+.tier-price-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.tier-price-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+  min-height: 1.15rem;
+}
+
+.tier-price-header label,
 .tier-price-group label {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--admin-text-muted);
-  margin-bottom: 0.25rem;
+  margin-bottom: 0;
 }
 
-.tier-price-input {
+.tier-discount-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #B45309;
+  background: #FEF3C7;
+  padding: 0.15rem 0.45rem;
+  border-radius: 10px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* Unified Price Input with Currency Addon */
+.price-input-addon-wrap {
+  display: flex;
+  align-items: stretch;
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
   width: 100%;
-  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.price-input-addon-wrap:focus-within {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(139, 21, 56, 0.12);
+}
+
+.price-addon-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.65rem;
+  background: #F4EFE6;
+  color: #78716C;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border-right: 1px solid var(--admin-border);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.tier-price-input,
+.tier-orig-price-input {
+  width: 100%;
+  border: none !important;
+  background: transparent !important;
+  padding: 0.45rem 0.6rem !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  color: var(--admin-text-main) !important;
+  outline: none !important;
+  font-family: inherit !important;
+  box-sizing: border-box !important;
+}
+
+.tier-orig-price-input {
+  color: #57534E !important;
+  font-weight: 600 !important;
+}
+
+/* Fallback standalone styles if used outside addon wrap */
+.tier-price-input:not(.price-input-addon-wrap *),
+.tier-orig-price-input:not(.price-input-addon-wrap *) {
+  width: 100%;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--admin-text-main);
   border: 1px solid var(--admin-border);
   border-radius: 6px;
-  padding: 0.35rem 0.55rem;
+  padding: 0.45rem 0.65rem;
   background: #FFFFFF;
+  box-sizing: border-box;
 }
 
-.tier-price-input:focus {
+.tier-orig-price-input:not(.price-input-addon-wrap *) {
+  color: #57534E;
+  font-weight: 600;
+}
+
+.tier-price-input:not(.price-input-addon-wrap *):focus,
+.tier-orig-price-input:not(.price-input-addon-wrap *):focus {
   outline: none;
   border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(139, 21, 56, 0.12);
 }
 
 .tier-tagline-input {

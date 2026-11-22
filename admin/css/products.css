@@ -395,6 +395,45 @@ input:checked + .slider:before {
   box-shadow: 0 0 0 3px rgba(139, 30, 43, 0.1);
 }
 
+/* Price Input Currency Addon Wrappers */
+.price-input-addon-wrap {
+  display: flex;
+  align-items: stretch;
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.price-input-addon-wrap:focus-within {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(139, 30, 43, 0.12);
+}
+
+.price-addon-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.75rem;
+  background: #F4EFE6;
+  color: #78716C;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border-right: 1px solid var(--admin-border);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.price-input-addon-wrap .form-control {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  width: 100%;
+}
+
 textarea.form-control {
   resize: vertical;
   min-height: 80px;

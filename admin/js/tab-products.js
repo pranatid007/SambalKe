@@ -224,6 +224,20 @@ function updatePriceOverrideStatus(item) {
     note.textContent = 'Matches global base price';
     btnReset.style.display = 'none';
   }
+
+  // Update Original Strikethrough Discount % Badge
+  const editBadge = document.getElementById('editDiscountBadge');
+  if (editBadge) {
+    const p = parseFloat(item.price) || 0;
+    const orig = parseFloat(item.originalPrice) || 0;
+    if (orig > p && p > 0) {
+      const pct = Math.round(((orig - p) / orig) * 100);
+      editBadge.textContent = `${pct}% OFF`;
+      editBadge.style.display = 'inline-block';
+    } else {
+      editBadge.style.display = 'none';
+    }
+  }
 }
 
 function resetCurrentBagToStandardPrice() {

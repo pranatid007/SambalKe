@@ -385,11 +385,11 @@ body {
 }
 
 /* Import Modular Feature Styles */
-@import url('admin/css/layout.css?v=4.0');
-@import url('admin/css/products.css?v=4.0');
-@import url('admin/css/categories.css?v=4.0');
-@import url('admin/css/storefront.css?v=4.0');
-@import url('admin/css/reels.css?v=4.0');
-@import url('admin/css/content.css?v=4.0');
-@import url('admin/css/media.css?v=4.0');
-@import url('admin/css/settings.css?v=4.0');
+@import url('admin/css/layout.css?v=4.1');
+@import url('admin/css/products.css?v=4.1');
+@import url('admin/css/categories.css?v=4.1');
+@import url('admin/css/storefront.css?v=4.1');
+@import url('admin/css/reels.css?v=4.1');
+@import url('admin/css/content.css?v=4.1');
+@import url('admin/css/media.css?v=4.1');
+@import url('admin/css/settings.css?v=4.1');

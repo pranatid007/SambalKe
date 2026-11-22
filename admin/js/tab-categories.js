@@ -15,6 +15,9 @@ function renderCategoriesTab() {
   Object.entries(tiers).forEach(([key, tier]) => {
     const bagCount = allBags.filter(b => b.tier === key).length;
     const isDefault = (key === 'luxe' || key === 'premium');
+    const price = parseFloat(tier.price) || 0;
+    const origPrice = parseFloat(tier.originalPrice) || 0;
+    const discountPct = (origPrice > price && price > 0) ? Math.round(((origPrice - price) / origPrice) * 100) : 0;
 
     html += `
       <div class="tier-card" data-tier-key="${key}">
@@ -40,12 +43,23 @@ function renderCategoriesTab() {
 
           <div class="tier-prices-row">
             <div class="tier-price-group">
-              <label>Base Price (₹)</label>
-              <input type="number" class="tier-price-input" data-key="${key}" value="${tier.price || 0}" oninput="updateTierCalculations('${key}')">
+              <div class="tier-price-header">
+                <label>Base Price</label>
+              </div>
+              <div class="price-input-addon-wrap">
+                <span class="price-addon-symbol">₹</span>
+                <input type="number" class="tier-price-input" data-key="${key}" value="${tier.price || 0}" oninput="updateTierCalculations('${key}', 'price')" placeholder="2490">
+              </div>
             </div>
             <div class="tier-price-group">
-              <label>Strikethrough (₹)</label>
-              <input type="number" class="tier-orig-price-input" data-key="${key}" value="${tier.originalPrice || 0}">
+              <div class="tier-price-header">
+                <label>Strikethrough</label>
+                <span class="tier-discount-badge" id="tierDiscount_${key}" style="${discountPct > 0 ? '' : 'display: none;'}">${discountPct}% OFF</span>
+              </div>
+              <div class="price-input-addon-wrap">
+                <span class="price-addon-symbol">₹</span>
+                <input type="number" class="tier-orig-price-input" data-key="${key}" value="${tier.originalPrice || 0}" oninput="updateTierCalculations('${key}', 'orig')" placeholder="2990">
+              </div>
             </div>
           </div>
 
@@ -74,21 +88,58 @@ function renderCategoriesTab() {
   container.innerHTML = html;
 }
 
-function updateTierCalculations(tierKey) {
+function updateTierCalculations(tierKey, source) {
   const card = document.querySelector(`.tier-card[data-tier-key="${tierKey}"]`);
   if (!card) return;
   const priceInput = card.querySelector('.tier-price-input');
   const origPriceInput = card.querySelector('.tier-orig-price-input');
-  if (priceInput && origPriceInput) {
-    const p = parseFloat(priceInput.value) || 0;
+  const badge = card.querySelector('.tier-discount-badge');
+  if (!priceInput || !origPriceInput) return;
+
+  const p = parseFloat(priceInput.value) || 0;
+
+  // Auto-suggest 20% mark-up if editing base price and strikethrough was empty or 0
+  if (source === 'price' && (!origPriceInput.value || parseFloat(origPriceInput.value) === 0)) {
     origPriceInput.value = Math.round(p * 1.2);
+  }
+
+  const orig = parseFloat(origPriceInput.value) || 0;
+  if (badge) {
+    if (orig > p && p > 0) {
+      const pct = Math.round(((orig - p) / orig) * 100);
+      badge.textContent = `${pct}% OFF`;
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
   }
 }
 
 function calculateNewTierOrigPrice(val) {
   const p = parseFloat(val) || 0;
   const origInput = document.getElementById('newTierOrigPrice');
-  if (origInput) origInput.value = Math.round(p * 1.2);
+  if (origInput) {
+    origInput.value = Math.round(p * 1.2);
+    updateNewTierDiscountBadge();
+  }
+}
+
+function updateNewTierDiscountBadge() {
+  const priceEl = document.getElementById('newTierBasePrice');
+  const origPriceEl = document.getElementById('newTierOrigPrice');
+  const badge = document.getElementById('newTierDiscountBadge');
+  if (!priceEl || !origPriceEl || !badge) return;
+
+  const p = parseFloat(priceEl.value) || 0;
+  const orig = parseFloat(origPriceEl.value) || 0;
+
+  if (orig > p && p > 0) {
+    const pct = Math.round(((orig - p) / orig) * 100);
+    badge.textContent = `${pct}% OFF`;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
 }
 
 function addNewTier() {

@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Master Stylesheet & Modular CSS -->
-  <link rel="stylesheet" href="admin.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/layout.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/products.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/categories.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/storefront.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/reels.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/content.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/media.css?v=4.0">
-  <link rel="stylesheet" href="admin/css/settings.css?v=4.0">
+  <link rel="stylesheet" href="admin.css?v=4.1">
+  <link rel="stylesheet" href="admin/css/layout.css?v=4.1">
+  <link rel="stylesheet" href="admin/css/products.css?v=4.1">
+  <link rel="stylesheet" href="admin/css/categories.css?v=4.1">
+  <link rel="stylesheet" href="admin/css/storefront.css?v=4.1">
+  <link rel="stylesheet" href="admin/css/reels.css?v=4.1">
+  <link rel="stylesheet" href="admin/css/content.css?v=4.1">
+  <link rel="stylesheet" href="admin/css/media.css?v=4.1">
+  <link rel="stylesheet" href="admin/css/settings.css?v=4.1">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 </head>
 <body>
@@ -268,12 +268,21 @@
                     <div class="form-grid-2">
                       <div class="form-group">
                         <label for="editPrice">Selling Price (₹ INR)</label>
-                        <input type="number" id="editPrice" class="form-control" placeholder="2990">
+                        <div class="price-input-addon-wrap">
+                          <span class="price-addon-symbol">₹</span>
+                          <input type="number" id="editPrice" class="form-control" placeholder="2990">
+                        </div>
                       </div>
 
                       <div class="form-group">
-                        <label for="editOriginalPrice">Original Strikethrough Price (₹ INR)</label>
-                        <input type="number" id="editOriginalPrice" class="form-control" placeholder="3590">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+                          <label for="editOriginalPrice" style="margin-bottom: 0;">Original Strikethrough Price (₹ INR)</label>
+                          <span class="tier-discount-badge" id="editDiscountBadge" style="display: none;">17% OFF</span>
+                        </div>
+                        <div class="price-input-addon-wrap">
+                          <span class="price-addon-symbol">₹</span>
+                          <input type="number" id="editOriginalPrice" class="form-control" placeholder="3590">
+                        </div>
                       </div>
                     </div>
 
@@ -501,12 +510,21 @@
 
               <div class="form-grid-2">
                 <div class="form-group">
-                  <label for="newTierBasePrice">Base Selling Price (₹) *</label>
-                  <input type="number" id="newTierBasePrice" class="form-control" placeholder="2490" oninput="calculateNewTierOrigPrice(this.value)">
+                  <label for="newTierBasePrice">Base Selling Price *</label>
+                  <div class="price-input-addon-wrap">
+                    <span class="price-addon-symbol">₹</span>
+                    <input type="number" id="newTierBasePrice" class="tier-price-input" placeholder="2490" oninput="calculateNewTierOrigPrice(this.value)">
+                  </div>
                 </div>
                 <div class="form-group">
-                  <label for="newTierOrigPrice">Strikethrough Price (₹)</label>
-                  <input type="number" id="newTierOrigPrice" class="form-control" placeholder="2990">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+                    <label for="newTierOrigPrice" style="margin-bottom: 0;">Strikethrough Price</label>
+                    <span class="tier-discount-badge" id="newTierDiscountBadge" style="display: none;">20% OFF</span>
+                  </div>
+                  <div class="price-input-addon-wrap">
+                    <span class="price-addon-symbol">₹</span>
+                    <input type="number" id="newTierOrigPrice" class="tier-orig-price-input" placeholder="2990" oninput="updateNewTierDiscountBadge()">
+                  </div>
                 </div>
               </div>
 
@@ -1139,18 +1157,18 @@
   <div class="admin-toast" id="adminToast"></div>
 
   <!-- Scripts (Loaded in modular dependency order) -->
-  <script src="data.js?v=4.0"></script>
-  <script src="admin/js/state.js?v=4.0"></script>
-  <script src="admin/js/auth.js?v=4.0"></script>
-  <script src="admin/js/api.js?v=4.0"></script>
-  <script src="admin/js/navigation.js?v=4.0"></script>
-  <script src="admin/js/tab-products.js?v=4.0"></script>
-  <script src="admin/js/tab-categories.js?v=4.0"></script>
-  <script src="admin/js/tab-storefront.js?v=4.0"></script>
-  <script src="admin/js/tab-reels.js?v=4.0"></script>
-  <script src="admin/js/tab-content.js?v=4.0"></script>
-  <script src="admin/js/tab-media.js?v=4.0"></script>
-  <script src="admin/js/tab-settings.js?v=4.0"></script>
-  <script src="admin/js/main.js?v=4.0"></script>
+  <script src="data.js?v=4.1"></script>
+  <script src="admin/js/state.js?v=4.1"></script>
+  <script src="admin/js/auth.js?v=4.1"></script>
+  <script src="admin/js/api.js?v=4.1"></script>
+  <script src="admin/js/navigation.js?v=4.1"></script>
+  <script src="admin/js/tab-products.js?v=4.1"></script>
+  <script src="admin/js/tab-categories.js?v=4.1"></script>
+  <script src="admin/js/tab-storefront.js?v=4.1"></script>
+  <script src="admin/js/tab-reels.js?v=4.1"></script>
+  <script src="admin/js/tab-content.js?v=4.1"></script>
+  <script src="admin/js/tab-media.js?v=4.1"></script>
+  <script src="admin/js/tab-settings.js?v=4.1"></script>
+  <script src="admin/js/main.js?v=4.1"></script>
 </body>
 </html>
