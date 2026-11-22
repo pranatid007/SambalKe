@@ -71,22 +71,12 @@ let editionPricing = {
 
 // Normalize and ensure each tier in editionPricing has required fields
 function normalizeEditionPricing() {
-  if (!editionPricing || typeof editionPricing !== 'object') {
+  if (!editionPricing || typeof editionPricing !== 'object' || Object.keys(editionPricing).length === 0) {
     editionPricing = {
       luxe: { name: 'Luxe', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave', price: 2990, originalPrice: 3590 },
       premium: { name: 'Premium', emoji: '🌿', tagline: 'Premium Handloom Collection', price: 2490, originalPrice: 2990 }
     };
   }
-  if (!editionPricing.luxe) editionPricing.luxe = { price: 2990, originalPrice: 3590 };
-  if (!editionPricing.premium) editionPricing.premium = { price: 2490, originalPrice: 2990 };
-
-  if (!editionPricing.luxe.name) editionPricing.luxe.name = 'Luxe';
-  if (!editionPricing.luxe.emoji) editionPricing.luxe.emoji = '✨';
-  if (!editionPricing.luxe.tagline) editionPricing.luxe.tagline = 'Luxe • 20% Rich Ikat Weave';
-
-  if (!editionPricing.premium.name) editionPricing.premium.name = 'Premium';
-  if (!editionPricing.premium.emoji) editionPricing.premium.emoji = '🌿';
-  if (!editionPricing.premium.tagline) editionPricing.premium.tagline = 'Premium Handloom Collection';
 
   Object.entries(editionPricing).forEach(([k, t]) => {
     if (!t.name) t.name = k.charAt(0).toUpperCase() + k.slice(1);
@@ -1123,13 +1113,13 @@ function openEditionPricingModal() {
 
   let html = '';
   Object.entries(editionPricing).forEach(([key, tier]) => {
-    const isBuiltIn = key === 'luxe' || key === 'premium';
+    const canDelete = Object.keys(editionPricing).length > 1;
     const emoji = tier.emoji || '🏷️';
     const name = tier.name || key;
     const tagline = tier.tagline || tier.note || `${name} Handloom Collection`;
     const count = printsList.filter(p => p.tier === key).length;
     const overridden = printsList.filter(p => p.tier === key && p.isPriceOverridden).length;
-    const countText = `${count} Products${overridden > 0 ? ` (${overridden} custom)` : ''}`;
+    const countText = `${count} Products${overridden > 0 ? ` (${overridden} with custom price override)` : ''}`;
 
     const bg = key === 'luxe' ? '#FDF4E5' : (key === 'premium' ? '#EBF4EC' : '#F8FAFC');
     const border = key === 'luxe' ? '#F5E1B5' : (key === 'premium' ? '#CFE6D2' : '#E2E8F0');
@@ -1143,8 +1133,8 @@ function openEditionPricingModal() {
             <span style="font-size: 0.72rem; color: #78716C; font-family: monospace;">(${key})</span>
           </div>
           <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span class="tier-pill ${key}" style="font-size: 0.75rem; font-weight: 700;">${countText}</span>
-            ${!isBuiltIn ? `<button type="button" class="admin-btn admin-btn-danger" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; height: auto;" onclick="deleteTier('${key}')" title="Delete this custom tier">Delete Tier</button>` : ''}
+            <span class="tier-pill ${key}" style="font-size: 0.75rem; font-weight: 700;" title="${overridden > 0 ? `${overridden} bag(s) have an individual price override differing from the global base price` : 'All bags follow global tier base price'}">${countText}</span>
+            ${canDelete ? `<button type="button" class="admin-btn admin-btn-danger" style="padding: 0.2rem 0.55rem; font-size: 0.72rem; height: auto;" onclick="deleteTier('${key}')" title="Delete this tier and reassign its bags">Delete Tier</button>` : ''}
           </div>
         </div>
 
@@ -1267,33 +1257,57 @@ function addNewTier() {
 }
 
 function deleteTier(tierKey) {
-  if (tierKey === 'luxe' || tierKey === 'premium') {
-    alert('Built-in tiers (Luxe & Premium) cannot be deleted.');
+  const tierKeys = Object.keys(editionPricing);
+  if (tierKeys.length <= 1) {
+    alert('Cannot delete this tier. You must have at least one active product tier in your store.');
     return;
   }
 
   const tier = editionPricing[tierKey];
-  const name = tier ? tier.name : tierKey;
-  const affected = printsList.filter(p => p.tier === tierKey);
+  const name = tier ? `${tier.emoji || ''} ${tier.name}`.trim() : tierKey;
+  const remainingKey = tierKeys.find(k => k !== tierKey);
+  const remainingTier = editionPricing[remainingKey];
+  const remainingName = remainingTier ? `${remainingTier.emoji || ''} ${remainingTier.name}`.trim() : remainingKey;
 
+  const affected = printsList.filter(p => p.tier === tierKey);
   const confirmMsg = affected.length > 0
-    ? `Delete tier "${name}"? ${affected.length} bags currently assigned to this tier will be re-assigned to "Luxe".`
+    ? `Delete tier "${name}"?\n\n${affected.length} bags currently assigned to this tier will be re-assigned to "${remainingName}".`
     : `Delete tier "${name}"?`;
 
   if (!confirm(confirmMsg)) return;
 
   affected.forEach(p => {
-    p.tier = 'luxe';
-    p.badge = '✨ Luxe';
-    p.price = editionPricing.luxe.price || 2990;
-    p.originalPrice = editionPricing.luxe.originalPrice || 3590;
+    p.tier = remainingKey;
+    p.badge = remainingName;
+    p.tag = remainingName;
+    p.price = remainingTier.price || 2990;
+    p.originalPrice = remainingTier.originalPrice || Math.round(p.price * 1.2);
+    delete p.isPriceOverridden;
+  });
+
+  otherProductsList.forEach(p => {
+    if (p.tier === tierKey) {
+      p.tier = remainingKey;
+      p.badge = remainingName;
+      p.tag = remainingName;
+      p.price = remainingTier.price || 2990;
+      p.originalPrice = remainingTier.originalPrice || Math.round(p.price * 1.2);
+      delete p.isPriceOverridden;
+    }
   });
 
   delete editionPricing[tierKey];
   localStorage.setItem('sambalke_edition_pricing', JSON.stringify(editionPricing));
+  localStorage.setItem('sambalke_custom_prints', JSON.stringify(printsList));
+  localStorage.setItem('sambalke_custom_other_products', JSON.stringify(otherProductsList));
 
   if (activeItem && activeItem.tier === tierKey) {
-    activeItem.tier = 'luxe';
+    activeItem.tier = remainingKey;
+    activeItem.badge = remainingName;
+    activeItem.tag = remainingName;
+    activeItem.price = remainingTier.price || 2990;
+    activeItem.originalPrice = remainingTier.originalPrice || Math.round(activeItem.price * 1.2);
+    delete activeItem.isPriceOverridden;
     populateForm(activeItem);
     updateLivePreview(activeItem);
   }
@@ -1303,7 +1317,7 @@ function deleteTier(tierKey) {
   renderSidebarList();
   saveAllChanges();
 
-  showToast(`✓ Tier "${name}" deleted.`);
+  showToast(`✓ Tier "${name}" deleted. Bags moved to ${remainingName}.`);
 }
 
 function saveGlobalEditionPricing() {
