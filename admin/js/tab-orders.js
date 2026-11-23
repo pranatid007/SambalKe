@@ -795,7 +795,7 @@ function renderOrdersTab() {
                 <th>Total (₹)</th>
                 <th>Order Status</th>
                 <th>Shipping &amp; Tracking</th>
-                <th style="text-align: right;">Customer Actions</th>
+                <th style="text-align: center; width: 60px;">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -891,46 +891,176 @@ function renderOrderRow(order) {
       <td>
         <div class="order-tracking-cell">
           ${order.trackingNumber ? `
-            <span class="order-courier-name">🚚 ${order.courier || 'Courier'}</span>
-            <a href="${order.trackingUrl || '#'}" target="_blank" rel="noopener" class="order-awb-number" title="Click to track on courier website">
-              ${order.trackingNumber} ↗
+            <span class="order-courier-name">🚚 ${escapeHtml(order.courier || 'Courier')}</span>
+            <a href="${escapeHtml(order.trackingUrl || '#')}" target="_blank" rel="noopener" class="order-awb-number" title="Click to track on courier website">
+              ${escapeHtml(order.trackingNumber)} ↗
             </a>
             ${order.shippingDate ? `<span style="font-size: 0.7rem; color: var(--admin-text-muted);">Shipped: ${order.shippingDate}</span>` : ''}
           ` : `
-            <span class="order-no-tracking">Not dispatched yet</span>
-            <button class="btn-order-action btn-action-ship" style="margin-top: 0.25rem;" onclick="openShippingModal('${order.id}')">
-              📦 Dispatch &amp; Add Tracking
-            </button>
+            <span class="order-no-tracking-badge" onclick="openShippingModal('${order.id}')" title="Click to dispatch &amp; add tracking">
+              <span class="unfulfilled-dot">●</span> Not dispatched yet
+            </span>
           `}
         </div>
       </td>
 
-      <!-- Actions -->
-      <td style="text-align: right; white-space: nowrap;">
-        <div class="order-actions-cell" style="justify-content: flex-end;">
-          <!-- WhatsApp Dispatch Update Button (HIGHLIGHTED) -->
-          <button class="btn-order-action btn-action-whatsapp" onclick="sendCustomerShippingWhatsApp('${order.id}')" title="Send WhatsApp Tracking Update to Customer">
-            💬 WhatsApp Update
-          </button>
-
-          <!-- Email Dispatch Button -->
-          <button class="btn-order-action" onclick="sendCustomerShippingEmail('${order.id}')" title="Send Email Tracking Update">
-            ✉️
-          </button>
-
-          <!-- Edit Order -->
-          <button class="btn-order-action" onclick="openEditOrderModal('${order.id}')" title="Edit Full Order Details">
-            ✏️
-          </button>
-
-          <!-- Delete Order -->
-          <button class="btn-order-action" style="color: #DC2626;" onclick="deleteOrder('${order.id}')" title="Delete Order">
-            🗑️
-          </button>
-        </div>
+      <!-- Actions (Sleek 3-Dot Dropdown Menu) -->
+      <td style="text-align: center; white-space: nowrap;">
+        <button type="button" class="btn-order-menu-trigger" onclick="toggleOrderActionMenu('${order.id}', this, event)" title="Actions for ${order.id}" aria-label="Order actions" aria-haspopup="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2.2"/>
+            <circle cx="12" cy="12" r="2.2"/>
+            <circle cx="12" cy="19" r="2.2"/>
+          </svg>
+        </button>
       </td>
     </tr>
   `;
+}
+
+// --------------------------------------------------------------------------
+// 3-Dot Action Dropdown Menu Logic
+// --------------------------------------------------------------------------
+function toggleOrderActionMenu(orderId, triggerEl, event) {
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  const existing = document.getElementById('orderActionDropdownPortal');
+  if (existing && existing.getAttribute('data-order-id') === orderId) {
+    closeOrderActionMenu();
+    return;
+  }
+  closeOrderActionMenu();
+
+  const order = (window.AdminState.ordersList || []).find(o => o.id === orderId);
+  if (!order) return;
+
+  const isShipped = !!order.trackingNumber || order.status === 'shipped' || order.status === 'delivered';
+
+  const menu = document.createElement('div');
+  menu.id = 'orderActionDropdownPortal';
+  menu.className = 'order-action-dropdown-menu';
+  menu.setAttribute('data-order-id', orderId);
+
+  menu.innerHTML = `
+    <div class="order-dropdown-header">
+      <span class="dropdown-order-id">${escapeHtml(order.id)}</span>
+      <span class="dropdown-order-cust" title="${escapeHtml(order.customerName || 'Customer')}">${escapeHtml(order.customerName || 'Customer')}</span>
+    </div>
+
+    <!-- Fulfillment / Dispatch -->
+    <button type="button" class="order-dropdown-item" onclick="closeOrderActionMenu(); openShippingModal('${order.id}');">
+      <span class="dropdown-icon">📦</span>
+      <span class="dropdown-label">${isShipped ? 'Edit Courier &amp; Tracking' : 'Dispatch &amp; Add Tracking'}</span>
+    </button>
+
+    <!-- WhatsApp Tracking Notification -->
+    <button type="button" class="order-dropdown-item item-whatsapp" onclick="closeOrderActionMenu(); sendCustomerShippingWhatsApp('${order.id}');">
+      <span class="dropdown-icon">💬</span>
+      <span class="dropdown-label">Send WhatsApp Update</span>
+    </button>
+
+    <!-- Email Tracking Notification -->
+    <button type="button" class="order-dropdown-item" onclick="closeOrderActionMenu(); sendCustomerShippingEmail('${order.id}');">
+      <span class="dropdown-icon">✉️</span>
+      <span class="dropdown-label">Send Email Update</span>
+    </button>
+
+    ${order.trackingNumber ? `
+      <!-- Copy Tracking Info -->
+      <button type="button" class="order-dropdown-item" onclick="closeOrderActionMenu(); copyOrderTrackingDetails('${order.id}');">
+        <span class="dropdown-icon">📋</span>
+        <span class="dropdown-label">Copy Tracking Details</span>
+      </button>
+    ` : ''}
+
+    <div class="order-dropdown-divider"></div>
+
+    <!-- Edit Order Details -->
+    <button type="button" class="order-dropdown-item" onclick="closeOrderActionMenu(); openEditOrderModal('${order.id}');">
+      <span class="dropdown-icon">✏️</span>
+      <span class="dropdown-label">Edit Order Details</span>
+    </button>
+
+    <!-- Delete Order -->
+    <button type="button" class="order-dropdown-item item-danger" onclick="closeOrderActionMenu(); deleteOrder('${order.id}');">
+      <span class="dropdown-icon">🗑️</span>
+      <span class="dropdown-label">Delete Order</span>
+    </button>
+  `;
+
+  document.body.appendChild(menu);
+
+  // Position portal accurately relative to trigger button
+  const rect = triggerEl.getBoundingClientRect();
+  const menuWidth = 230;
+  
+  let left = rect.right - menuWidth;
+  if (left < 10) left = 10;
+  if (left + menuWidth > window.innerWidth - 10) {
+    left = window.innerWidth - menuWidth - 10;
+  }
+
+  const menuHeight = menu.offsetHeight || 220;
+  let top = rect.bottom + window.scrollY + 6;
+  const spaceBelow = window.innerHeight - rect.bottom;
+  if (spaceBelow < menuHeight + 20 && rect.top > menuHeight + 20) {
+    top = rect.top + window.scrollY - menuHeight - 6;
+  }
+
+  menu.style.position = 'absolute';
+  menu.style.top = `${top}px`;
+  menu.style.left = `${left}px`;
+  menu.style.zIndex = '99999';
+
+  triggerEl.classList.add('active');
+}
+
+function closeOrderActionMenu() {
+  const existing = document.getElementById('orderActionDropdownPortal');
+  if (existing) existing.remove();
+  document.querySelectorAll('.btn-order-menu-trigger.active').forEach(b => b.classList.remove('active'));
+}
+
+function copyOrderTrackingDetails(orderId) {
+  const order = (window.AdminState.ordersList || []).find(o => o.id === orderId);
+  if (!order || !order.trackingNumber) return;
+
+  const info = `Order: ${order.id}\nCourier: ${order.courier || 'Express'}\nTracking / AWB: ${order.trackingNumber}\nTrack Live: ${order.trackingUrl || 'N/A'}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(info).then(() => {
+      if (typeof showToast === 'function') {
+        showToast(`✓ Copied tracking details for ${order.id}`);
+      } else {
+        alert(`Copied: ${info}`);
+      }
+    }).catch(() => {
+      prompt("Copy tracking details:", info);
+    });
+  } else {
+    prompt("Copy tracking details:", info);
+  }
+}
+
+// Global click & esc listener for dropdown dismissal
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#orderActionDropdownPortal') && !e.target.closest('.btn-order-menu-trigger')) {
+      closeOrderActionMenu();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeOrderActionMenu();
+  });
+  window.addEventListener('resize', closeOrderActionMenu);
+}
+
+if (typeof window !== 'undefined') {
+  window.toggleOrderActionMenu = toggleOrderActionMenu;
+  window.closeOrderActionMenu = closeOrderActionMenu;
+  window.copyOrderTrackingDetails = copyOrderTrackingDetails;
 }
 
 // --------------------------------------------------------------------------
