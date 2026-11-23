@@ -59,6 +59,7 @@ async function initRelationalSchema(sql) {
       tracking_number VARCHAR(100),
       tracking_url TEXT,
       shipping_date DATE,
+      shipping_cost NUMERIC(10, 2) DEFAULT 0,
       gift_message TEXT,
       notes TEXT,
       created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -94,6 +95,7 @@ async function initRelationalSchema(sql) {
 
   // Create indexes for relational lookups
   try {
+    await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_cost NUMERIC(10, 2) DEFAULT 0;`;
     await sql`CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders(customer_id);`;
     await sql`CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);`;
     await sql`CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items(product_id);`;
@@ -139,7 +141,7 @@ async function autoMigrateIfEmpty(sql) {
       const sDate = o.shippingDate && o.shippingDate.length === 10 ? o.shippingDate : null;
 
       await sql`
-        INSERT INTO orders (id, customer_id, order_date, status, source, total_amount, payment_method, payment_status, courier, tracking_number, tracking_url, shipping_date, gift_message, notes, updated_at)
+        INSERT INTO orders (id, customer_id, order_date, status, source, total_amount, payment_method, payment_status, courier, tracking_number, tracking_url, shipping_date, shipping_cost, gift_message, notes, updated_at)
         VALUES (
           ${o.id},
           ${custId},
@@ -153,6 +155,7 @@ async function autoMigrateIfEmpty(sql) {
           ${o.trackingNumber || ''},
           ${o.trackingUrl || ''},
           ${sDate || null},
+          ${Number(o.shippingCost || 0)},
           ${o.giftMessage || ''},
           ${o.notes || ''},
           NOW()
@@ -242,6 +245,7 @@ export default async function handler(req, res) {
           COALESCE(o.tracking_number, '') AS "trackingNumber",
           COALESCE(o.tracking_url, '') AS "trackingUrl",
           TO_CHAR(o.shipping_date, 'YYYY-MM-DD') AS "shippingDate",
+          COALESCE(o.shipping_cost, 0)::float AS "shippingCost",
           COALESCE(o.gift_message, '') AS "giftMessage",
           COALESCE(o.notes, '') AS notes,
           o.updated_at,
@@ -370,7 +374,7 @@ export default async function handler(req, res) {
         await sql`
           INSERT INTO orders (
             id, customer_id, order_date, status, source, total_amount, payment_method, 
-            payment_status, courier, tracking_number, tracking_url, shipping_date, 
+            payment_status, courier, tracking_number, tracking_url, shipping_date, shipping_cost, 
             gift_message, notes, updated_at
           )
           VALUES (
@@ -386,6 +390,7 @@ export default async function handler(req, res) {
             ${o.trackingNumber || ''},
             ${o.trackingUrl || ''},
             ${sDate || null},
+            ${Number(o.shippingCost || 0)},
             ${o.giftMessage || ''},
             ${o.notes || ''},
             NOW()
@@ -402,6 +407,7 @@ export default async function handler(req, res) {
             tracking_number = EXCLUDED.tracking_number,
             tracking_url = EXCLUDED.tracking_url,
             shipping_date = EXCLUDED.shipping_date,
+            shipping_cost = EXCLUDED.shipping_cost,
             gift_message = EXCLUDED.gift_message,
             notes = EXCLUDED.notes,
             updated_at = NOW();

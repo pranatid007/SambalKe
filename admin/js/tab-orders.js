@@ -977,6 +977,7 @@ function renderOrderRow(order) {
       <!-- Amount -->
       <td style="font-weight: 700; white-space: nowrap;">
         ₹${Number(order.totalAmount || 0).toLocaleString('en-IN')}
+        ${order.shippingCost > 0 ? `<div style="font-size: 0.7rem; color: var(--admin-text-muted); font-weight: 500;">(incl. ₹${Number(order.shippingCost).toLocaleString('en-IN')} ship)</div>` : ''}
         <div style="font-size: 0.72rem; color: ${order.paymentStatus === 'Paid' ? '#16A34A' : '#D97706'}; font-weight: 600;">
           ${order.paymentStatus || 'Pending'}
         </div>
@@ -1213,6 +1214,12 @@ function openShippingModal(orderId) {
           </div>
 
           <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label>Shipping / Courier Cost (₹)</label>
+            <input type="number" id="shipModalCost" class="form-control" placeholder="0" min="0" value="${order.shippingCost || 0}">
+            <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Postage fee charged / incurred</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
             <label>Shipping Date</label>
             <input type="date" id="shipModalDate" class="form-control" value="${order.shippingDate || today}">
           </div>
@@ -1259,11 +1266,13 @@ function saveShippingModal(orderId) {
   const awb = document.getElementById('shipModalAwb')?.value.trim();
   const url = document.getElementById('shipModalUrl')?.value.trim();
   const date = document.getElementById('shipModalDate')?.value;
+  const cost = Number(document.getElementById('shipModalCost')?.value) || 0;
 
   order.courier = courier || 'Courier';
   order.trackingNumber = awb || '';
   order.trackingUrl = url || (awb && COURIER_TRACKING_URLS[courier] ? COURIER_TRACKING_URLS[courier](awb) : '');
   order.shippingDate = date || new Date().toISOString().split('T')[0];
+  order.shippingCost = cost;
   order.status = 'shipped';
 
   closeShippingModal();
@@ -1361,6 +1370,14 @@ function openOrderFormModal(existingOrder) {
   const allBags = [...bagPrints, ...otherItems];
 
   const activeFirstItem = isEdit && existingOrder.items && existingOrder.items[0] ? existingOrder.items[0] : null;
+  const initialItemName = activeFirstItem ? (activeFirstItem.name || '') : '';
+  const initialItemEdition = activeFirstItem && activeFirstItem.edition ? activeFirstItem.edition : 'Luxe';
+  const initialItemPrice = activeFirstItem ? (Number(activeFirstItem.price) || 2990) : 2990;
+  const initialQty = activeFirstItem ? (Number(activeFirstItem.qty) || 1) : 1;
+  const initialShipCost = isEdit ? (Number(existingOrder.shippingCost) || 0) : 0;
+  const initialTotal = isEdit ? (Number(existingOrder.totalAmount) || (initialItemPrice * initialQty + initialShipCost)) : (initialItemPrice * initialQty + initialShipCost);
+
+  const isCustomWeave = activeFirstItem && !allBags.some(b => (b.name || '').toLowerCase() === (activeFirstItem.name || '').toLowerCase());
 
   // Build unique relational customers list for lookup dropdown
   const customersMap = {};
@@ -1500,39 +1517,56 @@ function openOrderFormModal(existingOrder) {
                 <input type="text" id="formPincode" class="form-control" placeholder="e.g. 700029" value="${isEdit ? escapeHtml(existingOrder.pincode || '') : ''}">
               </div>
 
-              <!-- 3. ORDERED BAG & EDITION -->
-              <div class="order-form-section-title">3. Handbag Selection &amp; Pricing</div>
+              <!-- 3. ORDERED BAG & ITEM PRICING -->
+              <div class="order-form-section-title">3. Handbag Selection &amp; Item Pricing</div>
 
               <div class="form-group order-form-full">
-                <label>Select Handcrafted Bag</label>
+                <label style="display: flex; justify-content: space-between; align-items: center;">
+                  <span>👜 Select Handcrafted Bag Weave *</span>
+                  <span id="bagEditionBadge" style="font-size: 0.72rem; color: #16A34A; font-weight: 600; display: ${activeFirstItem && !isCustomWeave ? 'inline-block' : 'none'}; background: #DCFCE7; padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid #86EFAC;">
+                    ✨ ${escapeHtml(initialItemEdition)} Edition
+                  </span>
+                </label>
                 <select id="formItemSelect" class="form-control" onchange="handleBagSelectChange(this)">
-                  <option value="">-- Choose from Studio Catalogue or Custom --</option>
+                  <option value="">-- Choose from Studio Catalogue --</option>
                   ${allBags.map(b => `
-                    <option value="${b.id}" data-name="${b.name}" data-tier="${b.tier || 'luxe'}" data-price="${b.price || 2990}" data-image="${b.image || ''}" ${activeFirstItem && activeFirstItem.name === b.name ? 'selected' : ''}>
-                      ${b.name} (${b.tier ? b.tier.toUpperCase() : 'HANDLOOM'}) — ₹${b.price || 2990}
+                    <option value="${b.id}" data-name="${escapeHtml(b.name)}" data-tier="${b.tier || 'Luxe'}" data-price="${b.price || 2990}" data-image="${b.image || ''}" ${activeFirstItem && activeFirstItem.name.toLowerCase() === b.name.toLowerCase() ? 'selected' : ''}>
+                      ${escapeHtml(b.name)} (${(b.tier || 'LUXE').toUpperCase()} Edition) — ₹${Number(b.price || 2990).toLocaleString('en-IN')}
                     </option>
                   `).join('')}
+                  <option value="__custom__" ${isCustomWeave ? 'selected' : ''}>✂️ Custom / Bespoke Weave (Enter Manually)...</option>
                 </select>
               </div>
 
-              <div class="form-group">
-                <label>Bag Print Name *</label>
-                <input type="text" id="formItemName" class="form-control" placeholder="e.g. Crimson Passapalli Crescent" value="${activeFirstItem ? escapeHtml(activeFirstItem.name) : ''}" required>
+              <!-- Hidden inputs so bag name and edition are tracked cleanly without redundant visible text inputs -->
+              <input type="hidden" id="formItemName" value="${escapeHtml(initialItemName)}">
+              <input type="hidden" id="formItemEdition" value="${escapeHtml(initialItemEdition)}">
+
+              <!-- Custom Weave manual fields, ONLY revealed if user chooses 'Custom / Bespoke Weave' -->
+              <div id="customWeaveRow" class="order-form-full" style="display: ${isCustomWeave ? 'grid' : 'none'}; grid-template-columns: 1.2fr 1fr; gap: 0.75rem; background: #FAF8F5; padding: 0.85rem; border-radius: 8px; border: 1px dashed #D6CEBE; margin-bottom: 0.25rem;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label style="font-size: 0.78rem;">Custom Bag / Weave Name *</label>
+                  <input type="text" id="customItemNameInput" class="form-control" placeholder="e.g. Sambalpuri Silk Ikat Hobo" value="${isCustomWeave ? escapeHtml(initialItemName) : ''}" oninput="document.getElementById('formItemName').value = this.value">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label style="font-size: 0.78rem;">Custom Edition Tier</label>
+                  <select id="customItemEditionInput" class="form-control" onchange="document.getElementById('formItemEdition').value = this.value">
+                    <option value="Luxe" ${initialItemEdition === 'Luxe' ? 'selected' : ''}>✨ Luxe Edition</option>
+                    <option value="Premium" ${initialItemEdition === 'Premium' ? 'selected' : ''}>🌿 Premium Edition</option>
+                    <option value="Basic" ${initialItemEdition === 'Basic' ? 'selected' : ''}>👜 Basic Edition</option>
+                    <option value="Bespoke" ${initialItemEdition === 'Bespoke' ? 'selected' : ''}>✂️ Bespoke Heritage</option>
+                  </select>
+                </div>
               </div>
 
               <div class="form-group">
-                <label>Edition Tier</label>
-                <select id="formItemEdition" class="form-control">
-                  <option value="Luxe" ${activeFirstItem && activeFirstItem.edition === 'Luxe' ? 'selected' : ''}>✨ Luxe Edition</option>
-                  <option value="Premium" ${activeFirstItem && activeFirstItem.edition === 'Premium' ? 'selected' : ''}>🌿 Premium Edition</option>
-                  <option value="Basic" ${activeFirstItem && activeFirstItem.edition === 'Basic' ? 'selected' : ''}>👜 Basic Edition</option>
-                  <option value="Bespoke" ${activeFirstItem && activeFirstItem.edition === 'Bespoke' ? 'selected' : ''}>✂️ Bespoke Heritage</option>
-                </select>
+                <label>Bag Unit Price (₹) *</label>
+                <input type="number" id="formBagPrice" class="form-control" placeholder="2990" value="${initialItemPrice}" min="0" oninput="recalcOrderTotal()" required>
               </div>
 
               <div class="form-group">
-                <label>Total Price (₹) *</label>
-                <input type="number" id="formTotalPrice" class="form-control" placeholder="2990" value="${isEdit ? (existingOrder.totalAmount || 2990) : 2990}" required>
+                <label>Quantity</label>
+                <input type="number" id="formItemQty" class="form-control" placeholder="1" min="1" value="${initialQty}" oninput="recalcOrderTotal()" required>
               </div>
 
               <div class="form-group">
@@ -1543,8 +1577,8 @@ function openOrderFormModal(existingOrder) {
                 </select>
               </div>
 
-              <!-- 4. SHIPPING & TRACKING -->
-              <div class="order-form-section-title">4. Shipping, Courier &amp; Tracking (Optional)</div>
+              <!-- 4. SHIPPING, COURIER & SHIPPING COST -->
+              <div class="order-form-section-title">4. Shipping, Courier &amp; Delivery Cost</div>
 
               <div class="form-group">
                 <label>Courier Partner</label>
@@ -1561,8 +1595,19 @@ function openOrderFormModal(existingOrder) {
               </div>
 
               <div class="form-group">
+                <label>Shipping / Courier Cost (₹)</label>
+                <input type="number" id="formShippingCost" class="form-control" placeholder="0" min="0" value="${initialShipCost}" oninput="recalcOrderTotal()">
+                <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Enter 0 for Free Studio Shipping</span>
+              </div>
+
+              <div class="form-group">
                 <label>Tracking / AWB #</label>
                 <input type="text" id="formTrackingNumber" class="form-control" placeholder="e.g. BD982736410IN" value="${isEdit ? escapeHtml(existingOrder.trackingNumber || '') : ''}" oninput="autoFillFormTrackingUrl()">
+              </div>
+
+              <div class="form-group">
+                <label>Dispatch / Shipping Date</label>
+                <input type="date" id="formShippingDate" class="form-control" value="${isEdit ? (existingOrder.shippingDate || '') : ''}">
               </div>
 
               <div class="form-group order-form-full">
@@ -1570,9 +1615,20 @@ function openOrderFormModal(existingOrder) {
                 <input type="url" id="formTrackingUrl" class="form-control" placeholder="https://..." value="${isEdit ? escapeHtml(existingOrder.trackingUrl || '') : ''}">
               </div>
 
-              <div class="form-group">
-                <label>Dispatch / Shipping Date</label>
-                <input type="date" id="formShippingDate" class="form-control" value="${isEdit ? (existingOrder.shippingDate || '') : ''}">
+              <!-- Live Total Order Amount Calculation Card -->
+              <div class="form-group order-form-full" style="background: #FDFBF7; border: 1.5px solid var(--admin-border, #E2D9CC); border-radius: 8px; padding: 0.85rem 1rem; margin-top: 0.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                  <div>
+                    <div style="font-weight: 700; color: #1C1917; font-size: 0.92rem;">Total Order Amount (₹) *</div>
+                    <div id="totalCalcBreakdown" style="font-size: 0.78rem; color: var(--admin-text-muted); margin-top: 0.15rem;">
+                      ₹${(initialItemPrice * initialQty).toLocaleString('en-IN')} (bag x${initialQty}) + ₹${initialShipCost.toLocaleString('en-IN')} (shipping) = ₹${initialTotal.toLocaleString('en-IN')}
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.4rem;">
+                    <span style="font-size: 1.1rem; font-weight: 700; color: var(--admin-primary, #8B1E2B);">₹</span>
+                    <input type="number" id="formTotalPrice" class="form-control" style="width: 140px; font-weight: 800; font-size: 1.05rem; text-align: right; color: var(--admin-primary, #8B1E2B);" value="${initialTotal}" required>
+                  </div>
+                </div>
               </div>
 
               <!-- 5. GIFT MESSAGE & NOTES -->
@@ -1632,17 +1688,56 @@ function handleCustomerSelectChange(select) {
   if (pincode) document.getElementById('formPincode').value = pincode;
 }
 
+function recalcOrderTotal() {
+  const bagPrice = Number(document.getElementById('formBagPrice')?.value) || 0;
+  const qty = Number(document.getElementById('formItemQty')?.value) || 1;
+  const shipCost = Number(document.getElementById('formShippingCost')?.value) || 0;
+  const subtotal = bagPrice * qty;
+  const total = subtotal + shipCost;
+
+  const totalInput = document.getElementById('formTotalPrice');
+  if (totalInput) totalInput.value = total;
+
+  const breakdown = document.getElementById('totalCalcBreakdown');
+  if (breakdown) {
+    breakdown.textContent = `₹${subtotal.toLocaleString('en-IN')} (bag x${qty}) + ₹${shipCost.toLocaleString('en-IN')} (shipping) = ₹${total.toLocaleString('en-IN')}`;
+  }
+}
+
 function handleBagSelectChange(select) {
   const opt = select.options[select.selectedIndex];
   if (!opt || !opt.value) return;
 
+  const customRow = document.getElementById('customWeaveRow');
+  const badge = document.getElementById('bagEditionBadge');
+
+  if (opt.value === '__custom__') {
+    if (customRow) customRow.style.display = 'grid';
+    if (badge) badge.style.display = 'none';
+    const customName = document.getElementById('customItemNameInput')?.value || 'Custom Handcrafted Bag';
+    const customTier = document.getElementById('customItemEditionInput')?.value || 'Bespoke';
+    document.getElementById('formItemName').value = customName;
+    document.getElementById('formItemEdition').value = customTier;
+    return;
+  }
+
+  if (customRow) customRow.style.display = 'none';
+
   const name = opt.getAttribute('data-name');
-  const tier = opt.getAttribute('data-tier');
-  const price = opt.getAttribute('data-price');
+  const tier = opt.getAttribute('data-tier') || 'Luxe';
+  const price = Number(opt.getAttribute('data-price')) || 2990;
 
   if (name) document.getElementById('formItemName').value = name;
-  if (tier) document.getElementById('formItemEdition').value = tier.toLowerCase() === 'premium' ? 'Premium' : (tier.toLowerCase() === 'basic' ? 'Basic' : 'Luxe');
-  if (price) document.getElementById('formTotalPrice').value = price;
+  if (tier) document.getElementById('formItemEdition').value = tier;
+  if (badge) {
+    badge.textContent = `✨ ${tier} Edition`;
+    badge.style.display = 'inline-block';
+  }
+
+  const bagPriceInput = document.getElementById('formBagPrice');
+  if (bagPriceInput) bagPriceInput.value = price;
+
+  recalcOrderTotal();
 }
 
 function autoFillFormTrackingUrl() {
@@ -1675,9 +1770,12 @@ function handleOrderFormSubmit(e, existingId) {
   const address = document.getElementById('formAddress').value.trim();
   const pincode = document.getElementById('formPincode').value.trim();
 
-  const itemName = document.getElementById('formItemName').value.trim();
-  const itemEdition = document.getElementById('formItemEdition').value;
-  const totalPrice = Number(document.getElementById('formTotalPrice').value) || 2990;
+  const itemName = document.getElementById('formItemName').value.trim() || 'Handcrafted Bag';
+  const itemEdition = document.getElementById('formItemEdition').value || 'Luxe';
+  const bagPrice = Number(document.getElementById('formBagPrice')?.value) || 2990;
+  const qty = Number(document.getElementById('formItemQty')?.value) || 1;
+  const shippingCost = Number(document.getElementById('formShippingCost')?.value) || 0;
+  const totalPrice = Number(document.getElementById('formTotalPrice')?.value) || ((bagPrice * qty) + shippingCost);
   const paymentMethod = document.getElementById('formPaymentMethod').value;
   const paymentStatus = document.getElementById('formPaymentStatus').value;
 
@@ -1716,11 +1814,12 @@ function handleOrderFormSubmit(e, existingId) {
         id: bagMatch ? bagMatch.id : 'custom-bag',
         name: itemName,
         edition: itemEdition,
-        price: totalPrice,
-        qty: 1,
+        price: bagPrice,
+        qty: qty,
         image: itemImage
       }
     ],
+    shippingCost,
     totalAmount: totalPrice,
     paymentMethod,
     paymentStatus,
@@ -1774,7 +1873,7 @@ function exportOrdersToCSV() {
 
   const headers = [
     "Order ID", "Date", "Status", "Source", "Customer Name", "Phone", "Email",
-    "Address", "City", "State", "PIN Code", "Item Name", "Edition", "Total Amount (INR)",
+    "Address", "City", "State", "PIN Code", "Item Name", "Edition", "Item Price (INR)", "Quantity", "Shipping Cost (INR)", "Total Amount (INR)",
     "Payment Method", "Payment Status", "Courier", "Tracking Number", "Tracking URL",
     "Shipping Date", "Gift Message", "Notes"
   ];
@@ -1795,6 +1894,9 @@ function exportOrdersToCSV() {
       `"${(o.pincode || '').replace(/"/g, '""')}"`,
       `"${(item.name || '').replace(/"/g, '""')}"`,
       `"${item.edition || ''}"`,
+      item.price || 0,
+      item.qty || 1,
+      o.shippingCost || 0,
       o.totalAmount || 0,
       `"${o.paymentMethod || ''}"`,
       `"${o.paymentStatus || ''}"`,
