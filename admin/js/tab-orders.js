@@ -1,0 +1,985 @@
+/**
+ * SambalKe Studio Manager — Order Management & Customer Shipping Dispatch
+ */
+
+// Helper: Common Courier Tracking URL Resolvers
+const COURIER_TRACKING_URLS = {
+  'Delhivery': (awb) => `https://www.delhivery.com/track/package/${awb}`,
+  'Blue Dart': (awb) => `https://www.bluedart.com/tracking?trackNumber=${awb}`,
+  'DTDC': (awb) => `https://www.dtdc.in/tracking/shipment-tracking.asp?strCnno=${awb}`,
+  'India Post': (awb) => `https://www.indiapost.gov.in/_layouts/15/dpt.cpt.ui/capchafortracking.aspx`,
+  'DHL Express': (awb) => `https://www.dhl.com/en/express/tracking.html?AWB=${awb}`,
+  'FedEx': (awb) => `https://www.fedex.com/fedextrack/?trknbr=${awb}`,
+  'Shiprocket': (awb) => `https://shiprocket.co/tracking/${awb}`
+};
+
+// Default sample orders if none exist
+const DEFAULT_INITIAL_ORDERS = [
+  {
+    id: "SBK-1001",
+    date: "2026-11-21",
+    status: "shipped",
+    source: "WhatsApp",
+    paymentMethod: "UPI",
+    paymentStatus: "Paid",
+    customerName: "Aarushi Sengupta",
+    customerPhone: "+91 98301 22345",
+    customerEmail: "aarushi.sengupta@gmail.com",
+    address: "Flat 4B, Silver Oak Heights, Southern Avenue",
+    city: "Kolkata",
+    state: "West Bengal",
+    pincode: "700029",
+    items: [
+      {
+        id: "luxe-crimson-passapalli",
+        name: "Crimson Passapalli Crescent",
+        edition: "Luxe",
+        price: 2990,
+        qty: 1,
+        image: "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_crimson_passapalli.jpg"
+      }
+    ],
+    totalAmount: 2990,
+    giftMessage: "Happy Birthday Maa! Handcrafted with pure love.",
+    courier: "Blue Dart",
+    trackingNumber: "BD982736410IN",
+    trackingUrl: "https://www.bluedart.com/tracking?trackNumber=BD982736410IN",
+    shippingDate: "2026-11-22",
+    notes: "Weaver: Arjun Meher. Packed in heritage satin dustbag."
+  },
+  {
+    id: "SBK-1002",
+    date: "2026-11-22",
+    status: "pending",
+    source: "Instagram DM",
+    paymentMethod: "Bank Transfer",
+    paymentStatus: "Paid",
+    customerName: "Priyanka Nair",
+    customerPhone: "+91 98450 78912",
+    customerEmail: "priyanka.nair@outlook.com",
+    address: "Villa 12, Sobha Primrose, Bellandur",
+    city: "Bengaluru",
+    state: "Karnataka",
+    pincode: "560103",
+    items: [
+      {
+        id: "luxe-chilika-migration",
+        name: "Chilika Migration Luxe Bag",
+        edition: "Luxe",
+        price: 2990,
+        qty: 1,
+        image: "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_chilika_migration.jpg"
+      }
+    ],
+    totalAmount: 2990,
+    giftMessage: "",
+    courier: "",
+    trackingNumber: "",
+    trackingUrl: "",
+    shippingDate: "",
+    notes: "Customer requested expedited dispatch for weekend anniversary."
+  }
+];
+
+// Initialize State
+if (!window.AdminState) window.AdminState = {};
+window.AdminState.ordersList = [];
+window.AdminState.orderFilter = 'all';
+window.AdminState.orderSearch = '';
+
+// Load Orders Data
+async function loadOrdersData() {
+  // 1. Check LocalStorage
+  const cached = localStorage.getItem('sambalke_orders');
+  if (cached) {
+    try {
+      window.AdminState.ordersList = JSON.parse(cached);
+    } catch (e) {
+      window.AdminState.ordersList = [...DEFAULT_INITIAL_ORDERS];
+    }
+  } else {
+    window.AdminState.ordersList = [...DEFAULT_INITIAL_ORDERS];
+  }
+
+  updateNavOrdersBadge();
+
+  // 2. Fetch from Neon Postgres via /api/orders
+  try {
+    const creds = typeof getAdminCredentials === 'function' ? getAdminCredentials() : { password: 'sambalke2026' };
+    const res = await fetch(`/api/orders?t=${Date.now()}`, {
+      headers: {
+        'Authorization': `Bearer ${creds.password}`
+      }
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.orders) && data.orders.length > 0) {
+        window.AdminState.ordersList = data.orders;
+        localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
+        updateNavOrdersBadge();
+      } else if (window.AdminState.ordersList.length > 0) {
+        // Sync initial orders to cloud
+        saveOrdersData(true);
+      }
+    }
+  } catch (err) {
+    console.log("Using cached/local orders data", err);
+  }
+
+  // If active tab is orders, render
+  if (window.AdminState.activeTab === 'orders') {
+    renderOrdersTab();
+  }
+}
+
+// Save Orders Data
+async function saveOrdersData(isSilent = false) {
+  localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
+  updateNavOrdersBadge();
+
+  if (!isSilent && typeof showToast === 'function') {
+    showToast('✓ Order details updated');
+  }
+
+  try {
+    const creds = typeof getAdminCredentials === 'function' ? getAdminCredentials() : { password: 'sambalke2026' };
+    await fetch(`/api/orders?t=${Date.now()}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${creds.password}`
+      },
+      body: JSON.stringify({
+        orders: window.AdminState.ordersList
+      })
+    });
+  } catch (err) {
+    console.warn("Cloud save orders error:", err);
+  }
+}
+
+// Update Sidebar Badge
+function updateNavOrdersBadge() {
+  const badge = document.getElementById('navOrdersBadge');
+  if (badge) {
+    const activeCount = window.AdminState.ordersList.filter(o => o.status === 'pending' || o.status === 'ready').length;
+    badge.textContent = activeCount > 0 ? activeCount : window.AdminState.ordersList.length;
+    badge.style.display = window.AdminState.ordersList.length > 0 ? 'inline-block' : 'none';
+  }
+}
+
+// Filter Function
+function setOrderFilter(status) {
+  window.AdminState.orderFilter = status;
+  renderOrdersTab();
+}
+
+function handleOrderSearch(e) {
+  window.AdminState.orderSearch = e.target.value.toLowerCase().trim();
+  renderOrdersTab();
+}
+
+// Render Orders Tab
+function renderOrdersTab() {
+  const container = document.getElementById('tab-orders');
+  if (!container) return;
+
+  const orders = window.AdminState.ordersList || [];
+  const currentFilter = window.AdminState.orderFilter || 'all';
+  const query = window.AdminState.orderSearch || '';
+
+  // Metrics
+  const totalCount = orders.length;
+  const pendingCount = orders.filter(o => o.status === 'pending' || o.status === 'ready').length;
+  const shippedCount = orders.filter(o => o.status === 'shipped').length;
+  const totalRevenue = orders
+    .filter(o => o.status !== 'cancelled')
+    .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+
+  // Filtered List
+  const filtered = orders.filter(o => {
+    const matchesStatus = currentFilter === 'all' ? true : o.status === currentFilter;
+    if (!matchesStatus) return false;
+
+    if (!query) return true;
+    const searchTarget = `${o.id} ${o.customerName} ${o.customerPhone} ${o.customerEmail} ${o.courier} ${o.trackingNumber} ${(o.items || []).map(i => i.name).join(' ')}`.toLowerCase();
+    return searchTarget.includes(query);
+  });
+
+  container.innerHTML = `
+    <!-- Top Metrics Row -->
+    <div class="orders-metrics-grid">
+      <div class="order-metric-card">
+        <div class="order-metric-icon icon-total">📦</div>
+        <div class="order-metric-meta">
+          <h4>Total Orders</h4>
+          <div class="order-metric-value">${totalCount}</div>
+        </div>
+      </div>
+
+      <div class="order-metric-card">
+        <div class="order-metric-icon icon-pending">⏳</div>
+        <div class="order-metric-meta">
+          <h4>Pending Crafting</h4>
+          <div class="order-metric-value">${pendingCount}</div>
+        </div>
+      </div>
+
+      <div class="order-metric-card">
+        <div class="order-metric-icon icon-shipped">🚚</div>
+        <div class="order-metric-meta">
+          <h4>Shipped / Transit</h4>
+          <div class="order-metric-value">${shippedCount}</div>
+        </div>
+      </div>
+
+      <div class="order-metric-card">
+        <div class="order-metric-icon icon-revenue">₹</div>
+        <div class="order-metric-meta">
+          <h4>Studio Revenue</h4>
+          <div class="order-metric-value">₹${totalRevenue.toLocaleString('en-IN')}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="orders-control-bar">
+      <div class="orders-filters-left">
+        <div class="orders-search-box">
+          <span class="orders-search-icon">🔍</span>
+          <input type="text" placeholder="Search by customer, order #, phone, AWB..." value="${query}" oninput="handleOrderSearch(event)">
+        </div>
+
+        <div class="orders-status-pills">
+          <button class="status-pill-btn ${currentFilter === 'all' ? 'active' : ''}" onclick="setOrderFilter('all')">All (${totalCount})</button>
+          <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" onclick="setOrderFilter('pending')">Pending</button>
+          <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" onclick="setOrderFilter('ready')">Ready</button>
+          <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" onclick="setOrderFilter('shipped')">Shipped</button>
+          <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" onclick="setOrderFilter('delivered')">Delivered</button>
+        </div>
+      </div>
+
+      <div class="orders-actions-right">
+        <button class="btn btn-outline" onclick="exportOrdersToCSV()" title="Download Orders Spreadsheet">
+          📥 Export CSV
+        </button>
+        <button class="btn btn-primary" onclick="openNewOrderModal()">
+          + Record New Order
+        </button>
+      </div>
+    </div>
+
+    <!-- Orders Table / List -->
+    <div class="orders-table-wrapper">
+      ${filtered.length === 0 ? `
+        <div class="orders-empty-state">
+          <div class="orders-empty-icon">👜</div>
+          <h3>No Orders Found</h3>
+          <p>No orders match your active filter or search criteria. Click below to log a new order received from WhatsApp, Instagram, or direct inquiry.</p>
+          <button class="btn btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
+        </div>
+      ` : `
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Handcrafted Items</th>
+              <th>Total (₹)</th>
+              <th>Order Status</th>
+              <th>Shipping &amp; Tracking</th>
+              <th style="text-align: right;">Customer Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(order => renderOrderRow(order)).join('')}
+          </tbody>
+        </table>
+      `}
+    </div>
+  `;
+}
+
+// Render Individual Order Row
+function renderOrderRow(order) {
+  const statusLabels = {
+    pending: 'Pending Crafting',
+    ready: 'Ready to Ship',
+    shipped: 'Shipped',
+    delivered: 'Delivered',
+    cancelled: 'Cancelled'
+  };
+
+  const statusClass = `status-${order.status || 'pending'}`;
+  const firstItem = (order.items && order.items.length > 0) ? order.items[0] : null;
+  const itemCount = order.items ? order.items.length : 1;
+
+  return `
+    <tr>
+      <!-- Order ID & Source -->
+      <td>
+        <div class="order-id-cell">
+          <span>${order.id}</span>
+          <span class="order-source-tag">
+            ${order.source === 'WhatsApp' ? '💬 WhatsApp' : (order.source === 'Instagram DM' ? '📸 Instagram' : '🛍️ Store')}
+          </span>
+        </div>
+      </td>
+
+      <!-- Order Date -->
+      <td style="white-space: nowrap; font-size: 0.82rem; color: var(--admin-text-muted);">
+        ${order.date || 'Today'}
+      </td>
+
+      <!-- Customer Details -->
+      <td>
+        <div class="order-customer-cell">
+          <span class="order-customer-name">${escapeHtml(order.customerName || 'Customer')}</span>
+          <span class="order-customer-sub">📞 ${order.customerPhone || 'No Phone'}</span>
+          <span class="order-customer-sub">📍 ${order.city || ''} ${order.state ? ', ' + order.state : ''}</span>
+        </div>
+      </td>
+
+      <!-- Bag Item Details -->
+      <td>
+        <div class="order-items-cell">
+          <img src="${firstItem && firstItem.image ? resolveCdnUrl(firstItem.image) : 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="Bag" class="order-item-thumb">
+          <div class="order-item-desc">
+            <span class="order-item-title">${escapeHtml(firstItem ? firstItem.name : 'Handbag')}</span>
+            <span class="order-item-tier">
+              ${firstItem && firstItem.edition ? firstItem.edition + ' Edition • ' : ''}Qty: ${firstItem ? firstItem.qty : 1}
+              ${itemCount > 1 ? ` (+${itemCount - 1} more)` : ''}
+            </span>
+          </div>
+        </div>
+      </td>
+
+      <!-- Amount -->
+      <td style="font-weight: 700; white-space: nowrap;">
+        ₹${Number(order.totalAmount || 0).toLocaleString('en-IN')}
+        <div style="font-size: 0.72rem; color: ${order.paymentStatus === 'Paid' ? '#16A34A' : '#D97706'}; font-weight: 600;">
+          ${order.paymentStatus || 'Pending'}
+        </div>
+      </td>
+
+      <!-- Status Badge -->
+      <td>
+        <span class="status-badge ${statusClass}">
+          ${statusLabels[order.status] || order.status}
+        </span>
+      </td>
+
+      <!-- Courier Tracking -->
+      <td>
+        <div class="order-tracking-cell">
+          ${order.trackingNumber ? `
+            <span class="order-courier-name">🚚 ${order.courier || 'Courier'}</span>
+            <a href="${order.trackingUrl || '#'}" target="_blank" rel="noopener" class="order-awb-number" title="Click to track on courier website">
+              ${order.trackingNumber} ↗
+            </a>
+            ${order.shippingDate ? `<span style="font-size: 0.7rem; color: var(--admin-text-muted);">Shipped: ${order.shippingDate}</span>` : ''}
+          ` : `
+            <span class="order-no-tracking">Not dispatched yet</span>
+            <button class="btn-order-action btn-action-ship" style="margin-top: 0.25rem;" onclick="openShippingModal('${order.id}')">
+              📦 Dispatch &amp; Add Tracking
+            </button>
+          `}
+        </div>
+      </td>
+
+      <!-- Actions -->
+      <td style="text-align: right; white-space: nowrap;">
+        <div class="order-actions-cell" style="justify-content: flex-end;">
+          <!-- WhatsApp Dispatch Update Button (HIGHLIGHTED) -->
+          <button class="btn-order-action btn-action-whatsapp" onclick="sendCustomerShippingWhatsApp('${order.id}')" title="Send WhatsApp Tracking Update to Customer">
+            💬 WhatsApp Update
+          </button>
+
+          <!-- Email Dispatch Button -->
+          <button class="btn-order-action" onclick="sendCustomerShippingEmail('${order.id}')" title="Send Email Tracking Update">
+            ✉️
+          </button>
+
+          <!-- Edit Order -->
+          <button class="btn-order-action" onclick="openEditOrderModal('${order.id}')" title="Edit Full Order Details">
+            ✏️
+          </button>
+
+          <!-- Delete Order -->
+          <button class="btn-order-action" style="color: #DC2626;" onclick="deleteOrder('${order.id}')" title="Delete Order">
+            🗑️
+          </button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+// --------------------------------------------------------------------------
+// Quick Shipping / Dispatch Modal
+// --------------------------------------------------------------------------
+function openShippingModal(orderId) {
+  const order = window.AdminState.ordersList.find(o => o.id === orderId);
+  if (!order) return;
+
+  const today = new Date().toISOString().split('T')[0];
+
+  const html = `
+    <div class="admin-modal-backdrop" id="shippingModalBackdrop" onclick="closeShippingModal()"></div>
+    <div class="admin-modal" id="shippingModal" style="max-width: 500px; display: block;">
+      <div class="admin-modal-header">
+        <h3>📦 Dispatch Order ${order.id}</h3>
+        <button class="admin-modal-close" onclick="closeShippingModal()">&times;</button>
+      </div>
+
+      <div class="admin-modal-body">
+        <p style="font-size: 0.85rem; color: var(--admin-text-muted); margin-bottom: 1rem;">
+          Enter courier tracking details for <strong>${escapeHtml(order.customerName)}</strong>. Once saved, you can immediately send the tracking link to the customer via WhatsApp or Email.
+        </p>
+
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label>Courier / Delivery Partner</label>
+          <select id="shipModalCourier" class="form-control" onchange="autoFillTrackingUrl('${order.id}')">
+            <option value="Delhivery" ${order.courier === 'Delhivery' ? 'selected' : ''}>Delhivery Express</option>
+            <option value="Blue Dart" ${order.courier === 'Blue Dart' ? 'selected' : ''}>Blue Dart Express</option>
+            <option value="DTDC" ${order.courier === 'DTDC' ? 'selected' : ''}>DTDC Courier</option>
+            <option value="India Post" ${order.courier === 'India Post' ? 'selected' : ''}>India Post (Speed Post)</option>
+            <option value="Shiprocket" ${order.courier === 'Shiprocket' ? 'selected' : ''}>Shiprocket</option>
+            <option value="DHL Express" ${order.courier === 'DHL Express' ? 'selected' : ''}>DHL Express International</option>
+            <option value="FedEx" ${order.courier === 'FedEx' ? 'selected' : ''}>FedEx</option>
+            <option value="Other" ${!['Delhivery','Blue Dart','DTDC','India Post','Shiprocket','DHL Express','FedEx'].includes(order.courier) && order.courier ? 'selected' : ''}>Other Courier</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label>Tracking Number / AWB</label>
+          <input type="text" id="shipModalAwb" class="form-control" placeholder="e.g. BD982736410IN" value="${order.trackingNumber || ''}" oninput="autoFillTrackingUrl('${order.id}')">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label>Tracking Web Link</label>
+          <input type="url" id="shipModalUrl" class="form-control" placeholder="https://..." value="${order.trackingUrl || ''}">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0.85rem;">
+          <label>Shipping Date</label>
+          <input type="date" id="shipModalDate" class="form-control" value="${order.shippingDate || today}">
+        </div>
+      </div>
+
+      <div class="admin-modal-footer">
+        <button class="btn btn-outline" onclick="closeShippingModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveShippingModal('${order.id}')">
+          ✓ Save &amp; Mark as Shipped
+        </button>
+      </div>
+    </div>
+  `;
+
+  let existing = document.getElementById('shippingModalContainer');
+  if (!existing) {
+    existing = document.createElement('div');
+    existing.id = 'shippingModalContainer';
+    document.body.appendChild(existing);
+  }
+  existing.innerHTML = html;
+}
+
+function autoFillTrackingUrl() {
+  const courier = document.getElementById('shipModalCourier')?.value;
+  const awb = document.getElementById('shipModalAwb')?.value.trim();
+  const urlInput = document.getElementById('shipModalUrl');
+  if (courier && awb && COURIER_TRACKING_URLS[courier] && urlInput) {
+    urlInput.value = COURIER_TRACKING_URLS[courier](awb);
+  }
+}
+
+function closeShippingModal() {
+  const container = document.getElementById('shippingModalContainer');
+  if (container) container.innerHTML = '';
+}
+
+function saveShippingModal(orderId) {
+  const order = window.AdminState.ordersList.find(o => o.id === orderId);
+  if (!order) return;
+
+  const courier = document.getElementById('shipModalCourier')?.value.trim();
+  const awb = document.getElementById('shipModalAwb')?.value.trim();
+  const url = document.getElementById('shipModalUrl')?.value.trim();
+  const date = document.getElementById('shipModalDate')?.value;
+
+  order.courier = courier || 'Courier';
+  order.trackingNumber = awb || '';
+  order.trackingUrl = url || (awb && COURIER_TRACKING_URLS[courier] ? COURIER_TRACKING_URLS[courier](awb) : '');
+  order.shippingDate = date || new Date().toISOString().split('T')[0];
+  order.status = 'shipped';
+
+  closeShippingModal();
+  saveOrdersData();
+  renderOrdersTab();
+
+  if (typeof showToast === 'function') {
+    showToast(`✓ Order ${order.id} marked as Shipped! Click 'WhatsApp Update' to notify customer.`);
+  }
+}
+
+// --------------------------------------------------------------------------
+// Customer Notification Triggers (WhatsApp & Email)
+// --------------------------------------------------------------------------
+function sendCustomerShippingWhatsApp(orderId) {
+  const order = window.AdminState.ordersList.find(o => o.id === orderId);
+  if (!order) return;
+
+  const itemName = (order.items && order.items.length > 0) ? order.items[0].name : 'Handcrafted Bag';
+  const itemEdition = (order.items && order.items.length > 0 && order.items[0].edition) ? ` (${order.items[0].edition} Edition)` : '';
+  const trackingMsg = order.trackingNumber 
+    ? `🚚 Courier: ${order.courier || 'Express Courier'}\n🔖 Tracking / AWB: ${order.trackingNumber}\n📍 Track Live: ${order.trackingUrl || 'Contact us for live tracking'}`
+    : `📦 Your order has been dispatched from our studio and will reach you shortly!`;
+
+  const text = `Namaste ${order.customerName || 'there'}! 👜✨
+
+Delighted to share that your handcrafted SambalKe order has been dispatched from our studio in Odisha!
+
+📦 *Order ID:* ${order.id}
+🛍️ *Item:* ${itemName}${itemEdition}
+${trackingMsg}
+
+Your bag was carefully woven on traditional wooden pit looms by master artisans and packed with love. We hope you cherish carrying it! ❤️
+
+Warm regards,
+*Studio Team | SambalKe*
+https://www.sambalke.com`;
+
+  // Sanitize phone number (strip spaces, symbols, ensure 91 for India if 10 digits)
+  let phone = (order.customerPhone || '').replace(/\D/g, '');
+  if (phone.length === 10) phone = '91' + phone;
+
+  if (!phone) {
+    alert("Please add a phone number for this customer first by clicking Edit ✏️.");
+    return;
+  }
+
+  const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  window.open(waUrl, '_blank');
+}
+
+function sendCustomerShippingEmail(orderId) {
+  const order = window.AdminState.ordersList.find(o => o.id === orderId);
+  if (!order) return;
+
+  if (!order.customerEmail) {
+    alert("Please add an email address for this customer first by clicking Edit ✏️.");
+    return;
+  }
+
+  const itemName = (order.items && order.items.length > 0) ? order.items[0].name : 'Handcrafted Bag';
+  const subject = `Your SambalKe Order #${order.id} Has Shipped! 👜`;
+  const body = `Namaste ${order.customerName || 'Valued Customer'},\n\nDelighted to share that your handcrafted SambalKe bag has shipped from our studio in Odisha!\n\nOrder ID: ${order.id}\nItem: ${itemName}\nCourier: ${order.courier || 'Express Courier'}\nTracking / AWB: ${order.trackingNumber || 'Available shortly'}\nTrack Online: ${order.trackingUrl || 'https://www.sambalke.com'}\n\nYour bag was carefully woven on traditional wooden pit looms and packaged with love. We hope it brings you immense joy!\n\nWarm regards,\nStudio Team | SambalKe\nhttps://www.sambalke.com\ninfo@sambalke.com`;
+
+  window.location.href = `mailto:${order.customerEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+// --------------------------------------------------------------------------
+// Full Order Create / Edit Modal
+// --------------------------------------------------------------------------
+function openNewOrderModal() {
+  openOrderFormModal(null);
+}
+
+function openEditOrderModal(orderId) {
+  const order = window.AdminState.ordersList.find(o => o.id === orderId);
+  if (order) openOrderFormModal(order);
+}
+
+function openOrderFormModal(existingOrder) {
+  const isEdit = !!existingOrder;
+  const nextId = isEdit ? existingOrder.id : `SBK-${1000 + (window.AdminState.ordersList.length + 1)}`;
+  const today = isEdit ? (existingOrder.date || '') : new Date().toISOString().split('T')[0];
+
+  const bagPrints = window.AdminState.printsList || [];
+  const otherItems = window.AdminState.otherProductsList || [];
+  const allBags = [...bagPrints, ...otherItems];
+
+  const activeFirstItem = isEdit && existingOrder.items && existingOrder.items[0] ? existingOrder.items[0] : null;
+
+  const html = `
+    <div class="admin-modal-backdrop" id="orderEditModalBackdrop" onclick="closeOrderEditModal()"></div>
+    <div class="admin-modal" id="orderEditModal" style="max-width: 780px; display: block; max-height: 90vh; overflow-y: auto;">
+      <div class="admin-modal-header">
+        <h3>${isEdit ? `✏️ Edit Order ${existingOrder.id}` : '🛍️ Record New Customer Order'}</h3>
+        <button class="admin-modal-close" onclick="closeOrderEditModal()">&times;</button>
+      </div>
+
+      <div class="admin-modal-body">
+        <form id="orderRecordForm" onsubmit="handleOrderFormSubmit(event, '${isEdit ? existingOrder.id : ''}')">
+          <div class="order-form-grid">
+
+            <!-- 1. ORDER & SOURCE INFO -->
+            <div class="order-form-section-title">1. Order Identity &amp; Channel</div>
+
+            <div class="form-group">
+              <label>Order ID</label>
+              <input type="text" id="formOrderId" class="form-control" value="${nextId}" required>
+            </div>
+
+            <div class="form-group">
+              <label>Order Date</label>
+              <input type="date" id="formOrderDate" class="form-control" value="${today}" required>
+            </div>
+
+            <div class="form-group">
+              <label>Order Source Channel</label>
+              <select id="formOrderSource" class="form-control">
+                <option value="WhatsApp" ${isEdit && existingOrder.source === 'WhatsApp' ? 'selected' : ''}>💬 WhatsApp Concierge</option>
+                <option value="Instagram DM" ${isEdit && existingOrder.source === 'Instagram DM' ? 'selected' : ''}>📸 Instagram DM</option>
+                <option value="Website" ${isEdit && existingOrder.source === 'Website' ? 'selected' : ''}>🛍️ Website Direct</option>
+                <option value="Phone Call" ${isEdit && existingOrder.source === 'Phone Call' ? 'selected' : ''}>📞 Direct Call</option>
+                <option value="Bespoke Studio" ${isEdit && existingOrder.source === 'Bespoke Studio' ? 'selected' : ''}>✂️ Bespoke Custom</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Current Status</label>
+              <select id="formOrderStatus" class="form-control">
+                <option value="pending" ${isEdit && existingOrder.status === 'pending' ? 'selected' : ''}>⏳ Pending Crafting</option>
+                <option value="ready" ${isEdit && existingOrder.status === 'ready' ? 'selected' : ''}>✨ Ready to Ship</option>
+                <option value="shipped" ${isEdit && existingOrder.status === 'shipped' ? 'selected' : ''}>🚚 Shipped</option>
+                <option value="delivered" ${isEdit && existingOrder.status === 'delivered' ? 'selected' : ''}>✓ Delivered</option>
+                <option value="cancelled" ${isEdit && existingOrder.status === 'cancelled' ? 'selected' : ''}>✕ Cancelled</option>
+              </select>
+            </div>
+
+            <!-- 2. CUSTOMER INFORMATION -->
+            <div class="order-form-section-title">2. Customer Details &amp; Shipping Address</div>
+
+            <div class="form-group">
+              <label>Customer Full Name *</label>
+              <input type="text" id="formCustomerName" class="form-control" placeholder="e.g. Aarushi Sengupta" value="${isEdit ? escapeHtml(existingOrder.customerName || '') : ''}" required>
+            </div>
+
+            <div class="form-group">
+              <label>Phone / WhatsApp Number *</label>
+              <input type="text" id="formCustomerPhone" class="form-control" placeholder="+91 98301 22345" value="${isEdit ? escapeHtml(existingOrder.customerPhone || '') : ''}" required>
+            </div>
+
+            <div class="form-group">
+              <label>Customer Email</label>
+              <input type="email" id="formCustomerEmail" class="form-control" placeholder="aarushi@gmail.com" value="${isEdit ? escapeHtml(existingOrder.customerEmail || '') : ''}">
+            </div>
+
+            <div class="form-group">
+              <label>City &amp; State</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                <input type="text" id="formCity" class="form-control" placeholder="City" value="${isEdit ? escapeHtml(existingOrder.city || '') : ''}">
+                <input type="text" id="formState" class="form-control" placeholder="State" value="${isEdit ? escapeHtml(existingOrder.state || '') : ''}">
+              </div>
+            </div>
+
+            <div class="form-group order-form-full">
+              <label>Full Delivery Street Address</label>
+              <textarea id="formAddress" class="form-control" rows="2" placeholder="House / Flat #, Street, Locality...">${isEdit ? escapeHtml(existingOrder.address || '') : ''}</textarea>
+            </div>
+
+            <div class="form-group">
+              <label>PIN / Postal Code</label>
+              <input type="text" id="formPincode" class="form-control" placeholder="e.g. 700029" value="${isEdit ? escapeHtml(existingOrder.pincode || '') : ''}">
+            </div>
+
+            <!-- 3. ORDERED BAG & EDITION -->
+            <div class="order-form-section-title">3. Handbag Selection &amp; Pricing</div>
+
+            <div class="form-group order-form-full">
+              <label>Select Handcrafted Bag</label>
+              <select id="formItemSelect" class="form-control" onchange="handleBagSelectChange(this)">
+                <option value="">-- Choose from Studio Catalogue or Custom --</option>
+                ${allBags.map(b => `
+                  <option value="${b.id}" data-name="${b.name}" data-tier="${b.tier || 'luxe'}" data-price="${b.price || 2990}" data-image="${b.image || ''}" ${activeFirstItem && activeFirstItem.name === b.name ? 'selected' : ''}>
+                    ${b.name} (${b.tier ? b.tier.toUpperCase() : 'HANDLOOM'}) — ₹${b.price || 2990}
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Bag Print Name</label>
+              <input type="text" id="formItemName" class="form-control" placeholder="e.g. Crimson Passapalli Crescent" value="${activeFirstItem ? escapeHtml(activeFirstItem.name) : ''}" required>
+            </div>
+
+            <div class="form-group">
+              <label>Edition Tier</label>
+              <select id="formItemEdition" class="form-control">
+                <option value="Luxe" ${activeFirstItem && activeFirstItem.edition === 'Luxe' ? 'selected' : ''}>✨ Luxe Edition</option>
+                <option value="Premium" ${activeFirstItem && activeFirstItem.edition === 'Premium' ? 'selected' : ''}>🌿 Premium Edition</option>
+                <option value="Bespoke" ${activeFirstItem && activeFirstItem.edition === 'Bespoke' ? 'selected' : ''}>✂️ Bespoke Heritage</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Total Price (₹)</label>
+              <input type="number" id="formTotalPrice" class="form-control" placeholder="2990" value="${isEdit ? (existingOrder.totalAmount || 2990) : 2990}" required>
+            </div>
+
+            <div class="form-group">
+              <label>Payment Method &amp; Status</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                <select id="formPaymentMethod" class="form-control">
+                  <option value="UPI" ${isEdit && existingOrder.paymentMethod === 'UPI' ? 'selected' : ''}>UPI (GPay/PhonePe)</option>
+                  <option value="Bank Transfer" ${isEdit && existingOrder.paymentMethod === 'Bank Transfer' ? 'selected' : ''}>Bank Transfer (NEFT)</option>
+                  <option value="Card" ${isEdit && existingOrder.paymentMethod === 'Card' ? 'selected' : ''}>Credit/Debit Card</option>
+                  <option value="COD" ${isEdit && existingOrder.paymentMethod === 'COD' ? 'selected' : ''}>Cash on Delivery</option>
+                </select>
+                <select id="formPaymentStatus" class="form-control">
+                  <option value="Paid" ${isEdit && existingOrder.paymentStatus === 'Paid' ? 'selected' : ''}>✓ Paid</option>
+                  <option value="Pending" ${isEdit && existingOrder.paymentStatus === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4. SHIPPING & TRACKING -->
+            <div class="order-form-section-title">4. Shipping, Courier &amp; Tracking (Optional)</div>
+
+            <div class="form-group">
+              <label>Courier Partner</label>
+              <select id="formCourier" class="form-control" onchange="autoFillFormTrackingUrl()">
+                <option value="">-- Not Assigned Yet --</option>
+                <option value="Delhivery" ${isEdit && existingOrder.courier === 'Delhivery' ? 'selected' : ''}>Delhivery Express</option>
+                <option value="Blue Dart" ${isEdit && existingOrder.courier === 'Blue Dart' ? 'selected' : ''}>Blue Dart Express</option>
+                <option value="DTDC" ${isEdit && existingOrder.courier === 'DTDC' ? 'selected' : ''}>DTDC Courier</option>
+                <option value="India Post" ${isEdit && existingOrder.courier === 'India Post' ? 'selected' : ''}>India Post (Speed Post)</option>
+                <option value="Shiprocket" ${isEdit && existingOrder.courier === 'Shiprocket' ? 'selected' : ''}>Shiprocket</option>
+                <option value="DHL Express" ${isEdit && existingOrder.courier === 'DHL Express' ? 'selected' : ''}>DHL Express International</option>
+                <option value="FedEx" ${isEdit && existingOrder.courier === 'FedEx' ? 'selected' : ''}>FedEx</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Tracking / AWB #</label>
+              <input type="text" id="formTrackingNumber" class="form-control" placeholder="e.g. BD982736410IN" value="${isEdit ? escapeHtml(existingOrder.trackingNumber || '') : ''}" oninput="autoFillFormTrackingUrl()">
+            </div>
+
+            <div class="form-group order-form-full">
+              <label>Live Tracking Web Link</label>
+              <input type="url" id="formTrackingUrl" class="form-control" placeholder="https://..." value="${isEdit ? escapeHtml(existingOrder.trackingUrl || '') : ''}">
+            </div>
+
+            <div class="form-group">
+              <label>Dispatch / Shipping Date</label>
+              <input type="date" id="formShippingDate" class="form-control" value="${isEdit ? (existingOrder.shippingDate || '') : ''}">
+            </div>
+
+            <!-- 5. GIFT MESSAGE & NOTES -->
+            <div class="order-form-section-title">5. Notes &amp; Artisan Gift Card</div>
+
+            <div class="form-group order-form-full">
+              <label>Personalized Gift Message (to be hand-written on card)</label>
+              <textarea id="formGiftMessage" class="form-control" rows="2" placeholder="Dear Maa, Happy Birthday...">${isEdit ? escapeHtml(existingOrder.giftMessage || '') : ''}</textarea>
+            </div>
+
+            <div class="form-group order-form-full">
+              <label>Internal Studio Notes (Private)</label>
+              <input type="text" id="formNotes" class="form-control" placeholder="Weaver: Arjun Meher, Crimson batch #4" value="${isEdit ? escapeHtml(existingOrder.notes || '') : ''}">
+            </div>
+
+          </div>
+
+          <div class="admin-modal-footer" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--admin-border);">
+            <button type="button" class="btn btn-outline" onclick="closeOrderEditModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">
+              ✓ ${isEdit ? 'Save Changes' : 'Create Order'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  let existing = document.getElementById('orderEditModalContainer');
+  if (!existing) {
+    existing = document.createElement('div');
+    existing.id = 'orderEditModalContainer';
+    document.body.appendChild(existing);
+  }
+  existing.innerHTML = html;
+}
+
+function handleBagSelectChange(select) {
+  const opt = select.options[select.selectedIndex];
+  if (!opt || !opt.value) return;
+
+  const name = opt.getAttribute('data-name');
+  const tier = opt.getAttribute('data-tier');
+  const price = opt.getAttribute('data-price');
+
+  if (name) document.getElementById('formItemName').value = name;
+  if (tier) document.getElementById('formItemEdition').value = tier.toLowerCase() === 'premium' ? 'Premium' : 'Luxe';
+  if (price) document.getElementById('formTotalPrice').value = price;
+}
+
+function autoFillFormTrackingUrl() {
+  const courier = document.getElementById('formCourier')?.value;
+  const awb = document.getElementById('formTrackingNumber')?.value.trim();
+  const urlInput = document.getElementById('formTrackingUrl');
+  if (courier && awb && COURIER_TRACKING_URLS[courier] && urlInput && !urlInput.value) {
+    urlInput.value = COURIER_TRACKING_URLS[courier](awb);
+  }
+}
+
+function closeOrderEditModal() {
+  const container = document.getElementById('orderEditModalContainer');
+  if (container) container.innerHTML = '';
+}
+
+function handleOrderFormSubmit(e, existingId) {
+  e.preventDefault();
+
+  const id = document.getElementById('formOrderId').value.trim() || `SBK-${Date.now().toString().slice(-4)}`;
+  const date = document.getElementById('formOrderDate').value;
+  const source = document.getElementById('formOrderSource').value;
+  const status = document.getElementById('formOrderStatus').value;
+
+  const customerName = document.getElementById('formCustomerName').value.trim();
+  const customerPhone = document.getElementById('formCustomerPhone').value.trim();
+  const customerEmail = document.getElementById('formCustomerEmail').value.trim();
+  const city = document.getElementById('formCity').value.trim();
+  const state = document.getElementById('formState').value.trim();
+  const address = document.getElementById('formAddress').value.trim();
+  const pincode = document.getElementById('formPincode').value.trim();
+
+  const itemName = document.getElementById('formItemName').value.trim();
+  const itemEdition = document.getElementById('formItemEdition').value;
+  const totalPrice = Number(document.getElementById('formTotalPrice').value) || 2990;
+  const paymentMethod = document.getElementById('formPaymentMethod').value;
+  const paymentStatus = document.getElementById('formPaymentStatus').value;
+
+  const courier = document.getElementById('formCourier').value;
+  const trackingNumber = document.getElementById('formTrackingNumber').value.trim();
+  const trackingUrl = document.getElementById('formTrackingUrl').value.trim();
+  const shippingDate = document.getElementById('formShippingDate').value;
+
+  const giftMessage = document.getElementById('formGiftMessage').value.trim();
+  const notes = document.getElementById('formNotes').value.trim();
+
+  // Find image from prints list if available
+  const bagMatch = (window.AdminState.printsList || []).find(p => p.name.toLowerCase() === itemName.toLowerCase())
+                || (window.AdminState.otherProductsList || []).find(p => p.name.toLowerCase() === itemName.toLowerCase());
+  const itemImage = bagMatch ? bagMatch.image : 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
+
+  const orderData = {
+    id,
+    date,
+    source,
+    status,
+    customerName,
+    customerPhone,
+    customerEmail,
+    city,
+    state,
+    address,
+    pincode,
+    items: [
+      {
+        id: bagMatch ? bagMatch.id : 'custom-bag',
+        name: itemName,
+        edition: itemEdition,
+        price: totalPrice,
+        qty: 1,
+        image: itemImage
+      }
+    ],
+    totalAmount: totalPrice,
+    paymentMethod,
+    paymentStatus,
+    courier,
+    trackingNumber,
+    trackingUrl,
+    shippingDate,
+    giftMessage,
+    notes
+  };
+
+  if (existingId) {
+    const idx = window.AdminState.ordersList.findIndex(o => o.id === existingId);
+    if (idx !== -1) {
+      window.AdminState.ordersList[idx] = orderData;
+    }
+  } else {
+    // Add to front of list
+    window.AdminState.ordersList.unshift(orderData);
+  }
+
+  closeOrderEditModal();
+  saveOrdersData();
+  renderOrdersTab();
+
+  if (typeof showToast === 'function') {
+    showToast(`✓ Order ${id} saved successfully!`);
+  }
+}
+
+// Delete Order
+function deleteOrder(orderId) {
+  if (!confirm(`Are you sure you want to delete order ${orderId}? This cannot be undone.`)) return;
+
+  window.AdminState.ordersList = window.AdminState.ordersList.filter(o => o.id !== orderId);
+  saveOrdersData();
+  renderOrdersTab();
+
+  if (typeof showToast === 'function') {
+    showToast(`✓ Order ${orderId} removed`);
+  }
+}
+
+// Export Orders to CSV
+function exportOrdersToCSV() {
+  const orders = window.AdminState.ordersList || [];
+  if (orders.length === 0) {
+    alert("No orders to export.");
+    return;
+  }
+
+  const headers = [
+    "Order ID", "Date", "Status", "Source", "Customer Name", "Phone", "Email",
+    "Address", "City", "State", "PIN Code", "Item Name", "Edition", "Total Amount (INR)",
+    "Payment Method", "Payment Status", "Courier", "Tracking Number", "Tracking URL",
+    "Shipping Date", "Gift Message", "Notes"
+  ];
+
+  const rows = orders.map(o => {
+    const item = (o.items && o.items[0]) ? o.items[0] : {};
+    return [
+      `"${o.id}"`,
+      `"${o.date || ''}"`,
+      `"${o.status || ''}"`,
+      `"${o.source || ''}"`,
+      `"${(o.customerName || '').replace(/"/g, '""')}"`,
+      `"${(o.customerPhone || '').replace(/"/g, '""')}"`,
+      `"${(o.customerEmail || '').replace(/"/g, '""')}"`,
+      `"${(o.address || '').replace(/"/g, '""')}"`,
+      `"${(o.city || '').replace(/"/g, '""')}"`,
+      `"${(o.state || '').replace(/"/g, '""')}"`,
+      `"${(o.pincode || '').replace(/"/g, '""')}"`,
+      `"${(item.name || '').replace(/"/g, '""')}"`,
+      `"${item.edition || ''}"`,
+      o.totalAmount || 0,
+      `"${o.paymentMethod || ''}"`,
+      `"${o.paymentStatus || ''}"`,
+      `"${o.courier || ''}"`,
+      `"${o.trackingNumber || ''}"`,
+      `"${o.trackingUrl || ''}"`,
+      `"${o.shippingDate || ''}"`,
+      `"${(o.giftMessage || '').replace(/"/g, '""')}"`,
+      `"${(o.notes || '').replace(/"/g, '""')}"`
+    ].join(',');
+  });
+
+  const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", `sambalke-orders-${new Date().toISOString().split('T')[0]}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}

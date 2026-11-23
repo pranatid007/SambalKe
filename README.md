@@ -175,6 +175,15 @@ Uploads base64-encoded image payloads from the admin media picker into Vercel Bl
 
 ---
 
+### 5. `/api/orders` (GET & POST)
+Protected serverless order management endpoint storing customer orders, payments, and courier dispatch data in Neon Postgres.
+
+* **Security:** Secured with `x-admin-key` or `Authorization: Bearer <ADMIN_PASSWORD>`. (Customer PII is strictly protected from public access).
+* **GET:** Fetches all studio orders from `catalogue` table under key `orders`.
+* **POST / PUT:** Atomic upsert of full order array `{ orders: [...] }` with customer names, delivery addresses, courier tracking numbers, and fulfillment status.
+
+---
+
 ## ✉️ Business Email Infrastructure (`info@sambalke.com`)
 
 SambalKe operates a zero-cost, enterprise-grade business email architecture combining **Cloudflare Email Routing** (instant inbound forwarding) and **Brevo SMTP Relay** (outbound cryptographic sending from personal Gmail).
@@ -281,6 +290,7 @@ sambalke/
 │   │   ├── reels.css            # Reels video grid and upload card styles
 │   │   ├── content.css          # Artisans, craft timeline, and FAQ styles
 │   │   ├── media.css            # Vercel Blob Universal Media Library styles
+│   │   ├── orders.css           # Order management table, metrics, and shipping modal styles
 │   │   └── settings.css         # Security, credentials, and deployment settings
 │   └── js/                      # Modular Admin JavaScript modules
 │       ├── state.js             # Global AdminState object and default settings
@@ -293,10 +303,12 @@ sambalke/
 │       ├── tab-reels.js         # Instagram Reels catalog & video player preview
 │       ├── tab-content.js       # Artisan profiles, craft steps, care FAQs, contact channels
 │       ├── tab-media.js         # Blob CDN media library browser, copy link, and deletion
+│       ├── tab-orders.js        # Order fulfillment, courier tracking, and WhatsApp dispatch
 │       ├── tab-settings.js      # Password change and credentials management
 │       └── main.js              # CMS bootstrap, event listeners, and startup lifecycle
 ├── api/                         # Vercel Serverless Function Edge Endpoints
 │   ├── products.js              # Read/Write handler for Neon Postgres catalogue table
+│   ├── orders.js                # Protected order management & tracking endpoint
 │   ├── upload.js                # Serverless image uploader to Vercel Blob
 │   └── media.js                 # Media listing & deletion endpoint
 ├── scripts/                     # Operational & Migration Utilities

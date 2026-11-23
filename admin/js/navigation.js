@@ -3,6 +3,10 @@
  */
 
 const TAB_CONFIG = {
+  orders: {
+    title: 'Order Management & Shipping',
+    breadcrumb: 'Fulfillment / Customer Orders & Courier Tracking'
+  },
   products: {
     title: 'Products & Catalogue',
     breadcrumb: 'Catalogue / Handbags & Weaves'
@@ -80,7 +84,9 @@ function switchAdminTab(tabId) {
   closeMobileSidebar();
 
   // 6. Tab-specific initializations
-  if (tabId === 'products') {
+  if (tabId === 'orders') {
+    if (typeof renderOrdersTab === 'function') renderOrdersTab();
+  } else if (tabId === 'products') {
     if (typeof updateMetrics === 'function') updateMetrics();
   } else if (tabId === 'categories') {
     if (typeof renderCategoriesTab === 'function') renderCategoriesTab();

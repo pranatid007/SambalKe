@@ -160,6 +160,46 @@ Before building a single line of code, every founder faces fundamental questions
 
 ---
 
+### Milestone 3B — Order Management & Customer Shipping Dispatch
+
+**Goal:** An integrated studio order management dashboard to log customer orders, track fulfillment parameters, and notify customers with courier tracking via WhatsApp and Email in one click.
+
+> **Antigravity Functional Prompt 3B:**
+> ```text
+> Add an Order Management & Customer Shipping Dispatch tab inside the Studio Manager (admin.html):
+> 
+> 1. Order Logging & Parameter Tracking:
+> - Allow the studio team to log new orders received via WhatsApp, Instagram DM, Phone Call, or Website.
+> - Track all essential order parameters:
+>   a) Order Identity: Auto-generated Order ID (e.g. SBK-1001), order date, order source, and lifecycle status (Pending Crafting, Ready to Ship, Shipped, Delivered, Cancelled).
+>   b) Customer Information: Full Name, Phone / WhatsApp number, Email, complete street delivery address, City, State, and PIN code.
+>   c) Item Details: Bag selection dropdown (automatically filling edition tier and price from our catalog), quantity, and total amount.
+>   d) Payment Details: Payment method (UPI, Bank Transfer, Card, COD) and payment status (Paid / Pending).
+>   e) Artisan Gift Note: Text area for personalized messages to be hand-written on artisan cards.
+>   f) Studio Notes: Private internal notes (weaver name, specific fabric batch).
+> 
+> 2. Courier Tracking & Fulfillment:
+> - Courier Partner dropdown (Delhivery Express, Blue Dart, DTDC, India Post Speed Post, Shiprocket, DHL Express, FedEx).
+> - Tracking Number / AWB input that automatically constructs the live tracking web link.
+> - Shipping / Dispatch date recording.
+> 
+> 3. Instant Customer Shipping Notification Buttons:
+> - Add a prominent '💬 WhatsApp Update' button on every shipped order.
+> - Clicking this button must open WhatsApp directly with the customer's phone number with a beautifully formatted, polite dispatch notification containing the Order ID, bag name, courier name, tracking number, and live tracking link.
+> - Also provide an Email notification button and a 1-click tracking details copy button.
+> 
+> 4. Dashboard Views & Bookkeeping:
+> - Top metrics summary row: Total Orders, Pending Crafting, Shipped in Transit, and Total Studio Revenue.
+> - Real-time search across customer names, phone numbers, order numbers, and tracking AWBs.
+> - Filter pills: All, Pending, Ready, Shipped, Delivered.
+> - One-click 'Export CSV' button to download an Excel-compatible spreadsheet of all orders for bookkeeping and courier partner pickup sheets.
+> 
+> 5. Secure Cloud Persistence:
+> - Store orders securely in Neon Postgres with admin authentication, ensuring customer personal details (addresses, phone numbers) are never exposed to public storefront visitors.
+> ```
+
+---
+
 ### Milestone 4 — Real-Time Cloud Synchronization & 100% Uptime
 
 **Goal:** Ensuring the storefront and studio manager stay in sync globally with zero maintenance and unbreakable reliability.
@@ -303,6 +343,7 @@ Before building a single line of code, every founder faces fundamental questions
 | **01** | Brand Vision & Styling | Luxury terracotta/gold theme, fluid typography, sticky header | High-fashion editorial look; sub-second mobile page loads |
 | **02** | Interactive Studio | Travertine plinth canvas, Ikat swatch matrix, WhatsApp cart | Tactile bag exploration, custom gift cards, WhatsApp orders |
 | **03** | Visual Studio Manager | 13-section visual page builder, bulk pricing editor | Founder can run the website without developers or coding |
+| **03B** | Order Fulfillment & Tracking | Customer order logging, courier tracking, 1-click WhatsApp dispatch | Complete studio order tracking and customer updates |
 | **04** | Real-Time Sync & Uptime | Global cloud database, 3-tier offline fallback | Instant global updates; site never crashes even if offline |
 | **05** | High-Speed Media CDN | 200+ assets hosted on global edge CDN with clean URLs | Photos load instantly across India, US, and worldwide |
 | **06** | Custom Domain & Routing | `sambalke.com` 308 redirect to `www.sambalke.com` | Official brand domain with direct SSL and DDoS protection |

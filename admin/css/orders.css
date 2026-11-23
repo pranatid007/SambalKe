@@ -1,0 +1,420 @@
+/* ==========================================================================
+   SambalKe Studio Manager — Order Management & Courier Tracking Styles
+   ========================================================================== */
+
+/* Metrics Summary Cards */
+.orders-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.order-metric-card {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--admin-shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.order-metric-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.icon-total { background: #F5F3FF; color: #7C3AED; }
+.icon-pending { background: #FEF3C7; color: #B45309; }
+.icon-shipped { background: #E0F2FE; color: #0284C7; }
+.icon-revenue { background: #DCFCE7; color: #15803D; }
+
+.order-metric-meta h4 {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--admin-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.order-metric-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--admin-text);
+  line-height: 1.1;
+}
+
+/* Control Bar (Search, Filters, Create Button) */
+.orders-control-bar {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 0.85rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.orders-filters-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.orders-search-box {
+  position: relative;
+  min-width: 260px;
+  max-width: 380px;
+  flex: 1;
+}
+
+.orders-search-box input {
+  width: 100%;
+  padding: 0.55rem 0.85rem 0.55rem 2.2rem;
+  font-size: 0.88rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-sm);
+  background: var(--admin-bg);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.orders-search-box input:focus {
+  border-color: var(--admin-primary);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(139, 30, 43, 0.1);
+}
+
+.orders-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--admin-text-muted);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.orders-status-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--admin-bg);
+  padding: 0.25rem;
+  border-radius: var(--admin-radius-sm);
+  border: 1px solid var(--admin-border);
+}
+
+.status-pill-btn {
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.status-pill-btn:hover {
+  color: var(--admin-text);
+}
+
+.status-pill-btn.active {
+  background: #FFFFFF;
+  color: var(--admin-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.orders-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Orders Table */
+.orders-table-wrapper {
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  overflow-x: auto;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.orders-table th {
+  background: #FAFAF9;
+  padding: 0.85rem 1rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--admin-text-muted);
+  border-bottom: 1px solid var(--admin-border);
+  white-space: nowrap;
+}
+
+.orders-table td {
+  padding: 0.95rem 1rem;
+  border-bottom: 1px solid var(--admin-border-light);
+  vertical-align: middle;
+  color: var(--admin-text);
+}
+
+.orders-table tr:hover td {
+  background: #FDFBF7;
+}
+
+/* Order ID & Source Badge */
+.order-id-cell {
+  font-weight: 700;
+  color: var(--admin-primary);
+  font-family: monospace;
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.order-source-tag {
+  font-size: 0.7rem;
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--admin-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+/* Customer Cell */
+.order-customer-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.order-customer-name {
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.order-customer-sub {
+  font-size: 0.78rem;
+  color: var(--admin-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Product Items Cell */
+.order-items-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.order-item-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--admin-border);
+  flex-shrink: 0;
+}
+
+.order-item-desc {
+  display: flex;
+  flex-direction: column;
+}
+
+.order-item-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.order-item-tier {
+  font-size: 0.72rem;
+  color: var(--admin-text-muted);
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-pending { background: #FEF3C7; color: #92400E; }
+.status-pending::before { background: #D97706; }
+
+.status-ready { background: #EDE9FE; color: #5B21B6; }
+.status-ready::before { background: #7C3AED; }
+
+.status-shipped { background: #E0F2FE; color: #0369A1; }
+.status-shipped::before { background: #0284C7; }
+
+.status-delivered { background: #DCFCE7; color: #15803D; }
+.status-delivered::before { background: #16A34A; }
+
+.status-cancelled { background: #FEE2E2; color: #991B1B; }
+.status-cancelled::before { background: #DC2626; }
+
+/* Tracking Cell */
+.order-tracking-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.order-courier-name {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--admin-text);
+}
+
+.order-awb-number {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #0284C7;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.order-no-tracking {
+  color: var(--admin-text-muted);
+  font-size: 0.78rem;
+  font-style: italic;
+}
+
+/* Action Buttons */
+.order-actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-order-action {
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--admin-radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--admin-border);
+  background: #FFFFFF;
+  color: var(--admin-text);
+  transition: all 0.15s ease;
+}
+
+.btn-order-action:hover {
+  background: var(--admin-bg);
+  border-color: #D6D3D1;
+}
+
+.btn-action-whatsapp {
+  background: #F0FDF4;
+  color: #15803D;
+  border-color: #86EFAC;
+}
+
+.btn-action-whatsapp:hover {
+  background: #25D366;
+  color: #FFFFFF;
+  border-color: #25D366;
+}
+
+.btn-action-ship {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+}
+
+.btn-action-ship:hover {
+  background: #2563EB;
+  color: #FFFFFF;
+  border-color: #2563EB;
+}
+
+/* Empty State */
+.orders-empty-state {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  color: var(--admin-text-muted);
+}
+
+.orders-empty-icon {
+  font-size: 2.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.orders-empty-state h3 {
+  font-size: 1.15rem;
+  color: var(--admin-text);
+  margin-bottom: 0.4rem;
+}
+
+.orders-empty-state p {
+  font-size: 0.88rem;
+  max-width: 420px;
+  margin: 0 auto 1.25rem auto;
+}
+
+/* Order Form in Modal */
+.order-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.order-form-full {
+  grid-column: span 2;
+}
+
+.order-form-section-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--admin-primary);
+  border-bottom: 1px solid var(--admin-border);
+  padding-bottom: 0.35rem;
+  margin: 1rem 0 0.75rem 0;
+  grid-column: span 2;
+}

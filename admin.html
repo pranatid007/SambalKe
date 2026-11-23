@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="admin/css/reels.css?v=5.2">
   <link rel="stylesheet" href="admin/css/content.css?v=5.2">
   <link rel="stylesheet" href="admin/css/media.css?v=5.2">
+  <link rel="stylesheet" href="admin/css/orders.css?v=6.0">
   <link rel="stylesheet" href="admin/css/settings.css?v=5.2">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 </head>
@@ -76,7 +77,14 @@
 
       <!-- Navigation Menu -->
       <nav class="wp-sidebar-menu">
-        <div class="wp-nav-heading">Store Catalogue</div>
+        <div class="wp-nav-heading">Orders &amp; Dispatch</div>
+        <button class="wp-nav-item" data-tab="orders" onclick="switchAdminTab('orders')">
+          <span class="wp-nav-icon">📦</span>
+          <span>Orders &amp; Shipping</span>
+          <span class="wp-nav-badge" id="navOrdersBadge" style="display: none; background: var(--admin-primary); color: #fff;">0</span>
+        </button>
+
+        <div class="wp-nav-heading" style="margin-top: 0.5rem;">Store Catalogue</div>
         <button class="wp-nav-item active" data-tab="products" onclick="switchAdminTab('products')">
           <span class="wp-nav-icon">🛍️</span>
           <span>Products</span>
@@ -166,6 +174,13 @@
 
       <!-- Stage Content (Tab Panels Container) -->
       <div class="wp-stage-content">
+
+        <!-- ===================================================================
+             TAB 0: ORDERS & SHIPPING FULFILLMENT
+             =================================================================== -->
+        <section class="admin-tab-panel" id="tab-orders">
+          <!-- Injected via renderOrdersTab() in admin/js/tab-orders.js -->
+        </section>
 
         <!-- ===================================================================
              TAB 1: PRODUCTS & CATALOGUE
@@ -1375,6 +1390,7 @@
   <script src="admin/js/tab-reels.js?v=5.2"></script>
   <script src="admin/js/tab-content.js?v=5.2"></script>
   <script src="admin/js/tab-media.js?v=5.2"></script>
+  <script src="admin/js/tab-orders.js?v=6.0"></script>
   <script src="admin/js/tab-settings.js?v=5.2"></script>
   <script src="admin/js/main.js?v=5.2"></script>
 </body>

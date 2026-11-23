@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 3. Load Catalogue Data from LocalStorage + Neon Postgres API
   await loadCatalogueData();
+  if (typeof loadOrdersData === 'function') await loadOrdersData();
 
   // 4. Bind Search Input in Products Directory
   const searchInput = document.getElementById('searchInput');
@@ -92,6 +93,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Escape: Close any open modal
     if (e.key === 'Escape') {
       closeAddProductModal();
+      if (typeof closeShippingModal === 'function') closeShippingModal();
+      if (typeof closeOrderEditModal === 'function') closeOrderEditModal();
       closeMobileSidebar();
     }
   });

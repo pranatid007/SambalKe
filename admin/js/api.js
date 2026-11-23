@@ -336,6 +336,10 @@ async function saveAllChanges(isSilent = false) {
   localStorage.setItem('sambalke_storefront_settings', JSON.stringify(window.AdminState.storefrontSettings));
   localStorage.setItem('sambalke_custom_reels', JSON.stringify(window.AdminState.reelsList));
   localStorage.setItem('sambalke_brand_content', JSON.stringify(window.AdminState.brandContent));
+  if (Array.isArray(window.AdminState.ordersList)) {
+    localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
+    if (typeof saveOrdersData === 'function') saveOrdersData(true);
+  }
 
   // Immediate visual feedback on save
   if (!isSilent) showToast('✓ Changes saved');

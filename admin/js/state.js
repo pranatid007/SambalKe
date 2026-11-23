@@ -6,6 +6,7 @@ const VERCEL_BLOB_BASE = 'https://6hfax9z8veommp0v.public.blob.vercel-storage.co
 
 // Central State Object
 window.AdminState = {
+  ordersList: [],
   printsList: [],
   otherProductsList: [],
   activeItem: null,
