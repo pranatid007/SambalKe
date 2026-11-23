@@ -38,6 +38,17 @@ function safeResolveCdnUrl(url) {
   return url;
 }
 
+// Relational Customer ID Generator
+function makeCustomerId(name, phone) {
+  const base = (name || 'customer')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 24);
+  const phoneSuffix = (phone || '').replace(/\D/g, '').slice(-4);
+  return phoneSuffix ? `cust_${base}_${phoneSuffix}` : `cust_${base || 'unknown'}`;
+}
+
 // Master Imported Orders from SambalKe Master Workbook (Order Tracker)
 const DEFAULT_INITIAL_ORDERS = [
   {
@@ -595,6 +606,7 @@ async function loadOrdersData(isManual = false) {
       const data = await res.json();
       if (data && Array.isArray(data.orders) && data.orders.length > 0) {
         window.AdminState.ordersList = data.orders.filter(o => o.customerName !== 'Aarushi Sengupta' && o.customerName !== 'Priyanka Nair');
+        window.AdminState.customersList = Array.isArray(data.customers) ? data.customers : [];
         localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
         updateNavOrdersBadge();
         if (isManual && typeof showToast === 'function') {
@@ -1117,28 +1129,57 @@ function openOrderFormModal(existingOrder) {
 
   const activeFirstItem = isEdit && existingOrder.items && existingOrder.items[0] ? existingOrder.items[0] : null;
 
+  // Build unique relational customers list for lookup dropdown
+  const customersMap = {};
+  (window.AdminState.customersList || []).forEach(c => {
+    if (c.id) customersMap[c.id] = c;
+    else if (c.name) customersMap[c.name] = c;
+  });
+  (window.AdminState.ordersList || []).forEach(o => {
+    const name = (o.customerName || '').trim();
+    if (name && !customersMap[name] && !customersMap[o.customerId]) {
+      const cId = o.customerId || makeCustomerId(name, o.customerPhone);
+      customersMap[cId] = {
+        id: cId,
+        name: name,
+        phone: o.customerPhone || '',
+        email: o.customerEmail || '',
+        address: o.address || '',
+        city: o.city || '',
+        state: o.state || '',
+        pincode: o.pincode || '',
+        ordersCount: 1
+      };
+    }
+  });
+  const customerOptions = Object.values(customersMap).sort((a,b) => (a.name || '').localeCompare(b.name || ''));
+
   const html = `
     <div class="modal-backdrop active" id="orderEditModalBackdrop" onclick="if(event.target===this)closeOrderEditModal()">
       <div class="modal-content" id="orderEditModal" style="max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;">
         <div class="modal-header">
-          <h3>${isEdit ? `✏️ Edit Order ${existingOrder.id}` : '🛍️ Record New Customer Order'}</h3>
+          <div>
+            <h3 style="margin: 0; font-size: 1.2rem;">${isEdit ? `✏️ Edit Order #${existingOrder.id}` : '🛍️ Record New Customer Order'}</h3>
+            <div style="font-size: 0.78rem; color: var(--admin-text-muted); margin-top: 0.25rem;">
+              Order ID: <strong style="font-family: monospace; color: var(--admin-primary); background: #FAF8F5; padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid var(--admin-border);">${nextId}</strong>
+              <span style="font-size: 0.72rem; color: #16A34A; font-weight: 600; margin-left: 0.35rem;">● Auto-assigned (Locked)</span>
+            </div>
+          </div>
           <button type="button" class="modal-close" onclick="closeOrderEditModal()">&times;</button>
         </div>
 
         <div class="modal-body" style="overflow-y: auto;">
           <form id="orderRecordForm" onsubmit="handleOrderFormSubmit(event, '${isEdit ? existingOrder.id : ''}')">
+            <!-- Hidden Order ID so users cannot edit the ID -->
+            <input type="hidden" id="formOrderId" value="${nextId}">
+            
             <div class="order-form-grid">
 
               <!-- 1. ORDER & SOURCE INFO -->
               <div class="order-form-section-title">1. Order Identity &amp; Channel</div>
 
               <div class="form-group">
-                <label>Order ID</label>
-                <input type="text" id="formOrderId" class="form-control" value="${nextId}" required>
-              </div>
-
-              <div class="form-group">
-                <label>Order Date</label>
+                <label>Order Date *</label>
                 <input type="date" id="formOrderDate" class="form-control" value="${today}" required>
               </div>
 
@@ -1146,9 +1187,10 @@ function openOrderFormModal(existingOrder) {
                 <label>Order Source Channel</label>
                 <select id="formOrderSource" class="form-control">
                   <option value="WhatsApp" ${isEdit && existingOrder.source === 'WhatsApp' ? 'selected' : ''}>💬 WhatsApp Concierge</option>
-                  <option value="Instagram DM" ${isEdit && existingOrder.source === 'Instagram DM' ? 'selected' : ''}>📸 Instagram DM</option>
+                  <option value="Instagram" ${isEdit && (existingOrder.source === 'Instagram' || existingOrder.source === 'Instagram DM') ? 'selected' : ''}>📸 Instagram DM</option>
                   <option value="Website" ${isEdit && existingOrder.source === 'Website' ? 'selected' : ''}>🛍️ Website Direct</option>
-                  <option value="Phone Call" ${isEdit && existingOrder.source === 'Phone Call' ? 'selected' : ''}>📞 Direct Call</option>
+                  <option value="Direct Inquiry" ${isEdit && (existingOrder.source === 'Direct Inquiry' || existingOrder.source === 'Phone Call') ? 'selected' : ''}>📞 Direct Inquiry / Phone</option>
+                  <option value="Direct Referral" ${isEdit && (existingOrder.source === 'Direct Referral' || existingOrder.source === 'Relative') ? 'selected' : ''}>🤝 Direct Referral</option>
                   <option value="Bespoke Studio" ${isEdit && existingOrder.source === 'Bespoke Studio' ? 'selected' : ''}>✂️ Bespoke Custom</option>
                 </select>
               </div>
@@ -1164,8 +1206,33 @@ function openOrderFormModal(existingOrder) {
                 </select>
               </div>
 
-              <!-- 2. CUSTOMER INFORMATION -->
-              <div class="order-form-section-title">2. Customer Details &amp; Shipping Address</div>
+              <div class="form-group">
+                <label>Payment Mode</label>
+                <select id="formPaymentMethod" class="form-control">
+                  <option value="UPI / Bank Transfer" ${isEdit && (existingOrder.paymentMethod === 'UPI / Bank Transfer' || existingOrder.paymentMethod === 'UPI') ? 'selected' : ''}>UPI (GPay / PhonePe)</option>
+                  <option value="Bank Transfer" ${isEdit && existingOrder.paymentMethod === 'Bank Transfer' ? 'selected' : ''}>Bank Transfer (NEFT / IMPS)</option>
+                  <option value="Card" ${isEdit && existingOrder.paymentMethod === 'Card' ? 'selected' : ''}>Credit / Debit Card</option>
+                  <option value="COD" ${isEdit && existingOrder.paymentMethod === 'COD' ? 'selected' : ''}>Cash on Delivery</option>
+                </select>
+              </div>
+
+              <!-- 2. CUSTOMER INFORMATION (RELATIONAL) -->
+              <div class="order-form-section-title">2. Customer Details &amp; Shipping Address (Relational)</div>
+
+              <div class="form-group order-form-full">
+                <label style="display: flex; align-items: center; justify-content: space-between;">
+                  <span>👤 Link to Customer (Relational Lookup)</span>
+                  <span style="font-size: 0.72rem; color: var(--admin-text-muted); font-weight: 500;">Select existing customer to auto-fill</span>
+                </label>
+                <select id="formCustomerSelect" class="form-control" onchange="handleCustomerSelectChange(this)">
+                  <option value="">-- Choose Existing Customer or Enter New Below --</option>
+                  ${customerOptions.map(c => `
+                    <option value="${c.id}" data-name="${escapeHtml(c.name)}" data-phone="${escapeHtml(c.phone || '')}" data-email="${escapeHtml(c.email || '')}" data-city="${escapeHtml(c.city || '')}" data-state="${escapeHtml(c.state || '')}" data-address="${escapeHtml(c.address || '')}" data-pincode="${escapeHtml(c.pincode || '')}" ${isEdit && (existingOrder.customerId === c.id || existingOrder.customerName === c.name) ? 'selected' : ''}>
+                      ${escapeHtml(c.name)} ${c.phone ? '• ' + c.phone : ''} (${c.ordersCount || 1} orders)
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
 
               <div class="form-group">
                 <label>Customer Full Name *</label>
@@ -1173,13 +1240,13 @@ function openOrderFormModal(existingOrder) {
               </div>
 
               <div class="form-group">
-                <label>Phone / WhatsApp Number *</label>
-                <input type="text" id="formCustomerPhone" class="form-control" placeholder="+91 98301 22345" value="${isEdit ? escapeHtml(existingOrder.customerPhone || '') : ''}" required>
+                <label>Phone / WhatsApp Number</label>
+                <input type="text" id="formCustomerPhone" class="form-control" placeholder="+91 98301 22345" value="${isEdit ? escapeHtml(existingOrder.customerPhone || '') : ''}">
               </div>
 
               <div class="form-group">
                 <label>Customer Email</label>
-                <input type="email" id="formCustomerEmail" class="form-control" placeholder="aarushi@gmail.com" value="${isEdit ? escapeHtml(existingOrder.customerEmail || '') : ''}">
+                <input type="email" id="formCustomerEmail" class="form-control" placeholder="customer@gmail.com" value="${isEdit ? escapeHtml(existingOrder.customerEmail || '') : ''}">
               </div>
 
               <div class="form-group">
@@ -1216,7 +1283,7 @@ function openOrderFormModal(existingOrder) {
               </div>
 
               <div class="form-group">
-                <label>Bag Print Name</label>
+                <label>Bag Print Name *</label>
                 <input type="text" id="formItemName" class="form-control" placeholder="e.g. Crimson Passapalli Crescent" value="${activeFirstItem ? escapeHtml(activeFirstItem.name) : ''}" required>
               </div>
 
@@ -1225,29 +1292,22 @@ function openOrderFormModal(existingOrder) {
                 <select id="formItemEdition" class="form-control">
                   <option value="Luxe" ${activeFirstItem && activeFirstItem.edition === 'Luxe' ? 'selected' : ''}>✨ Luxe Edition</option>
                   <option value="Premium" ${activeFirstItem && activeFirstItem.edition === 'Premium' ? 'selected' : ''}>🌿 Premium Edition</option>
+                  <option value="Basic" ${activeFirstItem && activeFirstItem.edition === 'Basic' ? 'selected' : ''}>👜 Basic Edition</option>
                   <option value="Bespoke" ${activeFirstItem && activeFirstItem.edition === 'Bespoke' ? 'selected' : ''}>✂️ Bespoke Heritage</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label>Total Price (₹)</label>
+                <label>Total Price (₹) *</label>
                 <input type="number" id="formTotalPrice" class="form-control" placeholder="2990" value="${isEdit ? (existingOrder.totalAmount || 2990) : 2990}" required>
               </div>
 
               <div class="form-group">
-                <label>Payment Method &amp; Status</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                  <select id="formPaymentMethod" class="form-control">
-                    <option value="UPI" ${isEdit && existingOrder.paymentMethod === 'UPI' ? 'selected' : ''}>UPI (GPay/PhonePe)</option>
-                    <option value="Bank Transfer" ${isEdit && existingOrder.paymentMethod === 'Bank Transfer' ? 'selected' : ''}>Bank Transfer (NEFT)</option>
-                    <option value="Card" ${isEdit && existingOrder.paymentMethod === 'Card' ? 'selected' : ''}>Credit/Debit Card</option>
-                    <option value="COD" ${isEdit && existingOrder.paymentMethod === 'COD' ? 'selected' : ''}>Cash on Delivery</option>
-                  </select>
-                  <select id="formPaymentStatus" class="form-control">
-                    <option value="Paid" ${isEdit && existingOrder.paymentStatus === 'Paid' ? 'selected' : ''}>✓ Paid</option>
-                    <option value="Pending" ${isEdit && existingOrder.paymentStatus === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
-                  </select>
-                </div>
+                <label>Payment Status</label>
+                <select id="formPaymentStatus" class="form-control">
+                  <option value="Paid" ${isEdit && existingOrder.paymentStatus === 'Paid' ? 'selected' : ''}>✓ Paid</option>
+                  <option value="Pending" ${isEdit && existingOrder.paymentStatus === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+                </select>
               </div>
 
               <!-- 4. SHIPPING & TRACKING -->
@@ -1318,6 +1378,27 @@ function openOrderFormModal(existingOrder) {
   existing.innerHTML = html;
 }
 
+function handleCustomerSelectChange(select) {
+  const opt = select.options[select.selectedIndex];
+  if (!opt || !opt.value) return;
+
+  const name = opt.getAttribute('data-name');
+  const phone = opt.getAttribute('data-phone');
+  const email = opt.getAttribute('data-email');
+  const city = opt.getAttribute('data-city');
+  const state = opt.getAttribute('data-state');
+  const address = opt.getAttribute('data-address');
+  const pincode = opt.getAttribute('data-pincode');
+
+  if (name) document.getElementById('formCustomerName').value = name;
+  if (phone) document.getElementById('formCustomerPhone').value = phone;
+  if (email) document.getElementById('formCustomerEmail').value = email;
+  if (city) document.getElementById('formCity').value = city;
+  if (state) document.getElementById('formState').value = state;
+  if (address) document.getElementById('formAddress').value = address;
+  if (pincode) document.getElementById('formPincode').value = pincode;
+}
+
 function handleBagSelectChange(select) {
   const opt = select.options[select.selectedIndex];
   if (!opt || !opt.value) return;
@@ -1327,7 +1408,7 @@ function handleBagSelectChange(select) {
   const price = opt.getAttribute('data-price');
 
   if (name) document.getElementById('formItemName').value = name;
-  if (tier) document.getElementById('formItemEdition').value = tier.toLowerCase() === 'premium' ? 'Premium' : 'Luxe';
+  if (tier) document.getElementById('formItemEdition').value = tier.toLowerCase() === 'premium' ? 'Premium' : (tier.toLowerCase() === 'basic' ? 'Basic' : 'Luxe');
   if (price) document.getElementById('formTotalPrice').value = price;
 }
 
@@ -1380,8 +1461,13 @@ function handleOrderFormSubmit(e, existingId) {
                 || (window.AdminState.otherProductsList || []).find(p => p.name.toLowerCase() === itemName.toLowerCase());
   const itemImage = bagMatch ? bagMatch.image : 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
 
+  const customerSelect = document.getElementById('formCustomerSelect');
+  const selectedCustId = customerSelect ? customerSelect.value : '';
+  const customerId = selectedCustId || makeCustomerId(customerName, customerPhone);
+
   const orderData = {
     id,
+    customerId,
     date,
     source,
     status,
