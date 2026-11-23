@@ -1,20 +1,63 @@
 # Antigravity Functional Requirements Playbook & Prompt Recipe 👜✨
-*The Founder-to-AI Functional Requirements Specification: How to Prompt Antigravity to Build and Scale an Artisanal Luxury E-Commerce Brand, Headless Visual Studio Manager, High-Speed Media Cloud, Custom Domain & Business Email*
+*The Founder-to-AI Functional Requirements Specification: How to Prompt Antigravity to Build and Scale an Artisanal Luxury E-Commerce Brand, Headless Visual Studio Manager, High-Speed Media Cloud, Custom Domain, Hosting Strategy & Business Email*
 
 ---
 
 ## 🏛️ 1. The Functional Prompting Philosophy
 
 ### Why Functional Requirements Beat Technical Micromanagement
-When instructing advanced AI agents like Antigravity, you do not need to micromanage low-level technical code, specific database queries, or serverless function syntax. Antigravity is an autonomous senior engineer and cloud architect that excels when given rich, detailed **functional specifications**: customer journeys, brand aesthetics, visual behaviors, business logic, and operational needs.
+When instructing advanced AI agents like Antigravity, you do not need to micromanage low-level technical code, specific database queries, or serverless function syntax. Antigravity is an autonomous senior engineer and cloud architect that excels when given rich, detailed **functional specifications**: customer journeys, brand aesthetics, visual behaviors, business logic, operational needs, hosting decisions, and repository ownership.
 
 - **Focus on Experience & Product:** Describe the customer journey, visual hierarchy, tactile styling, and conversion features instead of dictating framework boilerplate.
 - **Focus on Business Capabilities:** State what the store manager must be able to do visually (e.g., *"reorder sections, change bag prices across entire collections, upload photos without coding"*) rather than detailing SQL statements.
 - **Focus on Outbound & Inbound Outcomes:** Specify real-world results like *"inbound customer emails must forward to my Gmail, and replies must come from `info@sambalke.com` with 100% inbox deliverability"* instead of writing raw SMTP protocols.
+- **Focus on Hosting & IP Security:** Define hosting and code repository requirements in terms of brand ownership, automated zero-downtime publishing, global speed, and disaster recovery.
 
 ---
 
-## 📋 The 9-Milestone Functional Requirement Prompts
+## ☁️ 2. Foundational Strategy: Hosting & Code Repository (Founder's Guide & FAQ)
+
+Before building a single line of code, every founder faces fundamental questions about hosting, code ownership, and continuous publishing. Here is the non-technical breakdown of how SambalKe is architected:
+
+| Key Question | Solution | Founder's Non-Technical Explanation |
+| :--- | :--- | :--- |
+| **1. Where does our code live?** | **GitHub** (Cloud Digital Vault) | A secure, private "digital vault" under the brand's official account (`pranatid007/SambalKe`). Contains 100% of storefront code, assets, and design history with full legal brand ownership. |
+| **2. Where is the website hosted?** | **Vercel** (Global Edge Cloud) | Serverless edge hosting. There are zero servers to maintain, no Linux updates, no software patches, and automated DDoS/bot protection built-in. |
+| **3. How do live updates work?** | **Automated CI/CD Deployment** | Whenever a change is approved in GitHub, the hosting platform automatically detects it, builds it, tests it, and publishes it live to the world in under 30 seconds with zero downtime. |
+| **4. What happens during traffic spikes?** | **Elastic Auto-Scaling** | If an Instagram reel goes viral and 50,000 shoppers visit at once, edge nodes scale automatically without slowdowns or server crashes. |
+| **5. How do we test changes safely?** | **Instant Preview Deployments** | Every update generates a private preview link so the studio team can inspect changes on mobile and desktop before pushing to the live store. |
+| **6. Who owns the repository?** | **Brand-Owned Identity** | The Git repository is 100% clean with zero references to outside contractors or personal emails, ensuring clean intellectual property ownership. |
+
+---
+
+## 📋 The 10-Milestone Functional Requirement Prompts
+
+### Milestone 0 — Hosting & Brand Repository Strategy
+
+**Goal:** Establish clean brand ownership of the code repository and connect zero-maintenance global edge hosting.
+
+> **Antigravity Functional Prompt 0:**
+> ```text
+> I want to set up our brand's hosting infrastructure and source code repository for 'SambalKe'.
+> 
+> Functional Requirements:
+> 1. Brand-Owned Digital Vault (GitHub Repository):
+>    - Set up a clean, secure Git repository under our official brand account ('pranatid007/SambalKe').
+>    - Clean Ownership: Ensure all commits and history are 100% attributed to our official brand account ('pranatid007 <pranatid007@gmail.com>'). No references to outside freelancers, personal emails, or private test accounts should exist anywhere in the history.
+>    - Disaster Recovery: The repository must serve as an immutable backup. If any computer is lost, we can clone the entire brand storefront, CMS, and configurations in seconds.
+> 
+> 2. Zero-Maintenance Global Edge Hosting (Vercel):
+>    - Connect the brand's GitHub repository directly to a zero-maintenance cloud hosting platform.
+>    - Continuous Publishing: Whenever an approved update is pushed to the 'main' branch, the platform must automatically build and deploy the update live to 'https://www.sambalke.com' within seconds.
+>    - Zero-Downtime Guarantee: Deployments must be atomic. Visitors should never see a half-loaded, broken, or 'maintenance' page while an update is rolling out.
+>    - Global Edge Speed: Storefront assets must be automatically cached on edge servers across India, the US, and worldwide so visitors experience instantaneous page loads regardless of location.
+>    - Automatic Security: The hosting platform must automatically issue and renew our free SSL security certificates (HTTPS) and provide automated DDoS mitigation.
+> 
+> 3. Team Collaboration & Previews:
+>    - Provide private preview links for any draft updates so the studio team can review new products or design changes before making them public.
+> ```
+
+---
 
 ### Milestone 1 — Brand Identity, Luxury Styling & Storefront Foundation
 
@@ -252,10 +295,11 @@ When instructing advanced AI agents like Antigravity, you do not need to microma
 
 ---
 
-## ⚡ Master Quick-Reference Sequence (Prompts 1 through 9)
+## ⚡ Master Quick-Reference Sequence (Milestones 0 through 9)
 
 | Step | Milestone | Functional Deliverable | Customer / Business Outcome |
 | :---: | :--- | :--- | :--- |
+| **00** | Hosting & Repository | Brand GitHub digital vault, zero-maintenance Vercel edge cloud | Immutable IP ownership; zero-downtime automated publishing |
 | **01** | Brand Vision & Styling | Luxury terracotta/gold theme, fluid typography, sticky header | High-fashion editorial look; sub-second mobile page loads |
 | **02** | Interactive Studio | Travertine plinth canvas, Ikat swatch matrix, WhatsApp cart | Tactile bag exploration, custom gift cards, WhatsApp orders |
 | **03** | Visual Studio Manager | 13-section visual page builder, bulk pricing editor | Founder can run the website without developers or coding |
