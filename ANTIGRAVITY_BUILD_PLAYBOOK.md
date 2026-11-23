@@ -1,350 +1,276 @@
-# Antigravity Master Build Playbook & Prompt Recipe 👜✨
-*The Complete Step-by-Step Blueprint to Build, Scale, and Deploy the SambalKe Artisanal Luxury Storefront, Headless CMS Studio Manager, Neon Postgres Database, Vercel Blob CDN, Custom Domain & Email Infrastructure*
+# Antigravity Functional Requirements Playbook & Prompt Recipe 👜✨
+*The Founder-to-AI Functional Requirements Specification: How to Prompt Antigravity to Build and Scale an Artisanal Luxury E-Commerce Brand, Headless Visual Studio Manager, High-Speed Media Cloud, Custom Domain & Business Email*
 
 ---
 
-## 🏛️ Executive Summary & Architecture Philosophy
+## 🏛️ 1. The Functional Prompting Philosophy
 
-This document contains the exact prompts, system design, and execution sequence required to build SambalKe. It is engineered as a reference recipe that anyone can hand to Antigravity to reproduce or recreate the exact same high-performance e-commerce architecture from scratch.
+### Why Functional Requirements Beat Technical Micromanagement
+When instructing advanced AI agents like Antigravity, you do not need to micromanage low-level technical code, specific database queries, or serverless function syntax. Antigravity is an autonomous senior engineer and cloud architect that excels when given rich, detailed **functional specifications**: customer journeys, brand aesthetics, visual behaviors, business logic, and operational needs.
 
-### Why Zero Frontend Framework Dependencies?
-1. **0kb Runtime Bundle:** Traditional e-commerce templates rely on bulky React, Next.js, or Vue runtime bundles that introduce 300kB–800kB of JavaScript overhead before rendering product photography. SambalKe is built using Vanilla ES6+ and modern CSS3 Custom Properties. Storefront DOM updates occur in sub-milliseconds, image swaps are instantaneous, and Mobile PageSpeed scores achieve 98–100.
-2. **Decoupled Serverless Topology:** Storefront logic is strictly decoupled from the WordPress-grade CMS Studio Manager (`admin.html`), serverless APIs (Vercel Lambdas), and database (Neon Postgres).
-3. **Graceful Degradation:** If the database or serverless endpoints become unavailable, the frontend automatically falls back to local `data.js` ground-truth catalogs without throwing an error to shoppers.
-
-### High-Level System Topology
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           CLIENT / BROWSER LAYER                            │
-├──────────────────────────────────────┬──────────────────────────────────────┤
-│    Customer Storefront (index.html)  │    Studio Manager CMS (admin.html)   │
-│    • Interactive Crescent Studio     │    • Modular Page Builder & Reorder  │
-│    • Travertine Stone Bag Canvas     │    • Master Artisans & Craft Lore    │
-│    • Running Marquee Ticker          │    • Universal Media Library         │
-│    • Dual-Layer Cookie/Storage Cart  │    • Real-time Pricing Tier Manager  │
-└──────────────────┬───────────────────┴──────────────────┬───────────────────┘
-                   │                                      │
-                   │ HTTP / JSON                          │ HTTPS / Auth Key
-                   ▼                                      ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                   VERCEL SERVERLESS EDGE API LAYER (Node.js)                │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  • GET  /api/products  → Fetches catalog, pricing, brand lore & reels       │
-│  • POST /api/products  → Authenticated write to Neon Postgres (x-admin-key) │
-│  • GET  /api/media     → Lists all uploaded assets on Vercel Blob CDN       │
-│  • POST /api/upload    → Decodes Base64 payloads & streams to Blob store    │
-└──────────────────┬──────────────────────────────────────┬───────────────────┘
-                   │                                      │
-                   ▼                                      ▼
-┌──────────────────────────────────────┐┌─────────────────────────────────────┐
-│       NEON SERVERLESS POSTGRES       ││        VERCEL BLOB STORAGE          │
-├──────────────────────────────────────┤├─────────────────────────────────────┤
-│  • Table: catalogue (JSONB Key-Value)││  • 218+ Optimized Assets on CDN     │
-│  • Keys: prints, other_products,     ││  • Canonical Path URLs (No Suffix)  │
-│    edition_pricing, storefront,      ││  • Global Edge Caching & WebP/JPEG  │
-│    brand_content, reels              ││  • High-Res Travertine Stone Plinths│
-└──────────────────────────────────────┘└─────────────────────────────────────┘
-```
+- **Focus on Experience & Product:** Describe the customer journey, visual hierarchy, tactile styling, and conversion features instead of dictating framework boilerplate.
+- **Focus on Business Capabilities:** State what the store manager must be able to do visually (e.g., *"reorder sections, change bag prices across entire collections, upload photos without coding"*) rather than detailing SQL statements.
+- **Focus on Outbound & Inbound Outcomes:** Specify real-world results like *"inbound customer emails must forward to my Gmail, and replies must come from `info@sambalke.com` with 100% inbox deliverability"* instead of writing raw SMTP protocols.
 
 ---
 
-## 📋 10-Phase Step-by-Step Prompt Sequence
+## 📋 The 9-Milestone Functional Requirement Prompts
 
-### Phase 1 — Project Scaffolding & Design System Foundation
+### Milestone 1 — Brand Identity, Luxury Styling & Storefront Foundation
 
-**Goal:** Establish the semantic structure, modern CSS variables, fluid typography, and clean directory hierarchy.
+**Goal:** Establish the emotional tone, artisanal narrative, luxury design system, and responsive layout of the storefront.
 
-> **Antigravity Prompt 1:**
+> **Antigravity Functional Prompt 1:**
 > ```text
-> Create a modern, luxury artisanal e-commerce web application called "SambalKe" celebrating authentic Sambalpuri Bandha handloom handbags.
+> I want to build an ultra-luxury artisanal e-commerce storefront called 'SambalKe'. 
 > 
-> Requirements:
-> 1. Zero framework dependencies: Use pure HTML5, modern CSS3, and modular Vanilla ES6+ JavaScript.
-> 2. Design System Tokens: In styles.css, define a luxury color palette inspired by Odisha handloom heritage:
->    - Primary Crimson / Terracotta: #8B1E2B
->    - Turmeric Accent Gold: #C59B27
->    - Travertine Stone Neutral: #F9F8F6
->    - Deep Charcoal Typography: #1A1A1A
->    - Border Subtle Gray: #E8E5DF
-> 3. Fluid Typography: Use CSS clamp() for fluid headings and readable body text across Mobile, Tablet, and 4K screens.
-> 4. Layout Architecture:
->    - Sticky glass-morphism header with navigation, search trigger, currency selector, and cart badge.
->    - Promotional announcement bar at the top.
->    - Clean semantic structure: #hero, #collection, #heritage, #reels, #faq, and footer.
-> 5. Directory Structure: Set up index.html, styles.css, app.js, and data.js.
+> Brand Narrative:
+> SambalKe reimagines 800+ years of Odisha's sacred Bandha Kala (double ikat handloom weaving) into modern, high-fashion ergonomic handbags. It bridges traditional village weaver masteries from Bargarh with modern luxury sensibilities.
+> 
+> Visual Identity & Design Aesthetic:
+> 1. Palette: Quiet luxury rooted in Indian heritage:
+>    - Deep Handloom Crimson / Odisha Terracotta as the primary hero color.
+>    - Warm Turmeric Gold as an artisanal accent.
+>    - Natural Travertine Stone and warm silk ivory backgrounds.
+>    - Deep Charcoal for crisp, high-fashion typography (avoid harsh pure blacks).
+> 2. Look & Feel: Clean, tactile, and editorial like Lululemon or Apple, but infused with Indian artisanal warmth.
+> 3. Performance Goal: The website must load in sub-milliseconds on mobile phones with zero lag, instant image renders, and zero framework load screens.
+> 
+> Layout Requirements:
+> - A top announcement ticker for seasonal updates or artisan drops.
+> - A floating, glass-morphism sticky header featuring our brand mark, clear navigation links, search, a currency toggle (₹ INR / $ USD), and an interactive shopping bag count.
+> - An editorial Hero section featuring a high-fashion bag silhouette, evocative headline, brand story snippet, and clear call-to-action buttons ('Explore Crescent Collection' and 'Our Artisan Craft').
+> - Clear visual sections ready for our collection studio, craft heritage timeline, video reels, customer love, and studio contact footer.
 > ```
 
 ---
 
-### Phase 2 — Luxury Storefront & Interactive Bag Studio
+### Milestone 2 — The Interactive Bag Studio & Shopping Experience
 
-**Goal:** Build the Lululemon-style interactive product previewer, real-time swatch matrix, multi-currency engine, and direct WhatsApp concierge checkout.
+**Goal:** An immersive, tactile bag exploration studio that lets shoppers inspect handwoven fabrics, switch editions, and order directly.
 
-> **Antigravity Prompt 2:**
+> **Antigravity Functional Prompt 2:**
 > ```text
-> Build the interactive customer shopping experience inside index.html and app.js:
+> Build the signature interactive customer shopping experience for SambalKe:
 > 
 > 1. Interactive Crescent Bag Studio:
->    - Stage the hero handbag on a realistic travertine stone plinth with soft morning sunlight contact shadows.
->    - Display a circular swatch matrix of Bandha Ikat prints. Clicking any swatch must instantly:
->      a) Swap the high-resolution bag photograph with zero layout shift.
->      b) Update the edition badge ('✨ Luxe Edition' vs '🌿 Premium Edition').
->      c) Update title, artisan craft description, and pricing.
->    - Implement deep-hover inspection zoom for desktop and touch pinch-zoom for mobile.
+> - Create a visual centerpiece where our hero Crescent handbag is staged resting on an authentic travertine stone plinth with soft morning sunlight contact shadows.
+> - Below the bag, present a circular swatch matrix of different authentic Sambalpuri Ikat handloom fabric prints.
+> - Swatch Behavior: When a shopper clicks any fabric swatch:
+>   a) The main bag image must immediately swap to that specific print smoothly with zero page reload or jumping.
+>   b) The edition badge must update automatically ('✨ Luxe Edition' for silk/master weaves vs '🌿 Premium Edition' for everyday handloom cotton).
+>   c) The product title, artisan weave story, and price must update in real time.
+> - Inspection Zoom: On desktop, hovering over the bag should trigger a smooth lens inspection zoom so customers can admire the handwoven threads. On mobile, allow intuitive pinch-and-explore.
 > 
-> 2. Multi-Currency Engine:
->    - Support instant switching between INR (₹) and USD ($).
->    - Recalculate all product prices, cart subtotals, and strike-through discount tags in real time.
+> 2. Global Currency Switcher:
+> - Allow visitors to toggle between Indian Rupees (₹) and US Dollars ($).
+> - When toggled, all product prices, discount tags, cart subtotals, and checkout messages must immediately recalculate.
 > 
-> 3. Dual-Layer Shopping Cart & Wishlist:
->    - Persist cart items and wishlist state simultaneously across client localStorage and 1-year SameSite=Lax cookies.
->    - Implement a slide-over bag drawer (#cartDrawer) with line-item quantity controls, estimated shipping tags, and handwritten artisan card gift note textarea.
+> 3. Dual-Layer Shopping Bag & Wishlist Drawer:
+> - Customers can favorite bags (saving to a wishlist) or add them to their shopping bag.
+> - Wishlist and cart items must be remembered even if the customer leaves the site and comes back months later.
+> - Provide a slide-out drawer from the right showing all items, individual print names, quantities, estimated delivery times, and a dedicated text box where customers can enter a personalized note to be hand-written by our studio team on an artisan card.
 > 
-> 4. Direct Concierge Checkout:
->    - Clicking 'Checkout via WhatsApp Concierge' dynamically formats an order message containing item names, editions, prices, selected fabric prints, and gift notes, opening https://wa.me/918971188019 directly.
+> 4. Direct WhatsApp Concierge Ordering:
+> - Instead of forcing customers through a cold, generic checkout form, give them a prominent 'Order via WhatsApp Concierge' button.
+> - Clicking this button must automatically open WhatsApp with our studio team (+91 89711 88019) with a pre-filled, beautifully formatted order summary listing the selected bags, edition tiers, fabric print names, calculated totals, and personalized gift notes.
 > 
-> 5. Artisan Heritage Lore & Craft Steps:
->    - Include a 14-day Bandha tie-and-dye weaving timeline, artisan quotes from Bargarh weavers, and genuine handloom guarantee badges.
-> 
-> 6. Trending Reels Video Grid:
->    - Responsive video card grid with play overlay opening a lightweight inline video modal.
-> 
-> 7. Infinite Marquee Ticker:
->    - Running promotional ticker beneath the hero using pure CSS keyframes with pause-on-hover.
+> 5. Artisanal Heritage & Video Reels:
+> - A 14-day craft timeline explaining how yarn is tied, resist-dyed, and hand-loomed over two weeks.
+> - An interactive Instagram Reels video gallery allowing shoppers to watch our Bargarh weavers at their looms with a lightweight modal video player.
+> - Customer testimonials and a genuine handloom authenticity guarantee badge.
+> - An infinitely looping, smooth promotional announcement ticker below the hero banner that pauses when hovered.
 > ```
 
 ---
 
-### Phase 3 — WordPress-Grade Headless CMS Studio Manager
+### Milestone 3 — WordPress-Grade Headless Studio Manager (CMS)
 
-**Goal:** Build a complete administrative dashboard (`admin.html`) giving non-technical store managers full visual control over pages, products, pricing, and assets.
+**Goal:** A non-technical, visual control room allowing the studio team to manage the website without developers or code deployments.
 
-> **Antigravity Prompt 3:**
+> **Antigravity Functional Prompt 3:**
 > ```text
-> Build a comprehensive, standalone WordPress-grade headless CMS dashboard in admin.html with modular JavaScript (admin/js/) and modular CSS (admin/css/):
+> I need a complete, standalone, WordPress-grade administrative studio manager (admin dashboard) that allows me to run my entire brand without touching code:
 > 
-> 1. Modular Architecture:
->    - Create admin/js/state.js, admin/js/auth.js, admin/js/api.js, admin/js/navigation.js, admin/js/tab-products.js, admin/js/tab-storefront.js, admin/js/tab-reels.js, admin/js/tab-content.js, admin/js/tab-media.js, and admin/js/settings.js.
+> 1. Modular Visual Page Builder:
+> - Provide a clean dashboard showing all 13 sections of the website (Announcement Bar, Hero Banner, Promotional Marquee, Crescent Bag Studio, Full Catalogue, Bespoke Orders, Artisan Lore, 14-Day Timeline, Customer Reviews, Video Reels, FAQs, Contact Footer).
+> - Every section must have an instant visual On/Off toggle so I can hide or reveal seasonal sections with one click.
+> - Each section must have an in-context 'Configure ⚙️' button that smoothly scrolls down and pulses an attention highlight around that section's configuration card.
 > 
-> 2. Modular Page Builder & Reorder:
->    - Provide visual toggle switches to enable/disable any of the 13 homepage sections (Announcement Bar, Hero, Marquee, Crescent Studio, Catalogue, Reels, Artisans, Timeline, Reviews, FAQs).
->    - Add in-context 'Configure ⚙️' buttons that smoothly scroll the page and pulse-highlight the exact setting card.
+> 2. Product & Collection Management:
+> - A comprehensive catalog table listing all handbag prints with thumbnail photos, edition labels (Luxe vs Premium), prices, and swatch triggers.
+> - Ability to edit bag titles, descriptions, and swap photos.
+> - Bulk Edition Pricing Editor: A master pricing card where I can change the price for all Luxe bags or all Premium bags in one place, instantly updating across the entire store.
 > 
-> 3. Live Product & Pricing Tier Manager:
->    - Table view of all prints with edition badges (Luxe / Premium), prices, image previews, and swatch triggers.
->    - Modal dialogs for editing print details and uploading new photography.
->    - Real-time pricing tier configurator to adjust base prices across entire editions simultaneously.
+> 3. Universal Cloud Media Library:
+> - A visual media gallery displaying all uploaded photos and assets.
+> - A drag-and-drop image uploader where I can drop new product photography directly from my computer.
+> - One-click 'Copy Link' buttons to quickly grab the URL of any photo, plus the ability to delete outdated photos.
 > 
-> 4. Universal Media Library:
->    - Integrated browser for Vercel Blob CDN assets with thumbnail previews, file size badges, copy clean URL buttons, and delete actions.
->    - Direct image uploader converting files to Base64 and sending to /api/upload.
+> 4. Brand Story, FAQs & Studio Settings:
+> - Simple form editors to update artisan biographies, craft timeline steps, customer care FAQs, and studio contact channels (customer support email, WhatsApp concierge number, and Instagram handle).
 > 
-> 5. Brand & Content Lore Editor:
->    - Rich form controls for artisan biographies, craft steps, care FAQs, and studio contact channels (support email, WhatsApp number, Instagram handle).
-> 
-> 6. Security & State Management:
->    - Gate administrative writes behind an admin key (x-admin-key: sambalke2026).
->    - Instant local state synchronization with a global 'Save All Changes to Cloud' button persisting to Neon Postgres.
+> 5. Security & Saving:
+> - Secure the entire manager with a private studio master password.
+> - Provide a clear 'Save All Changes to Cloud' action that confirms updates with a success alert so I always know when the live website is updated.
 > ```
 
 ---
 
-### Phase 4 — Vercel Serverless Function Edge API Layer
+### Milestone 4 — Real-Time Cloud Synchronization & 100% Uptime
 
-**Goal:** Write lightweight Node.js serverless functions running on Vercel's edge network for product catalog sync and media uploads.
+**Goal:** Ensuring the storefront and studio manager stay in sync globally with zero maintenance and unbreakable reliability.
 
-> **Antigravity Prompt 4:**
+> **Antigravity Functional Prompt 4:**
 > ```text
-> Implement serverless micro-APIs inside the api/ directory for Vercel deployment:
+> Set up the cloud database and real-time synchronization system for SambalKe:
 > 
-> 1. api/products.js:
->    - GET handler: Connects to Neon Postgres, queries the 'catalogue' table, and returns prints, other_products, edition_pricing, storefront_settings, reels, and brand_content. Returns HTTP 200 with Cache-Control: s-maxage=60, stale-while-revalidate.
->    - POST handler: Verifies header x-admin-key against process.env.ADMIN_PASSWORD. Executes an atomic upsert into Neon Postgres (INSERT INTO catalogue (key, data, updated_at) VALUES ($1, $2, NOW()) ON CONFLICT (key) DO UPDATE SET data = $2, updated_at = NOW()).
+> 1. Global Real-Time Sync:
+> - Connect a modern, serverless cloud database so that whenever I update prices, change an announcement, or add a product in the Studio Manager, the live website updates instantly for every visitor worldwide.
 > 
-> 2. api/media.js:
->    - GET handler: Verifies admin key and invokes @vercel/blob list() to return an array of { url, pathname, size, uploadedAt }.
->    - DELETE handler: Verifies admin key and invokes del() to remove assets by URL.
-> 
-> 3. api/upload.js:
->    - POST handler: Accepts JSON payload { filename, data } where data is a Base64 data URI. Converts data to a binary buffer and streams to @vercel/blob put(filename, buffer, { access: 'public', addRandomSuffix: false }). Returns canonical URL.
-> 
-> 4. CORS & Resilience:
->    - Set Access-Control-Allow-Origin: * and handle OPTIONS preflight requests on all endpoints.
+> 2. Bulletproof 100% Uptime Guarantee (Graceful Degradation):
+> - The website must never crash or show an ugly database error screen to shoppers.
+> - Implement a 3-tier fallback safety net:
+>   a) Default Catalog: The site must have a built-in local catalog of all 36 prints and brand stories ready to display instantly.
+>   b) Shopper Cache: The shopper's browser should remember recently loaded data so browsing is instant even on weak mobile connections.
+>   c) Live Cloud Revalidation: In the background, the site checks for live cloud updates and refreshes the items without interrupting the user.
+> - If the cloud database is ever undergoing maintenance or unreachable, the customer should still experience a fast, fully functional storefront without interruption.
 > ```
 
 ---
 
-### Phase 5 — Neon Serverless Postgres Database Engine
+### Milestone 5 — High-Speed Cloud Image Delivery Network
 
-**Goal:** Establish cloud database storage using Neon Postgres with connection pooling and a 3-tier fallback hierarchy.
+**Goal:** Delivering high-resolution product photography with sub-second speeds and zero server bottlenecks.
 
-> **Antigravity Prompt 5:**
+> **Antigravity Functional Prompt 5:**
 > ```text
-> Set up Neon Serverless Postgres for SambalKe:
+> Set up a high-performance cloud asset storage system for SambalKe:
 > 
-> 1. Database Schema:
->    - Create a single, hyper-resilient JSONB key-value table:
->      CREATE TABLE IF NOT EXISTS catalogue (
->        key VARCHAR(64) PRIMARY KEY,
->        data JSONB NOT NULL,
->        updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
->      );
+> 1. Fast Global Asset Storage:
+> - All 200+ high-resolution product photos, circular fabric swatches, artisan portraits, and brand assets must be hosted on a global cloud content delivery network (CDN).
+> - Images must load lightning-fast on mobile devices across India, the US, and worldwide with automatic edge caching.
 > 
-> 2. Data Seeding:
->    - Write a migration script to seed initial rows for keys:
->      'prints' (36 Crescent bags), 'other_products' (9 totes/potlis), 'edition_pricing' (Luxe ₹2,990 / Premium ₹2,490), 'storefront_settings', 'reels', and 'brand_content'.
+> 2. Clean, Permanent URLs:
+> - Image links should have clean, readable, canonical paths (e.g., /images/products/luxe_crimson_passapalli.jpg) rather than messy, temporary strings, ensuring they can be safely shared and indexed by search engines.
 > 
-> 3. 3-Tier Fallback Hierarchy in Frontend:
->    - Tier 1: Local hardcoded defaults in data.js (ensures instant render and offline survival).
->    - Tier 2: Client LocalStorage cache of previously loaded data.
->    - Tier 3: Asynchronous background fetch to /api/products; seamlessly updates DOM on arrival.
+> 3. Automated Asset Migration:
+> - Provide an automated migration script that can transfer all our product photos into the cloud storage in parallel, verify that every image uploaded with zero corruption, and automatically update all website links to point to the new high-speed storage.
 > ```
 
 ---
 
-### Phase 6 — Vercel Blob CDN & 200+ Asset Automated Migration
+### Milestone 6 — Custom Domain, Clean Redirection & Edge Security
 
-**Goal:** Store high-resolution photography on Vercel Blob CDN with canonical, clean URL paths and parallel migration.
+**Goal:** Connecting the official brand domain with SSL encryption, canonical redirection, and bot protection.
 
-> **Antigravity Prompt 6:**
+> **Antigravity Functional Prompt 6:**
 > ```text
-> Configure Vercel Blob storage and migrate all assets:
+> Configure our custom domain 'sambalke.com' for production:
 > 
-> 1. Environment Configuration:
->    - Connect Vercel Blob store (BLOB_READ_WRITE_TOKEN) in Vercel Project Settings.
+> 1. Production Storefront Address:
+> - Link our official domain 'www.sambalke.com' as the primary storefront address with an automatic, free SSL security certificate (HTTPS).
 > 
-> 2. Migration Script (scripts/migrate-to-new-blob.mjs):
->    - Write a Node.js script using @vercel/blob that downloads all 218 images from the legacy CDN, converts them to streams, and uploads them to the new Blob store using canonical paths (addRandomSuffix: false).
->    - Generate a JSON mapping file (scripts/blob-migration-map.json) recording oldUrl -> newUrl.
+> 2. Canonical Domain Redirection:
+> - When a customer types 'sambalke.com' (without www), it must instantly and permanently redirect (HTTP 308) to 'https://www.sambalke.com/'. This ensures brand consistency and prevents Google from penalizing us for duplicate content.
 > 
-> 3. Codebase URL Replacement:
->    - Batch-replace all references to the legacy CDN across index.html, data.js, admin.html, and documentation with the new canonical CDN base URL. Verify 0 legacy URLs remain.
+> 3. Cloudflare DNS & Proxy Protection:
+> - Configure Cloudflare DNS records to direct traffic directly to our hosting platform.
+> - Ensure the records are configured as 'DNS Only' to allow direct SSL issuance and prevent 'Proxy Loop' or DDOS mitigation conflicts.
+> - Remove any old parking IP addresses or conflicting records so the domain resolves cleanly worldwide.
 > ```
 
 ---
 
-### Phase 7 — Custom Domain, Cloudflare DNS & Direct SSL Termination
+### Milestone 7 — Zero-Cost Business Email Infrastructure (`info@sambalke.com`)
 
-**Goal:** Route the custom domain `sambalke.com` and `www.sambalke.com` with 308 canonical redirection and zero proxy conflicts.
+**Goal:** Inbound forwarding and authenticated outbound replies directly inside personal Gmail without paid subscriptions.
 
-> **Antigravity Prompt 7:**
+> **Antigravity Functional Prompt 7:**
 > ```text
-> Configure production domains for SambalKe:
+> Set up a professional business email address for our brand at 'info@sambalke.com':
 > 
-> 1. Vercel Domain Assignment:
->    - Add custom domain 'www.sambalke.com' as the primary production domain.
->    - Add apex domain 'sambalke.com' configured with a 308 Permanent Redirect to 'www.sambalke.com'.
+> 1. Inbound Customer Emails (Cloudflare Email Routing):
+> - Whenever a customer, wholesale partner, or press contact sends an email to 'info@sambalke.com' (or 'care@sambalke.com'), it must immediately forward straight into my personal Gmail inbox for free.
+> - Configure Cloudflare Email Routing with destination address verification and custom address routing rules.
 > 
-> 2. Cloudflare DNS Records:
->    - Point A record for '@' (sambalke.com) to Vercel IP: 76.76.21.21.
->    - Point A record for 'www' (www.sambalke.com) to Vercel IP: 76.76.21.21.
->    - CRITICAL: Set Proxy Status to 'DNS only' (Grey Cloud). This prevents Vercel's 'Proxy Detected' warning and lets Vercel issue direct Let's Encrypt SSL certificates.
+> 2. Outbound Replying & Sending from Gmail (Send-As):
+> - When I reply to a customer from my personal Gmail, the customer must see 'From: info@sambalke.com' (SambalKe Studio) — NOT my personal Gmail address.
+> - Connect an authenticated outbound SMTP relay service (e.g. Brevo) to Gmail's 'Send mail as' setting so outbound messages are properly sent.
 > 
-> 3. Conflict Resolution:
->    - Delete any older parking A records or conflicting CNAME records prior to adding the 76.76.21.21 entries.
+> 3. 100% Deliverability & Anti-Spam Security:
+> - Configure all essential domain security records in Cloudflare DNS:
+>   a) Unified SPF record authorizing both Cloudflare forwarding and our outbound sending service.
+>   b) Cryptographic DKIM keys so recipient mailboxes (Gmail, Yahoo, Outlook) verify the email is authentic.
+>   c) A DMARC policy so our emails land straight in the customer's inbox and never get dumped into the Spam/Junk folder.
+> 
+> 4. Website Integration:
+> - Add a direct, clickable 'info@sambalke.com' contact link in the website footer alongside our WhatsApp and Instagram links, and set it as the default studio email in the Studio Manager.
 > ```
 
 ---
 
-### Phase 8 — Enterprise Business Email Infrastructure (`info@sambalke.com`)
-
-**Goal:** Zero-cost business email routing: inbound mail forwards to Gmail, outbound replies send from Gmail as `info@sambalke.com` with authenticated Brevo SMTP.
-
-> **Antigravity Prompt 8:**
-> ```text
-> Configure business email for info@sambalke.com:
-> 
-> 1. Inbound Routing (Cloudflare Email Routing):
->    - In Cloudflare Dashboard -> sambalke.com -> Email Routing:
->      a) Add destination address: Your personal Gmail address and click the verification link.
->      b) Create routing rule: Custom address 'info' -> Send to verified Gmail.
->      c) Add Cloudflare MX records to DNS: route1.mx.cloudflare.net (86), route2.mx.cloudflare.net (15), route3.mx.cloudflare.net (38).
-> 
-> 2. Outbound Sending (Gmail + Brevo SMTP):
->    - In Brevo (app.brevo.com): Generate master SMTP key under Profile -> SMTP & API.
->    - In Cloudflare DNS: Update SPF TXT record on '@' to:
->      v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all
->    - Add Brevo DKIM CNAME records: brevo1._domainkey and brevo2._domainkey.
->    - In Gmail: Settings -> Accounts and Import -> 'Send mail as' -> Add info@sambalke.com.
->      Configure host: smtp-relay.brevo.com, port: 587, TLS, and enter Brevo SMTP key.
->      Verify via the confirmation email received in Gmail.
-> 
-> 3. Storefront Integration:
->    - Add mailto:info@sambalke.com link to footer in index.html and update supportEmail in admin/js/state.js.
-> ```
-
----
-
-### Phase 9 — SEO, OpenGraph Social Preview & Image Sitemap
+### Milestone 8 — Search Engine Discovery & Social Share Cards
 
 **Goal:** High-conversion social preview cards on WhatsApp, iMessage, and Twitter, with Google Image indexing.
 
-> **Antigravity Prompt 9:**
+> **Antigravity Functional Prompt 8:**
 > ```text
-> Implement search engine optimization and social preview cards:
+> Optimize SambalKe for search engines and social media sharing:
 > 
-> 1. Canonical & OpenGraph Meta Tags (index.html):
->    - Add <link rel='canonical' href='https://www.sambalke.com/'>.
->    - Add og:title, og:description, og:url, og:type ('website'), and og:image pointing to the high-res Crimson Passapalli bag on Vercel Blob.
->    - Add twitter:card ('summary_large_image'), twitter:site ('@sambal.ke'), and twitter:image.
+> 1. High-Converting Social Share Cards (OpenGraph & Twitter):
+> - When anyone shares a link to 'sambalke.com' on WhatsApp, iMessage, Instagram, Facebook, or Twitter/X, a rich, editorial preview card must automatically appear.
+> - The card must feature our flagship Crimson Passapalli handbag photo, our verified brand title ('SambalKe — Sambalpuri, Reimagined | Handcrafted Artisanal Bags'), and an evocative description.
 > 
-> 2. robots.txt:
->    - Allow root crawling, disallow /admin.html and /api/, and link to Sitemap: https://www.sambalke.com/sitemap.xml.
+> 2. Search Engine Crawler Directives (robots.txt):
+> - Provide a clean robots.txt file that invites search engines to index our storefront, product collections, and heritage pages, while keeping the administrative studio manager (/admin.html) and internal APIs protected from public indexing.
 > 
-> 3. sitemap.xml with Google Image Sitemap Extensions:
->    - Include URLs for /, /#collection, /#heritage, /#reels, and /#faq.
->    - Embed <image:image> tags with <image:loc>, <image:title>, and <image:caption> for hero handbags and brand logos.
+> 3. Google Image Sitemap:
+> - Generate a comprehensive sitemap.xml featuring rich Google Image extensions for every one of our 36 handcrafted bags and our brand logo, ensuring Google Image Search shows our products to shoppers searching for authentic Indian handloom luxury.
 > ```
 
 ---
 
-### Phase 10 — Git Clean History, Repository Hygiene & CI/CD Pipeline
+### Milestone 9 — Automated Cloud Publishing & Source Repository Hygiene
 
-**Goal:** Clean author commits, zero references to past contributors, and automated production deploys on `main`.
+**Goal:** Clean version control, single brand author identity, and zero-downtime automated publishing.
 
-> **Antigravity Prompt 10:**
+> **Antigravity Functional Prompt 9:**
 > ```text
-> Finalize repository hygiene and automated deployment:
+> Set up a professional automated publishing pipeline for SambalKe:
 > 
-> 1. Git Identity Configuration:
->    - git config user.name 'pranatid007'
->    - git config user.email 'pranatid007@gmail.com'
+> 1. Clean Author Identity:
+> - Ensure all repository history and future commits are 100% attributed to our official brand account ('pranatid007 <pranatid007@gmail.com>'), eliminating any historical references to older or personal accounts.
 > 
-> 2. History Rewrite (if needed):
->    - If migrating from another account, run git filter-branch or git-filter-repo to rewrite 100% of historical commits to the new author name and email.
->    - Clean backup refs (git for-each-ref --format='delete %(refname)' refs/original | git update-ref --stdin).
+> 2. Automated Zero-Downtime Deployment:
+> - Connect our GitHub repository directly to our cloud hosting platform.
+> - Every time we approve a change on the main branch, the platform must automatically build, test, and deploy the update live to 'https://www.sambalke.com' within seconds with zero website downtime.
 > 
-> 3. Connect GitHub to Vercel:
->    - Set remote origin to https://github.com/pranatid007/SambalKe.git.
->    - Push to main. Vercel automatically deploys commits to production with instant preview links.
+> 3. Local Workspace Organization:
+> - Ensure our local development directory is cleanly organized under 'sambalke/' with distinct folders for original raw catalogues ('SambalKe-catalogues/') to prevent naming collisions.
 > ```
 
 ---
 
-## ⚡ Master Quick-Reference Execution Matrix
+## ⚡ Master Quick-Reference Sequence (Prompts 1 through 9)
 
-| Step | Milestone | Key Deliverables | Verification Command / Check |
+| Step | Milestone | Functional Deliverable | Customer / Business Outcome |
 | :---: | :--- | :--- | :--- |
-| **01** | Scaffolding & Tokens | `index.html`, `styles.css`, `app.js`, `data.js` | Zero npm build errors; sub-millisecond local launch |
-| **02** | Interactive Studio | Travertine plinth canvas, swatch matrix, cart drawer | Clicking swatches updates image, price, and tier instantly |
-| **03** | Headless CMS | `admin.html`, 13 modular sections, media picker | `admin.html` loads with `x-admin-key: sambalke2026` |
-| **04** | Serverless APIs | `/api/products`, `/api/media`, `/api/upload` | `curl -s https://www.sambalke.com/api/products` returns JSON |
-| **05** | Neon Postgres | `catalogue` table with JSONB key-value schema | `SELECT * FROM catalogue;` returns seeded rows |
-| **06** | Vercel Blob CDN | 218+ assets on `@vercel/blob` with clean paths | Zero legacy CDN URLs remain in codebase |
-| **07** | Custom Domain | `sambalke.com` 308 redirect to `www.sambalke.com` | `curl -I https://sambalke.com` returns HTTP 308 |
-| **08** | Business Email | Inbound Cloudflare routing + Brevo SMTP Send-As | Test email to `info@sambalke.com` arrives in Gmail |
-| **09** | SEO & Social Cards | OpenGraph tags, `robots.txt`, and `sitemap.xml` | `curl -s https://www.sambalke.com/robots.txt` returns 200 |
-| **10** | Clean Git & CI/CD | 100% single-author commits pushed to `origin main` | GitHub commits show verified author `pranatid007` |
+| **01** | Brand Vision & Styling | Luxury terracotta/gold theme, fluid typography, sticky header | High-fashion editorial look; sub-second mobile page loads |
+| **02** | Interactive Studio | Travertine plinth canvas, Ikat swatch matrix, WhatsApp cart | Tactile bag exploration, custom gift cards, WhatsApp orders |
+| **03** | Visual Studio Manager | 13-section visual page builder, bulk pricing editor | Founder can run the website without developers or coding |
+| **04** | Real-Time Sync & Uptime | Global cloud database, 3-tier offline fallback | Instant global updates; site never crashes even if offline |
+| **05** | High-Speed Media CDN | 200+ assets hosted on global edge CDN with clean URLs | Photos load instantly across India, US, and worldwide |
+| **06** | Custom Domain & Routing | `sambalke.com` 308 redirect to `www.sambalke.com` | Official brand domain with direct SSL and DDoS protection |
+| **07** | Professional Business Email | Inbound Cloudflare routing + Brevo SMTP Send-As | Receive and reply as `info@sambalke.com` in Gmail for free |
+| **08** | SEO & Social Preview Cards | OpenGraph cards for WhatsApp/iMessage, image sitemap | High-conversion preview cards and Google image indexing |
+| **09** | Automated Publishing | Single-author Git commits, automated cloud CI/CD | One-click updates published live with zero downtime |
 
 ---
 
-## 🔄 Document Maintenance Protocol
+## 🔄 Living Document Protocol
 
-To ensure this document remains an evergreen, living blueprint as SambalKe evolves:
-1. **Adding New Serverless Endpoints:** When new APIs (e.g. Stripe/Razorpay payment webhooks, SMS alerts) are added, document the endpoint in Phase 4 and the database schema in Phase 5.
-2. **Adding Email Aliases:** If additional addresses (e.g. `orders@sambalke.com`, `press@sambalke.com`) are activated, append the routing rule to Phase 8.
-3. **Dual-Format Parity:** Both this Markdown playbook (`ANTIGRAVITY_BUILD_PLAYBOOK.md`) and the Microsoft Word document (`SambalKe_Antigravity_Master_Build_Playbook.docx`) must be updated simultaneously upon each major architectural release.
-
----
-*© 2026 SambalKe. Authored for the Antigravity Autonomous Agent Engineering Suite.*
+To ensure this functional playbook remains evergreen as SambalKe expands:
+1. **New Customer Features:** When adding capabilities like online credit card payments, international courier calculators, or SMS order tracking, draft the customer experience and user journey in a new Milestone section first.
+2. **New Business Email Channels:** When creating team aliases (e.g. `orders@sambalke.com`, `press@sambalke.com`), update Milestone 7.
+3. **Dual-Format Parity:** Both the Markdown document (`ANTIGRAVITY_BUILD_PLAYBOOK.md`) and Word document (`SambalKe_Antigravity_Master_Build_Playbook.docx`) are maintained together.
