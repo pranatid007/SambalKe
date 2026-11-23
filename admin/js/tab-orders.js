@@ -13,8 +13,521 @@ const COURIER_TRACKING_URLS = {
   'Shiprocket': (awb) => `https://shiprocket.co/tracking/${awb}`
 };
 
-// Default sample orders if none exist (clean initial state)
-const DEFAULT_INITIAL_ORDERS = [];
+// Master Imported Orders from SambalKe Master Workbook (Order Tracker)
+const DEFAULT_INITIAL_ORDERS = [
+  {
+    "id": "SBK-1001",
+    "date": "2026-09-19",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Anita Satpathy",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1001",
+        "name": "Blue Putli Print (Tote Bag)",
+        "edition": "Basic",
+        "price": 1100,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/categories/cat_tote_bag.jpg"
+      }
+    ],
+    "totalAmount": 1100,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-09-29",
+    "notes": "Relation: Mother-PD \u2022 Channel: Internal Connect \u2022 Bag Type: Tote Bag \u2022 Size: Standard \u2022 Target Date: 2026-09-29"
+  },
+  {
+    "id": "SBK-1002",
+    "date": "2026-09-19",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Pammi Susari",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1002",
+        "name": "Blue Putli Print (Tote Bag)",
+        "edition": "Basic",
+        "price": 1000,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/categories/cat_tote_bag.jpg"
+      }
+    ],
+    "totalAmount": 1000,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-09-29",
+    "notes": "Relation: Cousin Sister-Mayi \u2022 Channel: Internal Connect \u2022 Bag Type: Tote Bag \u2022 Size: Large \u2022 Target Date: 2026-09-29"
+  },
+  {
+    "id": "SBK-1003",
+    "date": "2026-09-19",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Anita Satpathy(for Mukul Aunty)",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1003",
+        "name": "Blue Kuteer Crescent",
+        "edition": "Basic",
+        "price": 1000,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_kuteer_crescent.jpg"
+      }
+    ],
+    "totalAmount": 1000,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-09-29",
+    "notes": "Relation: Mother-PD \u2022 Channel: Internal Connect \u2022 Bag Type: Crescent Hobo \u2022 Size: Standard \u2022 Target Date: 2026-09-29"
+  },
+  {
+    "id": "SBK-1004",
+    "date": "2026-09-24",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Parimala",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1004",
+        "name": "Red Diamond",
+        "edition": "Basic",
+        "price": 1150,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_crimson_passapalli.jpg"
+      }
+    ],
+    "totalAmount": 1150,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-02",
+    "notes": "Relation: Manipal Friend-PD \u2022 Channel: Internal Connect \u2022 Bag Type: Crescent Hobo \u2022 Size: Large \u2022 Target Date: 2026-10-02"
+  },
+  {
+    "id": "SBK-1005",
+    "date": "2026-09-28",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Abhisek S",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1005",
+        "name": "Hirak Arc",
+        "edition": "Premium",
+        "price": 1200,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_hirak_arc.jpg"
+      }
+    ],
+    "totalAmount": 1200,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-10",
+    "notes": "Relation: College Friend-PD \u2022 Channel: Internal Connect \u2022 Bag Type: Crescent Hobo \u2022 Size: Large \u2022 Target Date: 2026-10-10"
+  },
+  {
+    "id": "SBK-1006",
+    "date": "2026-09-28",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Abhisek S",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1006",
+        "name": "Classic Passapalli",
+        "edition": "Premium",
+        "price": 1800,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_crimson_passapalli.jpg"
+      }
+    ],
+    "totalAmount": 1800,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-10",
+    "notes": "Relation: College Friend-PD \u2022 Channel: Internal Connect \u2022 Bag Type: Crescent Hobo \u2022 Size: Large \u2022 Target Date: 2026-10-10"
+  },
+  {
+    "id": "SBK-1007",
+    "date": "2026-10-02",
+    "status": "delivered",
+    "source": "Direct Referral",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Sampa Dash",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1007",
+        "name": "Hirak Arc",
+        "edition": "Premium",
+        "price": 1200,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_hirak_arc.jpg"
+      }
+    ],
+    "totalAmount": 1200,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-11",
+    "notes": "Relation: Aunt-PD \u2022 Channel: Relative \u2022 Bag Type: Crescent Hobo \u2022 Size: Large \u2022 Target Date: 2026-10-11"
+  },
+  {
+    "id": "SBK-1008",
+    "date": "2026-10-02",
+    "status": "delivered",
+    "source": "Direct Referral",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Sampa Dash",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1008",
+        "name": "Classic Passapalli",
+        "edition": "Premium",
+        "price": 1500,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_crimson_passapalli.jpg"
+      }
+    ],
+    "totalAmount": 1500,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-11",
+    "notes": "Relation: Aunt-PD \u2022 Channel: Relative \u2022 Bag Type: Crescent Hobo \u2022 Size: Large \u2022 Target Date: 2026-10-11"
+  },
+  {
+    "id": "SBK-1009",
+    "date": "2026-10-05",
+    "status": "delivered",
+    "source": "Instagram",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Yukta(askyukta)",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1009",
+        "name": "Van Katha",
+        "edition": "Premium",
+        "price": 1500,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_van_katha.jpg"
+      }
+    ],
+    "totalAmount": 1500,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-24",
+    "notes": "Relation: Online Customer \u2022 Bag Type: Crescent Hobo \u2022 Size: Standard \u2022 Target Date: 2026-10-05"
+  },
+  {
+    "id": "SBK-1010",
+    "date": "2026-10-11",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Neha Goel",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1010",
+        "name": "Konark Chakra",
+        "edition": "Premium",
+        "price": 1900,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_konark_chakra.jpg"
+      }
+    ],
+    "totalAmount": 1900,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-21",
+    "notes": "Relation: College Friend-Nihar \u2022 Channel: Internal Connect \u2022 Bag Type: Crescent Hobo \u2022 Size: Standard \u2022 Customized: Yes \u2022 Target Date: 2026-10-21"
+  },
+  {
+    "id": "SBK-1011",
+    "date": "2026-10-16",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Asha Tulshyan",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1011",
+        "name": "Blue Checks",
+        "edition": "Luxe",
+        "price": 3150,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_crimson_passapalli.jpg"
+      }
+    ],
+    "totalAmount": 3150,
+    "giftMessage": "",
+    "courier": "India Post",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-29",
+    "notes": "Relation: Professional Networl \u2022 Channel: Internal Connect \u2022 Bag Type: Crescent Hobo \u2022 Size: Standard \u2022 Target Date: 2026-10-28"
+  },
+  {
+    "id": "SBK-1012",
+    "date": "2026-10-16",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Asha Tulshyan",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1012",
+        "name": "Konark Chakra",
+        "edition": "Premium",
+        "price": 2150,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_konark_chakra.jpg"
+      }
+    ],
+    "totalAmount": 2150,
+    "giftMessage": "",
+    "courier": "India Post",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-29",
+    "notes": "Relation: Professional Networl \u2022 Channel: Internal Connect \u2022 Bag Type: Crescent Hobo \u2022 Size: Standard \u2022 Target Date: 2026-10-28"
+  },
+  {
+    "id": "SBK-1013",
+    "date": "2026-10-16",
+    "status": "shipped",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Divya Anand",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1013",
+        "name": "Regal Bloom",
+        "edition": "Premium",
+        "price": 2050,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_regal_bloom.jpg"
+      }
+    ],
+    "totalAmount": 2050,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-30",
+    "notes": "Relation: College Friend-PD \u2022 Channel: Internal Connect \u2022 Bag Type: Crescent Hobo \u2022 Size: Standard \u2022 Target Date: 2026-10-30"
+  },
+  {
+    "id": "SBK-1014",
+    "date": "2026-10-16",
+    "status": "shipped",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Pending",
+    "customerName": "Divya Anand",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1014",
+        "name": "Van Katha (Bagpack)",
+        "edition": "Premium",
+        "price": 3000,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_van_katha.jpg"
+      }
+    ],
+    "totalAmount": 3000,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-16",
+    "notes": "Relation: College Friend-PD \u2022 Channel: Internal Connect \u2022 Bag Type: Bagpack \u2022 Size: Small - Kids"
+  },
+  {
+    "id": "SBK-1015",
+    "date": "2026-10-24",
+    "status": "delivered",
+    "source": "Instagram",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Sulagna Mishra(coldcoffee_821)",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1015",
+        "name": "Van Katha",
+        "edition": "Premium",
+        "price": 2050,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_van_katha.jpg"
+      }
+    ],
+    "totalAmount": 2050,
+    "giftMessage": "",
+    "courier": "India Post",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-10-31",
+    "notes": "Relation: Online Customer \u2022 Bag Type: Crescent Hobo \u2022 Size: Standard \u2022 Target Date: 2026-11-05"
+  },
+  {
+    "id": "SBK-1016",
+    "date": "2026-11-02",
+    "status": "delivered",
+    "source": "Direct Inquiry",
+    "paymentMethod": "UPI / Bank Transfer",
+    "paymentStatus": "Paid",
+    "customerName": "Anita Satpathy",
+    "customerPhone": "",
+    "customerEmail": "",
+    "address": "",
+    "city": "",
+    "state": "",
+    "pincode": "",
+    "items": [
+      {
+        "id": "item-1016",
+        "name": "Neel Chakra",
+        "edition": "Luxe",
+        "price": 2500,
+        "qty": 1,
+        "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_neel_chakra.jpg"
+      }
+    ],
+    "totalAmount": 2500,
+    "giftMessage": "",
+    "courier": "",
+    "trackingNumber": "",
+    "trackingUrl": "",
+    "shippingDate": "2026-11-12",
+    "notes": "Relation: Mother-PD \u2022 Channel: Internal Connect(for gifting) \u2022 Bag Type: Crescent Hobo \u2022 Size: Standard \u2022 Target Date: 2026-11-12"
+  }
+];
 
 // Initialize State
 if (!window.AdminState) window.AdminState = {};
@@ -30,15 +543,15 @@ async function loadOrdersData(isManual = false) {
     try {
       window.AdminState.ordersList = JSON.parse(cached);
     } catch (e) {
-      window.AdminState.ordersList = [];
+      window.AdminState.ordersList = [...DEFAULT_INITIAL_ORDERS];
     }
   } else {
-    window.AdminState.ordersList = [];
+    window.AdminState.ordersList = [...DEFAULT_INITIAL_ORDERS];
   }
 
-  // Purge legacy dummy orders (SBK-1001, SBK-1002) from client cache if present
-  if (Array.isArray(window.AdminState.ordersList) && window.AdminState.ordersList.some(o => o.id === 'SBK-1001' || o.id === 'SBK-1002')) {
-    window.AdminState.ordersList = window.AdminState.ordersList.filter(o => o.id !== 'SBK-1001' && o.id !== 'SBK-1002');
+  // Purge legacy test dummy orders (Aarushi / Priyanka) if present in client cache
+  if (Array.isArray(window.AdminState.ordersList) && window.AdminState.ordersList.some(o => o.customerName === 'Aarushi Sengupta' || o.customerName === 'Priyanka Nair')) {
+    window.AdminState.ordersList = window.AdminState.ordersList.filter(o => o.customerName !== 'Aarushi Sengupta' && o.customerName !== 'Priyanka Nair');
     localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
   }
 
@@ -55,14 +568,16 @@ async function loadOrdersData(isManual = false) {
 
     if (res.ok) {
       const data = await res.json();
-      if (data && Array.isArray(data.orders)) {
-        // Filter out legacy dummy orders if any exist in cloud payload
-        window.AdminState.ordersList = data.orders.filter(o => o.id !== 'SBK-1001' && o.id !== 'SBK-1002');
+      if (data && Array.isArray(data.orders) && data.orders.length > 0) {
+        window.AdminState.ordersList = data.orders.filter(o => o.customerName !== 'Aarushi Sengupta' && o.customerName !== 'Priyanka Nair');
         localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
         updateNavOrdersBadge();
         if (isManual && typeof showToast === 'function') {
           showToast(`✓ Cloud sync complete: ${window.AdminState.ordersList.length} orders loaded`);
         }
+      } else if (DEFAULT_INITIAL_ORDERS.length > 0 && (!data || !data.orders || data.orders.length === 0)) {
+        window.AdminState.ordersList = [...DEFAULT_INITIAL_ORDERS];
+        saveOrdersData(true);
       }
     }
   } catch (err) {
@@ -548,7 +1063,15 @@ function openEditOrderModal(orderId) {
 
 function openOrderFormModal(existingOrder) {
   const isEdit = !!existingOrder;
-  const nextId = isEdit ? existingOrder.id : `SBK-${1000 + (window.AdminState.ordersList.length + 1)}`;
+  let maxNum = 1000;
+  (window.AdminState.ordersList || []).forEach(o => {
+    const m = (o.id || '').match(/SBK-(\d+)/i);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n > maxNum) maxNum = n;
+    }
+  });
+  const nextId = isEdit ? existingOrder.id : `SBK-${maxNum + 1}`;
   const today = isEdit ? (existingOrder.date || '') : new Date().toISOString().split('T')[0];
 
   const bagPrints = window.AdminState.printsList || [];

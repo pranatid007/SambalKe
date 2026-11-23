@@ -6,3 +6,6 @@ node_modules/
 .env*
 images/
 scripts/blob-migration-map.json
+*.xlsx
+imported_orders.json
+
