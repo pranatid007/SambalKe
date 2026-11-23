@@ -13,73 +13,8 @@ const COURIER_TRACKING_URLS = {
   'Shiprocket': (awb) => `https://shiprocket.co/tracking/${awb}`
 };
 
-// Default sample orders if none exist
-const DEFAULT_INITIAL_ORDERS = [
-  {
-    id: "SBK-1001",
-    date: "2026-11-21",
-    status: "shipped",
-    source: "WhatsApp",
-    paymentMethod: "UPI",
-    paymentStatus: "Paid",
-    customerName: "Aarushi Sengupta",
-    customerPhone: "+91 98301 22345",
-    customerEmail: "aarushi.sengupta@gmail.com",
-    address: "Flat 4B, Silver Oak Heights, Southern Avenue",
-    city: "Kolkata",
-    state: "West Bengal",
-    pincode: "700029",
-    items: [
-      {
-        id: "luxe-crimson-passapalli",
-        name: "Crimson Passapalli Crescent",
-        edition: "Luxe",
-        price: 2990,
-        qty: 1,
-        image: "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_crimson_passapalli.jpg"
-      }
-    ],
-    totalAmount: 2990,
-    giftMessage: "Happy Birthday Maa! Handcrafted with pure love.",
-    courier: "Blue Dart",
-    trackingNumber: "BD982736410IN",
-    trackingUrl: "https://www.bluedart.com/tracking?trackNumber=BD982736410IN",
-    shippingDate: "2026-11-22",
-    notes: "Weaver: Arjun Meher. Packed in heritage satin dustbag."
-  },
-  {
-    id: "SBK-1002",
-    date: "2026-11-22",
-    status: "pending",
-    source: "Instagram DM",
-    paymentMethod: "Bank Transfer",
-    paymentStatus: "Paid",
-    customerName: "Priyanka Nair",
-    customerPhone: "+91 98450 78912",
-    customerEmail: "priyanka.nair@outlook.com",
-    address: "Villa 12, Sobha Primrose, Bellandur",
-    city: "Bengaluru",
-    state: "Karnataka",
-    pincode: "560103",
-    items: [
-      {
-        id: "luxe-chilika-migration",
-        name: "Chilika Migration Luxe Bag",
-        edition: "Luxe",
-        price: 2990,
-        qty: 1,
-        image: "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/luxe_chilika_migration.jpg"
-      }
-    ],
-    totalAmount: 2990,
-    giftMessage: "",
-    courier: "",
-    trackingNumber: "",
-    trackingUrl: "",
-    shippingDate: "",
-    notes: "Customer requested expedited dispatch for weekend anniversary."
-  }
-];
+// Default sample orders if none exist (clean initial state)
+const DEFAULT_INITIAL_ORDERS = [];
 
 // Initialize State
 if (!window.AdminState) window.AdminState = {};
@@ -95,10 +30,16 @@ async function loadOrdersData(isManual = false) {
     try {
       window.AdminState.ordersList = JSON.parse(cached);
     } catch (e) {
-      window.AdminState.ordersList = [...DEFAULT_INITIAL_ORDERS];
+      window.AdminState.ordersList = [];
     }
   } else {
-    window.AdminState.ordersList = [...DEFAULT_INITIAL_ORDERS];
+    window.AdminState.ordersList = [];
+  }
+
+  // Purge legacy dummy orders (SBK-1001, SBK-1002) from client cache if present
+  if (Array.isArray(window.AdminState.ordersList) && window.AdminState.ordersList.some(o => o.id === 'SBK-1001' || o.id === 'SBK-1002')) {
+    window.AdminState.ordersList = window.AdminState.ordersList.filter(o => o.id !== 'SBK-1001' && o.id !== 'SBK-1002');
+    localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
   }
 
   updateNavOrdersBadge();
@@ -114,16 +55,14 @@ async function loadOrdersData(isManual = false) {
 
     if (res.ok) {
       const data = await res.json();
-      if (data && Array.isArray(data.orders) && data.orders.length > 0) {
-        window.AdminState.ordersList = data.orders;
+      if (data && Array.isArray(data.orders)) {
+        // Filter out legacy dummy orders if any exist in cloud payload
+        window.AdminState.ordersList = data.orders.filter(o => o.id !== 'SBK-1001' && o.id !== 'SBK-1002');
         localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
         updateNavOrdersBadge();
         if (isManual && typeof showToast === 'function') {
-          showToast(`✓ Cloud sync complete: ${data.orders.length} orders loaded`);
+          showToast(`✓ Cloud sync complete: ${window.AdminState.ordersList.length} orders loaded`);
         }
-      } else if (window.AdminState.ordersList.length > 0) {
-        // Sync initial orders to cloud
-        saveOrdersData(true);
       }
     }
   } catch (err) {
