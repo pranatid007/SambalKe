@@ -143,7 +143,7 @@ async function autoMigrateIfEmpty(sql) {
         VALUES (
           ${o.id},
           ${custId},
-          ${oDate}::date,
+          ${oDate},
           ${o.status || 'pending'},
           ${o.source || 'Direct Inquiry'},
           ${Number(o.totalAmount || 0)},
@@ -152,7 +152,7 @@ async function autoMigrateIfEmpty(sql) {
           ${o.courier || ''},
           ${o.trackingNumber || ''},
           ${o.trackingUrl || ''},
-          ${sDate ? sql`${sDate}::date` : null},
+          ${sDate || null},
           ${o.giftMessage || ''},
           ${o.notes || ''},
           NOW()
@@ -376,7 +376,7 @@ export default async function handler(req, res) {
           VALUES (
             ${o.id},
             ${custId},
-            ${oDate}::date,
+            ${oDate},
             ${o.status || 'pending'},
             ${o.source || 'Website'},
             ${Number(o.totalAmount || 0)},
@@ -385,7 +385,7 @@ export default async function handler(req, res) {
             ${o.courier || ''},
             ${o.trackingNumber || ''},
             ${o.trackingUrl || ''},
-            ${sDate ? sql`${sDate}::date` : null},
+            ${sDate || null},
             ${o.giftMessage || ''},
             ${o.notes || ''},
             NOW()
