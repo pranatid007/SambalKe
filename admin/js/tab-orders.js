@@ -677,9 +677,22 @@ function setOrderFilter(status) {
 }
 
 function handleOrderSearch(e) {
-  window.AdminState.orderSearch = e.target.value.toLowerCase().trim();
+  window.AdminState.orderSearch = e.target.value;
   renderOrdersTab();
 }
+
+function clearOrderSearch() {
+  window.AdminState.orderSearch = '';
+  const input = document.getElementById('orderSearchInput');
+  if (input) {
+    input.value = '';
+    input.focus();
+  }
+  renderOrdersTab();
+}
+
+window.clearOrderSearch = clearOrderSearch;
+window.handleOrderSearch = handleOrderSearch;
 
 // Column Sorting Function
 function setOrderSort(col) {
@@ -714,14 +727,15 @@ function renderSortTh(colKey, label, extraStyle = '') {
 }
 
 // Render Orders Tab
-function renderOrdersTab() {
+function renderOrdersTab(forceFullReset = false) {
   const container = document.getElementById('tab-orders');
   if (!container) return;
 
   try {
     const orders = window.AdminState.ordersList || [];
     const currentFilter = window.AdminState.orderFilter || 'all';
-    const query = window.AdminState.orderSearch || '';
+    const rawSearch = window.AdminState.orderSearch || '';
+    const query = rawSearch.toLowerCase().trim();
 
     // Metrics
     const totalCount = orders.length;
@@ -739,8 +753,10 @@ function renderOrdersTab() {
       if (!matchesStatus) return false;
 
       if (!query) return true;
-      const searchTarget = `${o.id} ${o.customerName} ${o.customerPhone} ${o.customerEmail} ${o.courier} ${o.trackingNumber} ${(o.items || []).map(i => i.name).join(' ')}`.toLowerCase();
-      return searchTarget.includes(query);
+      const searchTarget = `${o.id || ''} ${o.customerName || ''} ${o.customerPhone || ''} ${o.customerEmail || ''} ${o.city || ''} ${o.state || ''} ${o.courier || ''} ${o.trackingNumber || ''} ${(o.items || []).map(i => i.name).join(' ')}`.toLowerCase();
+      // Support multi-word search queries (e.g. "anita passapalli")
+      const words = query.split(/\s+/).filter(Boolean);
+      return words.every(word => searchTarget.includes(word));
     });
 
     // Sort Filtered List
@@ -811,14 +827,98 @@ function renderOrdersTab() {
       }
     });
 
+    // Helper: generate the table HTML
+    const tableHtml = filtered.length === 0 ? `
+      <div class="orders-empty-state">
+        <div class="orders-empty-icon">👜</div>
+        <h3>No Orders Found</h3>
+        <p>${query ? `No orders match your search for "<strong>${escapeHtml(rawSearch)}</strong>".` : 'No orders match your active filter or search criteria.'} Click below to log a new order received from WhatsApp, Instagram, or direct inquiry.</p>
+        <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
+      </div>
+    ` : `
+      <table class="orders-table">
+        <thead>
+          <tr>
+            ${renderSortTh('id', 'Order #')}
+            ${renderSortTh('date', 'Date')}
+            ${renderSortTh('customer', 'Customer')}
+            ${renderSortTh('items', 'Handcrafted Items')}
+            ${renderSortTh('total', 'Total (₹)')}
+            ${renderSortTh('status', 'Order Status')}
+            ${renderSortTh('tracking', 'Shipping &amp; Tracking')}
+            <th style="text-align: center; width: 60px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(order => renderOrderRow(order)).join('')}
+        </tbody>
+      </table>
+    `;
+
+    const existingTableWrapper = document.getElementById('ordersTableWrapper');
+    const existingSearchInput = document.getElementById('orderSearchInput');
+
+    // =========================================================================
+    // IN-PLACE UPDATE: If the container shell already exists, update only the dynamic parts!
+    // Never re-render the search input while typing so focus and cursor are 100% preserved.
+    // =========================================================================
+    if (!forceFullReset && existingTableWrapper && existingSearchInput) {
+      // 1. Update Table contents
+      existingTableWrapper.innerHTML = tableHtml;
+
+      // 2. Update Metrics counters
+      const elTotal = document.getElementById('orderMetricTotal');
+      const elPending = document.getElementById('orderMetricPending');
+      const elShipped = document.getElementById('orderMetricShipped');
+      const elRevenue = document.getElementById('orderMetricRevenue');
+      if (elTotal) elTotal.textContent = totalCount;
+      if (elPending) elPending.textContent = pendingCount + readyCount;
+      if (elShipped) elShipped.textContent = shippedCount;
+      if (elRevenue) elRevenue.textContent = `₹${totalRevenue.toLocaleString('en-IN')}`;
+
+      // 3. Update Status Pills active & counts
+      document.querySelectorAll('#ordersStatusPills .status-pill-btn').forEach(btn => {
+        const filter = btn.dataset.filter;
+        btn.classList.toggle('active', filter === currentFilter);
+      });
+      const pAll = document.getElementById('pillCountAll');
+      const pPending = document.getElementById('pillCountPending');
+      const pReady = document.getElementById('pillCountReady');
+      const pShipped = document.getElementById('pillCountShipped');
+      const pDelivered = document.getElementById('pillCountDelivered');
+      if (pAll) pAll.textContent = totalCount;
+      if (pPending) pPending.textContent = pendingCount;
+      if (pReady) pReady.textContent = readyCount;
+      if (pShipped) pShipped.textContent = shippedCount;
+      if (pDelivered) pDelivered.textContent = deliveredCount;
+
+      // 4. Update Clear button in search box
+      const clearBtn = document.getElementById('orderSearchClearBtn');
+      if (clearBtn) {
+        clearBtn.style.display = rawSearch ? 'inline-flex' : 'none';
+      }
+
+      // 5. Keep search input in sync only if called from elsewhere (never touch if user is actively focused in it)
+      if (document.activeElement !== existingSearchInput) {
+        if (existingSearchInput.value !== rawSearch) {
+          existingSearchInput.value = rawSearch;
+        }
+      }
+
+      return;
+    }
+
+    // =========================================================================
+    // FULL INITIAL RENDER: Builds the static shell on first load
+    // =========================================================================
     container.innerHTML = `
       <!-- Top Metrics Row -->
-      <div class="orders-metrics-grid">
+      <div class="orders-metrics-grid" id="ordersMetricsGrid">
         <div class="order-metric-card">
           <div class="order-metric-icon icon-total">📦</div>
           <div class="order-metric-meta">
             <h4>Total Orders</h4>
-            <div class="order-metric-value">${totalCount}</div>
+            <div class="order-metric-value" id="orderMetricTotal">${totalCount}</div>
           </div>
         </div>
 
@@ -826,7 +926,7 @@ function renderOrdersTab() {
           <div class="order-metric-icon icon-pending">⏳</div>
           <div class="order-metric-meta">
             <h4>Pending Crafting</h4>
-            <div class="order-metric-value">${pendingCount + readyCount}</div>
+            <div class="order-metric-value" id="orderMetricPending">${pendingCount + readyCount}</div>
           </div>
         </div>
 
@@ -834,7 +934,7 @@ function renderOrdersTab() {
           <div class="order-metric-icon icon-shipped">🚚</div>
           <div class="order-metric-meta">
             <h4>Shipped / Transit</h4>
-            <div class="order-metric-value">${shippedCount}</div>
+            <div class="order-metric-value" id="orderMetricShipped">${shippedCount}</div>
           </div>
         </div>
 
@@ -842,25 +942,26 @@ function renderOrdersTab() {
           <div class="order-metric-icon icon-revenue">₹</div>
           <div class="order-metric-meta">
             <h4>Studio Revenue</h4>
-            <div class="order-metric-value">₹${totalRevenue.toLocaleString('en-IN')}</div>
+            <div class="order-metric-value" id="orderMetricRevenue">₹${totalRevenue.toLocaleString('en-IN')}</div>
           </div>
         </div>
       </div>
 
       <!-- Controls Bar -->
-      <div class="orders-control-bar">
+      <div class="orders-control-bar" id="ordersControlBar">
         <div class="orders-filters-left">
           <div class="orders-search-box">
             <span class="orders-search-icon">🔍</span>
-            <input type="text" placeholder="Search by customer, order #, phone, AWB..." value="${query}" oninput="handleOrderSearch(event)">
+            <input type="text" id="orderSearchInput" placeholder="Search by customer, order #, phone, AWB..." value="${escapeHtml(rawSearch)}" oninput="handleOrderSearch(event)">
+            <button type="button" class="orders-search-clear" id="orderSearchClearBtn" onclick="clearOrderSearch()" title="Clear search" style="${rawSearch ? 'display: inline-flex;' : 'display: none;'}">&times;</button>
           </div>
 
-          <div class="orders-status-pills">
-            <button class="status-pill-btn ${currentFilter === 'all' ? 'active' : ''}" onclick="setOrderFilter('all')">All (${totalCount})</button>
-            <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" onclick="setOrderFilter('pending')">Pending (${pendingCount})</button>
-            <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" onclick="setOrderFilter('ready')">Ready (${readyCount})</button>
-            <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" onclick="setOrderFilter('shipped')">Shipped (${shippedCount})</button>
-            <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" onclick="setOrderFilter('delivered')">Delivered (${deliveredCount})</button>
+          <div class="orders-status-pills" id="ordersStatusPills">
+            <button class="status-pill-btn ${currentFilter === 'all' ? 'active' : ''}" data-filter="all" onclick="setOrderFilter('all')">All (<span id="pillCountAll">${totalCount}</span>)</button>
+            <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" data-filter="pending" onclick="setOrderFilter('pending')">Pending (<span id="pillCountPending">${pendingCount}</span>)</button>
+            <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" data-filter="ready" onclick="setOrderFilter('ready')">Ready (<span id="pillCountReady">${readyCount}</span>)</button>
+            <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" data-filter="shipped" onclick="setOrderFilter('shipped')">Shipped (<span id="pillCountShipped">${shippedCount}</span>)</button>
+            <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" data-filter="delivered" onclick="setOrderFilter('delivered')">Delivered (<span id="pillCountDelivered">${deliveredCount}</span>)</button>
           </div>
         </div>
 
@@ -878,33 +979,8 @@ function renderOrdersTab() {
       </div>
 
       <!-- Orders Table / List -->
-      <div class="orders-table-wrapper">
-        ${filtered.length === 0 ? `
-          <div class="orders-empty-state">
-            <div class="orders-empty-icon">👜</div>
-            <h3>No Orders Found</h3>
-            <p>No orders match your active filter or search criteria. Click below to log a new order received from WhatsApp, Instagram, or direct inquiry.</p>
-            <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
-          </div>
-        ` : `
-          <table class="orders-table">
-            <thead>
-              <tr>
-                ${renderSortTh('id', 'Order #')}
-                ${renderSortTh('date', 'Date')}
-                ${renderSortTh('customer', 'Customer')}
-                ${renderSortTh('items', 'Handcrafted Items')}
-                ${renderSortTh('total', 'Total (₹)')}
-                ${renderSortTh('status', 'Order Status')}
-                ${renderSortTh('tracking', 'Shipping &amp; Tracking')}
-                <th style="text-align: center; width: 60px;">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${filtered.map(order => renderOrderRow(order)).join('')}
-            </tbody>
-          </table>
-        `}
+      <div class="orders-table-wrapper" id="ordersTableWrapper">
+        ${tableHtml}
       </div>
     `;
   } catch (err) {
