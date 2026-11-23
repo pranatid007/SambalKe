@@ -58,7 +58,7 @@ window.AdminState = {
     originNote: "Known as the premier handloom hub of India. Every metre requires up to 14 days of tie-and-dye preparation.",
     whatsappNumber: "918971188019",
     whatsappGreeting: "Hi SambalKe Studio! 👋 I'm browsing your website and had a question about ordering a handcrafted bag.",
-    supportEmail: "care@sambalke.com",
+    supportEmail: "info@sambalke.com",
     instagramHandle: "@sambal.ke",
     instagramUrl: "https://www.instagram.com/sambal.ke/",
     studioHours: "Mon - Sat: 10:00 AM - 7:00 PM IST",

@@ -1,7 +1,8 @@
 # SambalKe — Modern Handloom Luxury Storefront & Headless CMS 👜✨
 
-[![Live Storefront](https://img.shields.io/badge/Live_Storefront-sambalke--beta.vercel.app-8B1E2B?style=for-the-badge&logo=vercel)](https://sambalke-beta.vercel.app)
-[![Admin CMS](https://img.shields.io/badge/CMS_Studio_Manager-Admin_Dashboard-C59B27?style=for-the-badge&logo=wordpress)](https://sambalke-beta.vercel.app/admin.html)
+[![Live Storefront](https://img.shields.io/badge/Live_Storefront-www.sambalke.com-8B1E2B?style=for-the-badge&logo=vercel)](https://www.sambalke.com)
+[![Admin CMS](https://img.shields.io/badge/CMS_Studio_Manager-www.sambalke.com%2Fadmin.html-C59B27?style=for-the-badge&logo=wordpress)](https://www.sambalke.com/admin.html)
+[![Email](https://img.shields.io/badge/Email-info%40sambalke.com-EA4335?style=for-the-badge&logo=gmail)](mailto:info@sambalke.com)
 [![Database: Neon Postgres](https://img.shields.io/badge/Database-Neon_Serverless_Postgres-00E599?style=for-the-badge&logo=postgresql)](https://neon.tech)
 [![Storage: Vercel Blob](https://img.shields.io/badge/Storage-Vercel_Blob_CDN-000000?style=for-the-badge&logo=vercel)](https://vercel.com/storage/blob)
 [![Architecture: Zero Dependency](https://img.shields.io/badge/Frontend-Vanilla_ES6%2B_&_CSS3-F7DF1E?style=for-the-badge&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
@@ -61,6 +62,7 @@ SambalKe utilizes a **decoupled hybrid architecture**: a static, edge-cached cus
 | **Database Schema** | JSONB Key-Value Engine | High-throughput `catalogue` table with schema-free JSONB payloads and instant conflict resolution (`ON CONFLICT DO UPDATE`). |
 | **Media Storage & CDN** | Vercel Blob (`@vercel/blob`) | Global asset CDN serving product photography, circular swatches, and artisan profiles. |
 | **Checkout & Concierge** | WhatsApp & Instagram Deep Links | Instant multi-currency order routing (INR ₹ / USD $) to direct atelier concierge channels. |
+| **Business Email Routing** | Cloudflare Email + Brevo SMTP | Inbound routing (`info@sambalke.com`) to Gmail with 0 latency; outbound SPF/DKIM-authenticated sending via Brevo relay. |
 
 ---
 
@@ -170,6 +172,93 @@ Uploads base64-encoded image payloads from the admin media picker into Vercel Bl
 * **Security:** Secured with `x-admin-key` header.
 * **Payload:** `{ filename: "weave.jpg", data: "data:image/jpeg;base64,..." }`.
 * **Storage Execution:** Converts data URI to buffer and streams to `@vercel/blob` via `put()` with canonical paths.
+
+---
+
+## ✉️ Business Email Infrastructure (`info@sambalke.com`)
+
+SambalKe operates a zero-cost, enterprise-grade business email architecture combining **Cloudflare Email Routing** (instant inbound forwarding) and **Brevo SMTP Relay** (outbound cryptographic sending from personal Gmail).
+
+### Architectural Overview & Mail Flow
+
+```
+                      INBOUND EMAIL FLOW
+Customer sends email
+  to info@sambalke.com
+          │
+          ▼
+Cloudflare MX Records
+  (route1/2/3.mx.cloudflare.net)
+          │
+          ▼
+Cloudflare Email Routing Rule
+  (info@sambalke.com ──► destination Gmail inbox)
+          │
+          ▼
+Delivered instantly to your Gmail Inbox!
+
+
+                      OUTBOUND EMAIL FLOW
+Compose / Reply in Gmail
+  (From: info@sambalke.com)
+          │
+          ▼
+Gmail SMTP "Send mail as"
+  (smtp-relay.brevo.com:587 TLS)
+          │
+          ▼
+Brevo Relay + Cloudflare DNS Cryptographic Authentication
+  • SPF:   v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all
+  • DKIM:  brevo1._domainkey & brevo2._domainkey (CNAME)
+  • DMARC: _dmarc.sambalke.com (p=none)
+          │
+          ▼
+Customer receives email directly from info@sambalke.com
+(100% Inbox Placement — Avoids Spam Folders)
+```
+
+### 1. DNS Authentication Records (Cloudflare)
+
+Configured under the `sambalke.com` zone in Cloudflare DNS:
+
+| Type | Name | Target / Content | Purpose |
+| :--- | :--- | :--- | :--- |
+| **MX** | `@` | `route1.mx.cloudflare.net` (Priority 86) | Inbound Cloudflare mail router (primary) |
+| **MX** | `@` | `route2.mx.cloudflare.net` (Priority 15) | Inbound Cloudflare mail router (secondary) |
+| **MX** | `@` | `route3.mx.cloudflare.net` (Priority 38) | Inbound Cloudflare mail router (tertiary) |
+| **TXT** | `@` | `v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all` | Unified SPF record authorizing both Cloudflare routing & Brevo SMTP delivery |
+| **CNAME**| `brevo1._domainkey` | `b1.sambalke-com.dkim.brevosend.com` | Brevo DKIM cryptographic key 1 |
+| **CNAME**| `brevo2._domainkey` | `b2.sambalke-com.dkim.brevosend.com` | Brevo DKIM cryptographic key 2 |
+| **TXT** | `_dmarc` | `v=DMARC1; p=none; rua=mailto:rua@dmarcreport.cloudflare.com` | DMARC deliverability reporting policy |
+
+### 2. Inbound Routing Setup (Cloudflare)
+1. **Destination Address**:
+   * Navigate to **Cloudflare Dashboard → `sambalke.com` → Email → Destination addresses**.
+   * Add your personal Gmail address and confirm the verification email sent by Cloudflare.
+2. **Routing Rules**:
+   * Under **Routing rules → Custom addresses**, click **Create address**.
+   * Custom address: `info` (for `info@sambalke.com`).
+   * Action: `Send to` → select the verified destination Gmail.
+   * *(Optional)*: Additional custom addresses (e.g. `care@sambalke.com`) or a catch-all rule (`*@sambalke.com`) can be configured similarly.
+
+### 3. Outbound "Send As" Setup (Gmail + Brevo SMTP)
+1. **Generate Brevo SMTP Credentials**:
+   * Log into [Brevo](https://app.brevo.com) → click profile icon (top right) → **SMTP & API**.
+   * Under the **SMTP** tab, click **Generate a new SMTP key** (e.g., named `Gmail Sambalke`).
+   * Record the credentials:
+     * **SMTP Server**: `smtp-relay.brevo.com`
+     * **Port**: `587`
+     * **Username**: Your Brevo login email
+     * **Password**: Master SMTP key
+2. **Configure Gmail "Send mail as"**:
+   * Open Gmail on desktop → **Settings (Gear)** → **See all settings** → **Accounts and Import**.
+   * In the **Send mail as:** section, click **Add another email address**.
+   * Enter Name (`SambalKe Studio`) and Email (`info@sambalke.com`). **Uncheck** *"Treat as an alias"*.
+   * Enter the Brevo SMTP host (`smtp-relay.brevo.com`), port `587`, username, and password. Select **TLS**.
+   * Click **Add Account**.
+   * Gmail sends a confirmation code to `info@sambalke.com` (which forwards to your Gmail inbox via Cloudflare within seconds). Enter the code and verify.
+3. **Usage**:
+   * When composing or replying in Gmail, click the **From:** dropdown to toggle between your personal Gmail address and **`info@sambalke.com`**.
 
 ---
 
