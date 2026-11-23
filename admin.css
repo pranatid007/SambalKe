@@ -262,6 +262,10 @@ body {
   padding: 1.5rem;
 }
 
+.is-authenticated #adminAuthOverlay {
+  display: none !important;
+}
+
 .admin-auth-card {
   background: #FFFFFF;
   border-radius: 16px;

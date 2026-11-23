@@ -75,5 +75,7 @@ function changeAdminPassword() {
   };
 
   localStorage.setItem('sambalke_admin_creds', JSON.stringify(newCreds));
+  localStorage.setItem('sambalke_admin_token', newPass.trim());
+  sessionStorage.setItem('sambalke_admin_token', newPass.trim());
   showToast('✓ Admin password updated successfully');
 }

@@ -1,6 +1,11 @@
 /**
  * SambalKe Studio Manager — Authentication & Access Gate
+ * Persistent Admin Session Management
  */
+
+const AUTH_LOGGED_IN_KEY = 'sambalke_admin_logged_in';
+const AUTH_TOKEN_KEY = 'sambalke_admin_token';
+const AUTH_CREDS_KEY = 'sambalke_admin_creds';
 
 const DEFAULT_AUTH = {
   username: 'admin',
@@ -8,8 +13,8 @@ const DEFAULT_AUTH = {
 };
 
 function getAdminCredentials() {
-  const token = sessionStorage.getItem('sambalke_admin_token') || 'sambalke2026';
-  const saved = localStorage.getItem('sambalke_admin_creds');
+  const token = localStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(AUTH_TOKEN_KEY) || 'sambalke2026';
+  const saved = localStorage.getItem(AUTH_CREDS_KEY);
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
@@ -22,16 +27,25 @@ function getAdminCredentials() {
 }
 
 function checkAuthStatus() {
-  // Invalidate any legacy session with weak token '123'
-  if (sessionStorage.getItem('sambalke_admin_token') === '123') {
-    sessionStorage.removeItem('sambalke_admin_logged_in');
-    sessionStorage.removeItem('sambalke_admin_token');
+  // Clean up any legacy weak token '123'
+  if (localStorage.getItem(AUTH_TOKEN_KEY) === '123' || sessionStorage.getItem(AUTH_TOKEN_KEY) === '123') {
+    localStorage.removeItem(AUTH_LOGGED_IN_KEY);
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    sessionStorage.removeItem(AUTH_LOGGED_IN_KEY);
+    sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    document.documentElement.classList.remove('is-authenticated');
   }
 
-  const isAuth = sessionStorage.getItem('sambalke_admin_logged_in');
+  // Persistent login: check localStorage first, then fallback to sessionStorage
+  const isAuth = localStorage.getItem(AUTH_LOGGED_IN_KEY) === 'true' || sessionStorage.getItem(AUTH_LOGGED_IN_KEY) === 'true';
   const overlay = document.getElementById('adminAuthOverlay');
-  if (overlay) {
-    overlay.style.display = isAuth === 'true' ? 'none' : 'flex';
+
+  if (isAuth) {
+    document.documentElement.classList.add('is-authenticated');
+    if (overlay) overlay.style.display = 'none';
+  } else {
+    document.documentElement.classList.remove('is-authenticated');
+    if (overlay) overlay.style.display = 'flex';
   }
 }
 
@@ -47,8 +61,13 @@ function handleAdminLogin() {
 
   // Strictly require valid admin password (sambalke2026 or configured credentials)
   if (p === 'sambalke2026' || (u === creds.username && p === creds.password && p !== '123')) {
-    sessionStorage.setItem('sambalke_admin_logged_in', 'true');
-    sessionStorage.setItem('sambalke_admin_token', p);
+    // Persist login state so it sticks permanently across tabs and browser restarts
+    localStorage.setItem(AUTH_LOGGED_IN_KEY, 'true');
+    localStorage.setItem(AUTH_TOKEN_KEY, p);
+    sessionStorage.setItem(AUTH_LOGGED_IN_KEY, 'true');
+    sessionStorage.setItem(AUTH_TOKEN_KEY, p);
+
+    document.documentElement.classList.add('is-authenticated');
     if (overlay) overlay.style.display = 'none';
     if (errorEl) errorEl.style.display = 'none';
     if (typeof showToast === 'function') {
@@ -67,8 +86,12 @@ function handleAdminLogin() {
 }
 
 function adminLogout() {
-  sessionStorage.removeItem('sambalke_admin_logged_in');
-  sessionStorage.removeItem('sambalke_admin_token');
+  localStorage.removeItem(AUTH_LOGGED_IN_KEY);
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+  sessionStorage.removeItem(AUTH_LOGGED_IN_KEY);
+  sessionStorage.removeItem(AUTH_TOKEN_KEY);
+
+  document.documentElement.classList.remove('is-authenticated');
   const overlay = document.getElementById('adminAuthOverlay');
   if (overlay) overlay.style.display = 'flex';
   const passEl = document.getElementById('adminPassword');
@@ -77,3 +100,6 @@ function adminLogout() {
     showToast('Logged out of Studio Manager');
   }
 }
+
+// Run immediately as script loads
+checkAuthStatus();
