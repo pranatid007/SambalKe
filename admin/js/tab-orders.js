@@ -88,7 +88,7 @@ window.AdminState.orderFilter = 'all';
 window.AdminState.orderSearch = '';
 
 // Load Orders Data
-async function loadOrdersData() {
+async function loadOrdersData(isManual = false) {
   // 1. Check LocalStorage
   const cached = localStorage.getItem('sambalke_orders');
   if (cached) {
@@ -118,6 +118,9 @@ async function loadOrdersData() {
         window.AdminState.ordersList = data.orders;
         localStorage.setItem('sambalke_orders', JSON.stringify(window.AdminState.ordersList));
         updateNavOrdersBadge();
+        if (isManual && typeof showToast === 'function') {
+          showToast(`✓ Cloud sync complete: ${data.orders.length} orders loaded`);
+        }
       } else if (window.AdminState.ordersList.length > 0) {
         // Sync initial orders to cloud
         saveOrdersData(true);
@@ -163,9 +166,14 @@ async function saveOrdersData(isSilent = false) {
 function updateNavOrdersBadge() {
   const badge = document.getElementById('navOrdersBadge');
   if (badge) {
-    const activeCount = window.AdminState.ordersList.filter(o => o.status === 'pending' || o.status === 'ready').length;
-    badge.textContent = activeCount > 0 ? activeCount : window.AdminState.ordersList.length;
-    badge.style.display = window.AdminState.ordersList.length > 0 ? 'inline-block' : 'none';
+    const orders = window.AdminState.ordersList || [];
+    const totalCount = orders.length;
+    const pendingCount = orders.filter(o => o.status === 'pending' || o.status === 'ready').length;
+    
+    // Display total order count so user never feels orders are missing
+    badge.textContent = totalCount;
+    badge.title = `${totalCount} Total Orders (${pendingCount} Pending Dispatch)`;
+    badge.style.display = totalCount > 0 ? 'inline-block' : 'none';
   }
 }
 
@@ -191,8 +199,10 @@ function renderOrdersTab() {
 
   // Metrics
   const totalCount = orders.length;
-  const pendingCount = orders.filter(o => o.status === 'pending' || o.status === 'ready').length;
+  const pendingCount = orders.filter(o => o.status === 'pending').length;
+  const readyCount = orders.filter(o => o.status === 'ready').length;
   const shippedCount = orders.filter(o => o.status === 'shipped').length;
+  const deliveredCount = orders.filter(o => o.status === 'delivered').length;
   const totalRevenue = orders
     .filter(o => o.status !== 'cancelled')
     .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
@@ -222,7 +232,7 @@ function renderOrdersTab() {
         <div class="order-metric-icon icon-pending">⏳</div>
         <div class="order-metric-meta">
           <h4>Pending Crafting</h4>
-          <div class="order-metric-value">${pendingCount}</div>
+          <div class="order-metric-value">${pendingCount + readyCount}</div>
         </div>
       </div>
 
@@ -253,18 +263,21 @@ function renderOrdersTab() {
 
         <div class="orders-status-pills">
           <button class="status-pill-btn ${currentFilter === 'all' ? 'active' : ''}" onclick="setOrderFilter('all')">All (${totalCount})</button>
-          <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" onclick="setOrderFilter('pending')">Pending</button>
-          <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" onclick="setOrderFilter('ready')">Ready</button>
-          <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" onclick="setOrderFilter('shipped')">Shipped</button>
-          <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" onclick="setOrderFilter('delivered')">Delivered</button>
+          <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" onclick="setOrderFilter('pending')">Pending (${pendingCount})</button>
+          <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" onclick="setOrderFilter('ready')">Ready (${readyCount})</button>
+          <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" onclick="setOrderFilter('shipped')">Shipped (${shippedCount})</button>
+          <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" onclick="setOrderFilter('delivered')">Delivered (${deliveredCount})</button>
         </div>
       </div>
 
       <div class="orders-actions-right">
-        <button class="btn btn-outline" onclick="exportOrdersToCSV()" title="Download Orders Spreadsheet">
+        <button class="admin-btn admin-btn-outline" onclick="loadOrdersData(true)" title="Fetch live orders from cloud database">
+          🔄 Refresh
+        </button>
+        <button class="admin-btn admin-btn-outline" onclick="exportOrdersToCSV()" title="Download Orders Spreadsheet">
           📥 Export CSV
         </button>
-        <button class="btn btn-primary" onclick="openNewOrderModal()">
+        <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">
           + Record New Order
         </button>
       </div>
@@ -277,7 +290,7 @@ function renderOrdersTab() {
           <div class="orders-empty-icon">👜</div>
           <h3>No Orders Found</h3>
           <p>No orders match your active filter or search criteria. Click below to log a new order received from WhatsApp, Instagram, or direct inquiry.</p>
-          <button class="btn btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
+          <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
         </div>
       ` : `
         <table class="orders-table">
@@ -427,53 +440,54 @@ function openShippingModal(orderId) {
   const today = new Date().toISOString().split('T')[0];
 
   const html = `
-    <div class="admin-modal-backdrop" id="shippingModalBackdrop" onclick="closeShippingModal()"></div>
-    <div class="admin-modal" id="shippingModal" style="max-width: 500px; display: block;">
-      <div class="admin-modal-header">
-        <h3>📦 Dispatch Order ${order.id}</h3>
-        <button class="admin-modal-close" onclick="closeShippingModal()">&times;</button>
-      </div>
-
-      <div class="admin-modal-body">
-        <p style="font-size: 0.85rem; color: var(--admin-text-muted); margin-bottom: 1rem;">
-          Enter courier tracking details for <strong>${escapeHtml(order.customerName)}</strong>. Once saved, you can immediately send the tracking link to the customer via WhatsApp or Email.
-        </p>
-
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label>Courier / Delivery Partner</label>
-          <select id="shipModalCourier" class="form-control" onchange="autoFillTrackingUrl('${order.id}')">
-            <option value="Delhivery" ${order.courier === 'Delhivery' ? 'selected' : ''}>Delhivery Express</option>
-            <option value="Blue Dart" ${order.courier === 'Blue Dart' ? 'selected' : ''}>Blue Dart Express</option>
-            <option value="DTDC" ${order.courier === 'DTDC' ? 'selected' : ''}>DTDC Courier</option>
-            <option value="India Post" ${order.courier === 'India Post' ? 'selected' : ''}>India Post (Speed Post)</option>
-            <option value="Shiprocket" ${order.courier === 'Shiprocket' ? 'selected' : ''}>Shiprocket</option>
-            <option value="DHL Express" ${order.courier === 'DHL Express' ? 'selected' : ''}>DHL Express International</option>
-            <option value="FedEx" ${order.courier === 'FedEx' ? 'selected' : ''}>FedEx</option>
-            <option value="Other" ${!['Delhivery','Blue Dart','DTDC','India Post','Shiprocket','DHL Express','FedEx'].includes(order.courier) && order.courier ? 'selected' : ''}>Other Courier</option>
-          </select>
+    <div class="modal-backdrop active" id="shippingModalBackdrop" onclick="if(event.target===this)closeShippingModal()">
+      <div class="modal-content" id="shippingModal" style="max-width: 520px;">
+        <div class="modal-header">
+          <h3>📦 Dispatch Order ${order.id}</h3>
+          <button type="button" class="modal-close" onclick="closeShippingModal()">&times;</button>
         </div>
 
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label>Tracking Number / AWB</label>
-          <input type="text" id="shipModalAwb" class="form-control" placeholder="e.g. BD982736410IN" value="${order.trackingNumber || ''}" oninput="autoFillTrackingUrl('${order.id}')">
+        <div class="modal-body">
+          <p style="font-size: 0.85rem; color: var(--admin-text-muted); margin-bottom: 1rem;">
+            Enter courier tracking details for <strong>${escapeHtml(order.customerName)}</strong>. Once saved, you can immediately send the tracking link to the customer via WhatsApp or Email.
+          </p>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label>Courier / Delivery Partner</label>
+            <select id="shipModalCourier" class="form-control" onchange="autoFillTrackingUrl('${order.id}')">
+              <option value="Delhivery" ${order.courier === 'Delhivery' ? 'selected' : ''}>Delhivery Express</option>
+              <option value="Blue Dart" ${order.courier === 'Blue Dart' ? 'selected' : ''}>Blue Dart Express</option>
+              <option value="DTDC" ${order.courier === 'DTDC' ? 'selected' : ''}>DTDC Courier</option>
+              <option value="India Post" ${order.courier === 'India Post' ? 'selected' : ''}>India Post (Speed Post)</option>
+              <option value="Shiprocket" ${order.courier === 'Shiprocket' ? 'selected' : ''}>Shiprocket</option>
+              <option value="DHL Express" ${order.courier === 'DHL Express' ? 'selected' : ''}>DHL Express International</option>
+              <option value="FedEx" ${order.courier === 'FedEx' ? 'selected' : ''}>FedEx</option>
+              <option value="Other" ${!['Delhivery','Blue Dart','DTDC','India Post','Shiprocket','DHL Express','FedEx'].includes(order.courier) && order.courier ? 'selected' : ''}>Other Courier</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label>Tracking Number / AWB</label>
+            <input type="text" id="shipModalAwb" class="form-control" placeholder="e.g. BD982736410IN" value="${order.trackingNumber || ''}" oninput="autoFillTrackingUrl('${order.id}')">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label>Tracking Web Link</label>
+            <input type="url" id="shipModalUrl" class="form-control" placeholder="https://..." value="${order.trackingUrl || ''}">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label>Shipping Date</label>
+            <input type="date" id="shipModalDate" class="form-control" value="${order.shippingDate || today}">
+          </div>
         </div>
 
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label>Tracking Web Link</label>
-          <input type="url" id="shipModalUrl" class="form-control" placeholder="https://..." value="${order.trackingUrl || ''}">
+        <div class="modal-footer">
+          <button type="button" class="admin-btn admin-btn-outline" onclick="closeShippingModal()">Cancel</button>
+          <button type="button" class="admin-btn admin-btn-primary" onclick="saveShippingModal('${order.id}')">
+            ✓ Save &amp; Mark as Shipped
+          </button>
         </div>
-
-        <div class="form-group" style="margin-bottom: 0.85rem;">
-          <label>Shipping Date</label>
-          <input type="date" id="shipModalDate" class="form-control" value="${order.shippingDate || today}">
-        </div>
-      </div>
-
-      <div class="admin-modal-footer">
-        <button class="btn btn-outline" onclick="closeShippingModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveShippingModal('${order.id}')">
-          ✓ Save &amp; Mark as Shipped
-        </button>
       </div>
     </div>
   `;
@@ -605,192 +619,193 @@ function openOrderFormModal(existingOrder) {
   const activeFirstItem = isEdit && existingOrder.items && existingOrder.items[0] ? existingOrder.items[0] : null;
 
   const html = `
-    <div class="admin-modal-backdrop" id="orderEditModalBackdrop" onclick="closeOrderEditModal()"></div>
-    <div class="admin-modal" id="orderEditModal" style="max-width: 780px; display: block; max-height: 90vh; overflow-y: auto;">
-      <div class="admin-modal-header">
-        <h3>${isEdit ? `✏️ Edit Order ${existingOrder.id}` : '🛍️ Record New Customer Order'}</h3>
-        <button class="admin-modal-close" onclick="closeOrderEditModal()">&times;</button>
-      </div>
+    <div class="modal-backdrop active" id="orderEditModalBackdrop" onclick="if(event.target===this)closeOrderEditModal()">
+      <div class="modal-content" id="orderEditModal" style="max-width: 780px; max-height: 88vh; display: flex; flex-direction: column;">
+        <div class="modal-header">
+          <h3>${isEdit ? `✏️ Edit Order ${existingOrder.id}` : '🛍️ Record New Customer Order'}</h3>
+          <button type="button" class="modal-close" onclick="closeOrderEditModal()">&times;</button>
+        </div>
 
-      <div class="admin-modal-body">
-        <form id="orderRecordForm" onsubmit="handleOrderFormSubmit(event, '${isEdit ? existingOrder.id : ''}')">
-          <div class="order-form-grid">
+        <div class="modal-body" style="overflow-y: auto;">
+          <form id="orderRecordForm" onsubmit="handleOrderFormSubmit(event, '${isEdit ? existingOrder.id : ''}')">
+            <div class="order-form-grid">
 
-            <!-- 1. ORDER & SOURCE INFO -->
-            <div class="order-form-section-title">1. Order Identity &amp; Channel</div>
+              <!-- 1. ORDER & SOURCE INFO -->
+              <div class="order-form-section-title">1. Order Identity &amp; Channel</div>
 
-            <div class="form-group">
-              <label>Order ID</label>
-              <input type="text" id="formOrderId" class="form-control" value="${nextId}" required>
-            </div>
-
-            <div class="form-group">
-              <label>Order Date</label>
-              <input type="date" id="formOrderDate" class="form-control" value="${today}" required>
-            </div>
-
-            <div class="form-group">
-              <label>Order Source Channel</label>
-              <select id="formOrderSource" class="form-control">
-                <option value="WhatsApp" ${isEdit && existingOrder.source === 'WhatsApp' ? 'selected' : ''}>💬 WhatsApp Concierge</option>
-                <option value="Instagram DM" ${isEdit && existingOrder.source === 'Instagram DM' ? 'selected' : ''}>📸 Instagram DM</option>
-                <option value="Website" ${isEdit && existingOrder.source === 'Website' ? 'selected' : ''}>🛍️ Website Direct</option>
-                <option value="Phone Call" ${isEdit && existingOrder.source === 'Phone Call' ? 'selected' : ''}>📞 Direct Call</option>
-                <option value="Bespoke Studio" ${isEdit && existingOrder.source === 'Bespoke Studio' ? 'selected' : ''}>✂️ Bespoke Custom</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Current Status</label>
-              <select id="formOrderStatus" class="form-control">
-                <option value="pending" ${isEdit && existingOrder.status === 'pending' ? 'selected' : ''}>⏳ Pending Crafting</option>
-                <option value="ready" ${isEdit && existingOrder.status === 'ready' ? 'selected' : ''}>✨ Ready to Ship</option>
-                <option value="shipped" ${isEdit && existingOrder.status === 'shipped' ? 'selected' : ''}>🚚 Shipped</option>
-                <option value="delivered" ${isEdit && existingOrder.status === 'delivered' ? 'selected' : ''}>✓ Delivered</option>
-                <option value="cancelled" ${isEdit && existingOrder.status === 'cancelled' ? 'selected' : ''}>✕ Cancelled</option>
-              </select>
-            </div>
-
-            <!-- 2. CUSTOMER INFORMATION -->
-            <div class="order-form-section-title">2. Customer Details &amp; Shipping Address</div>
-
-            <div class="form-group">
-              <label>Customer Full Name *</label>
-              <input type="text" id="formCustomerName" class="form-control" placeholder="e.g. Aarushi Sengupta" value="${isEdit ? escapeHtml(existingOrder.customerName || '') : ''}" required>
-            </div>
-
-            <div class="form-group">
-              <label>Phone / WhatsApp Number *</label>
-              <input type="text" id="formCustomerPhone" class="form-control" placeholder="+91 98301 22345" value="${isEdit ? escapeHtml(existingOrder.customerPhone || '') : ''}" required>
-            </div>
-
-            <div class="form-group">
-              <label>Customer Email</label>
-              <input type="email" id="formCustomerEmail" class="form-control" placeholder="aarushi@gmail.com" value="${isEdit ? escapeHtml(existingOrder.customerEmail || '') : ''}">
-            </div>
-
-            <div class="form-group">
-              <label>City &amp; State</label>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                <input type="text" id="formCity" class="form-control" placeholder="City" value="${isEdit ? escapeHtml(existingOrder.city || '') : ''}">
-                <input type="text" id="formState" class="form-control" placeholder="State" value="${isEdit ? escapeHtml(existingOrder.state || '') : ''}">
+              <div class="form-group">
+                <label>Order ID</label>
+                <input type="text" id="formOrderId" class="form-control" value="${nextId}" required>
               </div>
-            </div>
 
-            <div class="form-group order-form-full">
-              <label>Full Delivery Street Address</label>
-              <textarea id="formAddress" class="form-control" rows="2" placeholder="House / Flat #, Street, Locality...">${isEdit ? escapeHtml(existingOrder.address || '') : ''}</textarea>
-            </div>
+              <div class="form-group">
+                <label>Order Date</label>
+                <input type="date" id="formOrderDate" class="form-control" value="${today}" required>
+              </div>
 
-            <div class="form-group">
-              <label>PIN / Postal Code</label>
-              <input type="text" id="formPincode" class="form-control" placeholder="e.g. 700029" value="${isEdit ? escapeHtml(existingOrder.pincode || '') : ''}">
-            </div>
-
-            <!-- 3. ORDERED BAG & EDITION -->
-            <div class="order-form-section-title">3. Handbag Selection &amp; Pricing</div>
-
-            <div class="form-group order-form-full">
-              <label>Select Handcrafted Bag</label>
-              <select id="formItemSelect" class="form-control" onchange="handleBagSelectChange(this)">
-                <option value="">-- Choose from Studio Catalogue or Custom --</option>
-                ${allBags.map(b => `
-                  <option value="${b.id}" data-name="${b.name}" data-tier="${b.tier || 'luxe'}" data-price="${b.price || 2990}" data-image="${b.image || ''}" ${activeFirstItem && activeFirstItem.name === b.name ? 'selected' : ''}>
-                    ${b.name} (${b.tier ? b.tier.toUpperCase() : 'HANDLOOM'}) — ₹${b.price || 2990}
-                  </option>
-                `).join('')}
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Bag Print Name</label>
-              <input type="text" id="formItemName" class="form-control" placeholder="e.g. Crimson Passapalli Crescent" value="${activeFirstItem ? escapeHtml(activeFirstItem.name) : ''}" required>
-            </div>
-
-            <div class="form-group">
-              <label>Edition Tier</label>
-              <select id="formItemEdition" class="form-control">
-                <option value="Luxe" ${activeFirstItem && activeFirstItem.edition === 'Luxe' ? 'selected' : ''}>✨ Luxe Edition</option>
-                <option value="Premium" ${activeFirstItem && activeFirstItem.edition === 'Premium' ? 'selected' : ''}>🌿 Premium Edition</option>
-                <option value="Bespoke" ${activeFirstItem && activeFirstItem.edition === 'Bespoke' ? 'selected' : ''}>✂️ Bespoke Heritage</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Total Price (₹)</label>
-              <input type="number" id="formTotalPrice" class="form-control" placeholder="2990" value="${isEdit ? (existingOrder.totalAmount || 2990) : 2990}" required>
-            </div>
-
-            <div class="form-group">
-              <label>Payment Method &amp; Status</label>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                <select id="formPaymentMethod" class="form-control">
-                  <option value="UPI" ${isEdit && existingOrder.paymentMethod === 'UPI' ? 'selected' : ''}>UPI (GPay/PhonePe)</option>
-                  <option value="Bank Transfer" ${isEdit && existingOrder.paymentMethod === 'Bank Transfer' ? 'selected' : ''}>Bank Transfer (NEFT)</option>
-                  <option value="Card" ${isEdit && existingOrder.paymentMethod === 'Card' ? 'selected' : ''}>Credit/Debit Card</option>
-                  <option value="COD" ${isEdit && existingOrder.paymentMethod === 'COD' ? 'selected' : ''}>Cash on Delivery</option>
-                </select>
-                <select id="formPaymentStatus" class="form-control">
-                  <option value="Paid" ${isEdit && existingOrder.paymentStatus === 'Paid' ? 'selected' : ''}>✓ Paid</option>
-                  <option value="Pending" ${isEdit && existingOrder.paymentStatus === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+              <div class="form-group">
+                <label>Order Source Channel</label>
+                <select id="formOrderSource" class="form-control">
+                  <option value="WhatsApp" ${isEdit && existingOrder.source === 'WhatsApp' ? 'selected' : ''}>💬 WhatsApp Concierge</option>
+                  <option value="Instagram DM" ${isEdit && existingOrder.source === 'Instagram DM' ? 'selected' : ''}>📸 Instagram DM</option>
+                  <option value="Website" ${isEdit && existingOrder.source === 'Website' ? 'selected' : ''}>🛍️ Website Direct</option>
+                  <option value="Phone Call" ${isEdit && existingOrder.source === 'Phone Call' ? 'selected' : ''}>📞 Direct Call</option>
+                  <option value="Bespoke Studio" ${isEdit && existingOrder.source === 'Bespoke Studio' ? 'selected' : ''}>✂️ Bespoke Custom</option>
                 </select>
               </div>
+
+              <div class="form-group">
+                <label>Current Status</label>
+                <select id="formOrderStatus" class="form-control">
+                  <option value="pending" ${isEdit && existingOrder.status === 'pending' ? 'selected' : ''}>⏳ Pending Crafting</option>
+                  <option value="ready" ${isEdit && existingOrder.status === 'ready' ? 'selected' : ''}>✨ Ready to Ship</option>
+                  <option value="shipped" ${isEdit && existingOrder.status === 'shipped' ? 'selected' : ''}>🚚 Shipped</option>
+                  <option value="delivered" ${isEdit && existingOrder.status === 'delivered' ? 'selected' : ''}>✓ Delivered</option>
+                  <option value="cancelled" ${isEdit && existingOrder.status === 'cancelled' ? 'selected' : ''}>✕ Cancelled</option>
+                </select>
+              </div>
+
+              <!-- 2. CUSTOMER INFORMATION -->
+              <div class="order-form-section-title">2. Customer Details &amp; Shipping Address</div>
+
+              <div class="form-group">
+                <label>Customer Full Name *</label>
+                <input type="text" id="formCustomerName" class="form-control" placeholder="e.g. Aarushi Sengupta" value="${isEdit ? escapeHtml(existingOrder.customerName || '') : ''}" required>
+              </div>
+
+              <div class="form-group">
+                <label>Phone / WhatsApp Number *</label>
+                <input type="text" id="formCustomerPhone" class="form-control" placeholder="+91 98301 22345" value="${isEdit ? escapeHtml(existingOrder.customerPhone || '') : ''}" required>
+              </div>
+
+              <div class="form-group">
+                <label>Customer Email</label>
+                <input type="email" id="formCustomerEmail" class="form-control" placeholder="aarushi@gmail.com" value="${isEdit ? escapeHtml(existingOrder.customerEmail || '') : ''}">
+              </div>
+
+              <div class="form-group">
+                <label>City &amp; State</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                  <input type="text" id="formCity" class="form-control" placeholder="City" value="${isEdit ? escapeHtml(existingOrder.city || '') : ''}">
+                  <input type="text" id="formState" class="form-control" placeholder="State" value="${isEdit ? escapeHtml(existingOrder.state || '') : ''}">
+                </div>
+              </div>
+
+              <div class="form-group order-form-full">
+                <label>Full Delivery Street Address</label>
+                <textarea id="formAddress" class="form-control" rows="2" placeholder="House / Flat #, Street, Locality...">${isEdit ? escapeHtml(existingOrder.address || '') : ''}</textarea>
+              </div>
+
+              <div class="form-group">
+                <label>PIN / Postal Code</label>
+                <input type="text" id="formPincode" class="form-control" placeholder="e.g. 700029" value="${isEdit ? escapeHtml(existingOrder.pincode || '') : ''}">
+              </div>
+
+              <!-- 3. ORDERED BAG & EDITION -->
+              <div class="order-form-section-title">3. Handbag Selection &amp; Pricing</div>
+
+              <div class="form-group order-form-full">
+                <label>Select Handcrafted Bag</label>
+                <select id="formItemSelect" class="form-control" onchange="handleBagSelectChange(this)">
+                  <option value="">-- Choose from Studio Catalogue or Custom --</option>
+                  ${allBags.map(b => `
+                    <option value="${b.id}" data-name="${b.name}" data-tier="${b.tier || 'luxe'}" data-price="${b.price || 2990}" data-image="${b.image || ''}" ${activeFirstItem && activeFirstItem.name === b.name ? 'selected' : ''}>
+                      ${b.name} (${b.tier ? b.tier.toUpperCase() : 'HANDLOOM'}) — ₹${b.price || 2990}
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Bag Print Name</label>
+                <input type="text" id="formItemName" class="form-control" placeholder="e.g. Crimson Passapalli Crescent" value="${activeFirstItem ? escapeHtml(activeFirstItem.name) : ''}" required>
+              </div>
+
+              <div class="form-group">
+                <label>Edition Tier</label>
+                <select id="formItemEdition" class="form-control">
+                  <option value="Luxe" ${activeFirstItem && activeFirstItem.edition === 'Luxe' ? 'selected' : ''}>✨ Luxe Edition</option>
+                  <option value="Premium" ${activeFirstItem && activeFirstItem.edition === 'Premium' ? 'selected' : ''}>🌿 Premium Edition</option>
+                  <option value="Bespoke" ${activeFirstItem && activeFirstItem.edition === 'Bespoke' ? 'selected' : ''}>✂️ Bespoke Heritage</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Total Price (₹)</label>
+                <input type="number" id="formTotalPrice" class="form-control" placeholder="2990" value="${isEdit ? (existingOrder.totalAmount || 2990) : 2990}" required>
+              </div>
+
+              <div class="form-group">
+                <label>Payment Method &amp; Status</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                  <select id="formPaymentMethod" class="form-control">
+                    <option value="UPI" ${isEdit && existingOrder.paymentMethod === 'UPI' ? 'selected' : ''}>UPI (GPay/PhonePe)</option>
+                    <option value="Bank Transfer" ${isEdit && existingOrder.paymentMethod === 'Bank Transfer' ? 'selected' : ''}>Bank Transfer (NEFT)</option>
+                    <option value="Card" ${isEdit && existingOrder.paymentMethod === 'Card' ? 'selected' : ''}>Credit/Debit Card</option>
+                    <option value="COD" ${isEdit && existingOrder.paymentMethod === 'COD' ? 'selected' : ''}>Cash on Delivery</option>
+                  </select>
+                  <select id="formPaymentStatus" class="form-control">
+                    <option value="Paid" ${isEdit && existingOrder.paymentStatus === 'Paid' ? 'selected' : ''}>✓ Paid</option>
+                    <option value="Pending" ${isEdit && existingOrder.paymentStatus === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- 4. SHIPPING & TRACKING -->
+              <div class="order-form-section-title">4. Shipping, Courier &amp; Tracking (Optional)</div>
+
+              <div class="form-group">
+                <label>Courier Partner</label>
+                <select id="formCourier" class="form-control" onchange="autoFillFormTrackingUrl()">
+                  <option value="">-- Not Assigned Yet --</option>
+                  <option value="Delhivery" ${isEdit && existingOrder.courier === 'Delhivery' ? 'selected' : ''}>Delhivery Express</option>
+                  <option value="Blue Dart" ${isEdit && existingOrder.courier === 'Blue Dart' ? 'selected' : ''}>Blue Dart Express</option>
+                  <option value="DTDC" ${isEdit && existingOrder.courier === 'DTDC' ? 'selected' : ''}>DTDC Courier</option>
+                  <option value="India Post" ${isEdit && existingOrder.courier === 'India Post' ? 'selected' : ''}>India Post (Speed Post)</option>
+                  <option value="Shiprocket" ${isEdit && existingOrder.courier === 'Shiprocket' ? 'selected' : ''}>Shiprocket</option>
+                  <option value="DHL Express" ${isEdit && existingOrder.courier === 'DHL Express' ? 'selected' : ''}>DHL Express International</option>
+                  <option value="FedEx" ${isEdit && existingOrder.courier === 'FedEx' ? 'selected' : ''}>FedEx</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Tracking / AWB #</label>
+                <input type="text" id="formTrackingNumber" class="form-control" placeholder="e.g. BD982736410IN" value="${isEdit ? escapeHtml(existingOrder.trackingNumber || '') : ''}" oninput="autoFillFormTrackingUrl()">
+              </div>
+
+              <div class="form-group order-form-full">
+                <label>Live Tracking Web Link</label>
+                <input type="url" id="formTrackingUrl" class="form-control" placeholder="https://..." value="${isEdit ? escapeHtml(existingOrder.trackingUrl || '') : ''}">
+              </div>
+
+              <div class="form-group">
+                <label>Dispatch / Shipping Date</label>
+                <input type="date" id="formShippingDate" class="form-control" value="${isEdit ? (existingOrder.shippingDate || '') : ''}">
+              </div>
+
+              <!-- 5. GIFT MESSAGE & NOTES -->
+              <div class="order-form-section-title">5. Notes &amp; Artisan Gift Card</div>
+
+              <div class="form-group order-form-full">
+                <label>Personalized Gift Message (to be hand-written on card)</label>
+                <textarea id="formGiftMessage" class="form-control" rows="2" placeholder="Dear Maa, Happy Birthday...">${isEdit ? escapeHtml(existingOrder.giftMessage || '') : ''}</textarea>
+              </div>
+
+              <div class="form-group order-form-full">
+                <label>Internal Studio Notes (Private)</label>
+                <input type="text" id="formNotes" class="form-control" placeholder="Weaver: Arjun Meher, Crimson batch #4" value="${isEdit ? escapeHtml(existingOrder.notes || '') : ''}">
+              </div>
+
             </div>
 
-            <!-- 4. SHIPPING & TRACKING -->
-            <div class="order-form-section-title">4. Shipping, Courier &amp; Tracking (Optional)</div>
-
-            <div class="form-group">
-              <label>Courier Partner</label>
-              <select id="formCourier" class="form-control" onchange="autoFillFormTrackingUrl()">
-                <option value="">-- Not Assigned Yet --</option>
-                <option value="Delhivery" ${isEdit && existingOrder.courier === 'Delhivery' ? 'selected' : ''}>Delhivery Express</option>
-                <option value="Blue Dart" ${isEdit && existingOrder.courier === 'Blue Dart' ? 'selected' : ''}>Blue Dart Express</option>
-                <option value="DTDC" ${isEdit && existingOrder.courier === 'DTDC' ? 'selected' : ''}>DTDC Courier</option>
-                <option value="India Post" ${isEdit && existingOrder.courier === 'India Post' ? 'selected' : ''}>India Post (Speed Post)</option>
-                <option value="Shiprocket" ${isEdit && existingOrder.courier === 'Shiprocket' ? 'selected' : ''}>Shiprocket</option>
-                <option value="DHL Express" ${isEdit && existingOrder.courier === 'DHL Express' ? 'selected' : ''}>DHL Express International</option>
-                <option value="FedEx" ${isEdit && existingOrder.courier === 'FedEx' ? 'selected' : ''}>FedEx</option>
-              </select>
+            <div class="modal-footer" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--admin-border);">
+              <button type="button" class="admin-btn admin-btn-outline" onclick="closeOrderEditModal()">Cancel</button>
+              <button type="submit" class="admin-btn admin-btn-primary">
+                ✓ ${isEdit ? 'Save Changes' : 'Create Order'}
+              </button>
             </div>
-
-            <div class="form-group">
-              <label>Tracking / AWB #</label>
-              <input type="text" id="formTrackingNumber" class="form-control" placeholder="e.g. BD982736410IN" value="${isEdit ? escapeHtml(existingOrder.trackingNumber || '') : ''}" oninput="autoFillFormTrackingUrl()">
-            </div>
-
-            <div class="form-group order-form-full">
-              <label>Live Tracking Web Link</label>
-              <input type="url" id="formTrackingUrl" class="form-control" placeholder="https://..." value="${isEdit ? escapeHtml(existingOrder.trackingUrl || '') : ''}">
-            </div>
-
-            <div class="form-group">
-              <label>Dispatch / Shipping Date</label>
-              <input type="date" id="formShippingDate" class="form-control" value="${isEdit ? (existingOrder.shippingDate || '') : ''}">
-            </div>
-
-            <!-- 5. GIFT MESSAGE & NOTES -->
-            <div class="order-form-section-title">5. Notes &amp; Artisan Gift Card</div>
-
-            <div class="form-group order-form-full">
-              <label>Personalized Gift Message (to be hand-written on card)</label>
-              <textarea id="formGiftMessage" class="form-control" rows="2" placeholder="Dear Maa, Happy Birthday...">${isEdit ? escapeHtml(existingOrder.giftMessage || '') : ''}</textarea>
-            </div>
-
-            <div class="form-group order-form-full">
-              <label>Internal Studio Notes (Private)</label>
-              <input type="text" id="formNotes" class="form-control" placeholder="Weaver: Arjun Meher, Crimson batch #4" value="${isEdit ? escapeHtml(existingOrder.notes || '') : ''}">
-            </div>
-
-          </div>
-
-          <div class="admin-modal-footer" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--admin-border);">
-            <button type="button" class="btn btn-outline" onclick="closeOrderEditModal()">Cancel</button>
-            <button type="submit" class="btn btn-primary">
-              ✓ ${isEdit ? 'Save Changes' : 'Create Order'}
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   `;
