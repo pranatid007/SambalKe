@@ -151,24 +151,17 @@ function toggleSidebarCollapse(forceState) {
 }
 
 function updateSidebarCollapseUi(isCollapsed) {
-  const edgeBtn = document.getElementById('sidebarEdgeToggle');
   const brandBtn = document.getElementById('sidebarBrandArrowBtn');
   const stageBtn = document.getElementById('stageSidebarToggle');
 
-  if (edgeBtn) {
-    edgeBtn.title = isCollapsed ? 'Expand side panel (Cmd+B)' : 'Hide side panel for more screen space (Cmd+B)';
-    edgeBtn.setAttribute('aria-label', edgeBtn.title);
-  }
-
   if (brandBtn) {
-    brandBtn.title = isCollapsed ? 'Expand side panel' : 'Hide side panel (Cmd+B)';
+    brandBtn.title = isCollapsed ? 'Expand side panel' : 'Hide side panel (Cmd+B for more screen space)';
     brandBtn.setAttribute('aria-label', brandBtn.title);
   }
 
   if (stageBtn) {
     stageBtn.title = isCollapsed ? 'Show side panel (Cmd+B)' : 'Hide side panel (Cmd+B)';
     stageBtn.setAttribute('aria-label', stageBtn.title);
-    stageBtn.classList.toggle('active', isCollapsed);
   }
 }
 
