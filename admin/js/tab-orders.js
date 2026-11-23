@@ -13,6 +13,31 @@ const COURIER_TRACKING_URLS = {
   'Shiprocket': (awb) => `https://shiprocket.co/tracking/${awb}`
 };
 
+// Global XSS Sanitizer Utility
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+if (typeof window !== 'undefined') {
+  window.escapeHtml = escapeHtml;
+}
+
+// Safe CDN Resolver
+function safeResolveCdnUrl(url) {
+  if (typeof resolveCdnUrl === 'function') return resolveCdnUrl(url);
+  if (!url || typeof url !== 'string') return url;
+  if (url.startsWith('data:') || url.startsWith('blob:')) return url;
+  const VERCEL_BLOB_BASE = 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com';
+  if (url.startsWith('images/')) return `${VERCEL_BLOB_BASE}/${url}`;
+  if (url.startsWith('/images/')) return `${VERCEL_BLOB_BASE}${url}`;
+  return url;
+}
+
 // Master Imported Orders from SambalKe Master Workbook (Order Tracker)
 const DEFAULT_INITIAL_ORDERS = [
   {
@@ -647,126 +672,138 @@ function renderOrdersTab() {
   const container = document.getElementById('tab-orders');
   if (!container) return;
 
-  const orders = window.AdminState.ordersList || [];
-  const currentFilter = window.AdminState.orderFilter || 'all';
-  const query = window.AdminState.orderSearch || '';
+  try {
+    const orders = window.AdminState.ordersList || [];
+    const currentFilter = window.AdminState.orderFilter || 'all';
+    const query = window.AdminState.orderSearch || '';
 
-  // Metrics
-  const totalCount = orders.length;
-  const pendingCount = orders.filter(o => o.status === 'pending').length;
-  const readyCount = orders.filter(o => o.status === 'ready').length;
-  const shippedCount = orders.filter(o => o.status === 'shipped').length;
-  const deliveredCount = orders.filter(o => o.status === 'delivered').length;
-  const totalRevenue = orders
-    .filter(o => o.status !== 'cancelled')
-    .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+    // Metrics
+    const totalCount = orders.length;
+    const pendingCount = orders.filter(o => o.status === 'pending').length;
+    const readyCount = orders.filter(o => o.status === 'ready').length;
+    const shippedCount = orders.filter(o => o.status === 'shipped').length;
+    const deliveredCount = orders.filter(o => o.status === 'delivered').length;
+    const totalRevenue = orders
+      .filter(o => o.status !== 'cancelled')
+      .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
 
-  // Filtered List
-  const filtered = orders.filter(o => {
-    const matchesStatus = currentFilter === 'all' ? true : o.status === currentFilter;
-    if (!matchesStatus) return false;
+    // Filtered List
+    const filtered = orders.filter(o => {
+      const matchesStatus = currentFilter === 'all' ? true : o.status === currentFilter;
+      if (!matchesStatus) return false;
 
-    if (!query) return true;
-    const searchTarget = `${o.id} ${o.customerName} ${o.customerPhone} ${o.customerEmail} ${o.courier} ${o.trackingNumber} ${(o.items || []).map(i => i.name).join(' ')}`.toLowerCase();
-    return searchTarget.includes(query);
-  });
+      if (!query) return true;
+      const searchTarget = `${o.id} ${o.customerName} ${o.customerPhone} ${o.customerEmail} ${o.courier} ${o.trackingNumber} ${(o.items || []).map(i => i.name).join(' ')}`.toLowerCase();
+      return searchTarget.includes(query);
+    });
 
-  container.innerHTML = `
-    <!-- Top Metrics Row -->
-    <div class="orders-metrics-grid">
-      <div class="order-metric-card">
-        <div class="order-metric-icon icon-total">📦</div>
-        <div class="order-metric-meta">
-          <h4>Total Orders</h4>
-          <div class="order-metric-value">${totalCount}</div>
+    container.innerHTML = `
+      <!-- Top Metrics Row -->
+      <div class="orders-metrics-grid">
+        <div class="order-metric-card">
+          <div class="order-metric-icon icon-total">📦</div>
+          <div class="order-metric-meta">
+            <h4>Total Orders</h4>
+            <div class="order-metric-value">${totalCount}</div>
+          </div>
+        </div>
+
+        <div class="order-metric-card">
+          <div class="order-metric-icon icon-pending">⏳</div>
+          <div class="order-metric-meta">
+            <h4>Pending Crafting</h4>
+            <div class="order-metric-value">${pendingCount + readyCount}</div>
+          </div>
+        </div>
+
+        <div class="order-metric-card">
+          <div class="order-metric-icon icon-shipped">🚚</div>
+          <div class="order-metric-meta">
+            <h4>Shipped / Transit</h4>
+            <div class="order-metric-value">${shippedCount}</div>
+          </div>
+        </div>
+
+        <div class="order-metric-card">
+          <div class="order-metric-icon icon-revenue">₹</div>
+          <div class="order-metric-meta">
+            <h4>Studio Revenue</h4>
+            <div class="order-metric-value">₹${totalRevenue.toLocaleString('en-IN')}</div>
+          </div>
         </div>
       </div>
 
-      <div class="order-metric-card">
-        <div class="order-metric-icon icon-pending">⏳</div>
-        <div class="order-metric-meta">
-          <h4>Pending Crafting</h4>
-          <div class="order-metric-value">${pendingCount + readyCount}</div>
+      <!-- Controls Bar -->
+      <div class="orders-control-bar">
+        <div class="orders-filters-left">
+          <div class="orders-search-box">
+            <span class="orders-search-icon">🔍</span>
+            <input type="text" placeholder="Search by customer, order #, phone, AWB..." value="${query}" oninput="handleOrderSearch(event)">
+          </div>
+
+          <div class="orders-status-pills">
+            <button class="status-pill-btn ${currentFilter === 'all' ? 'active' : ''}" onclick="setOrderFilter('all')">All (${totalCount})</button>
+            <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" onclick="setOrderFilter('pending')">Pending (${pendingCount})</button>
+            <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" onclick="setOrderFilter('ready')">Ready (${readyCount})</button>
+            <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" onclick="setOrderFilter('shipped')">Shipped (${shippedCount})</button>
+            <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" onclick="setOrderFilter('delivered')">Delivered (${deliveredCount})</button>
+          </div>
+        </div>
+
+        <div class="orders-actions-right">
+          <button class="admin-btn admin-btn-outline" onclick="loadOrdersData(true)" title="Fetch live orders from cloud database">
+            🔄 Refresh
+          </button>
+          <button class="admin-btn admin-btn-outline" onclick="exportOrdersToCSV()" title="Download Orders Spreadsheet">
+            📥 Export CSV
+          </button>
+          <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">
+            + Record New Order
+          </button>
         </div>
       </div>
 
-      <div class="order-metric-card">
-        <div class="order-metric-icon icon-shipped">🚚</div>
-        <div class="order-metric-meta">
-          <h4>Shipped / Transit</h4>
-          <div class="order-metric-value">${shippedCount}</div>
-        </div>
+      <!-- Orders Table / List -->
+      <div class="orders-table-wrapper">
+        ${filtered.length === 0 ? `
+          <div class="orders-empty-state">
+            <div class="orders-empty-icon">👜</div>
+            <h3>No Orders Found</h3>
+            <p>No orders match your active filter or search criteria. Click below to log a new order received from WhatsApp, Instagram, or direct inquiry.</p>
+            <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
+          </div>
+        ` : `
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Handcrafted Items</th>
+                <th>Total (₹)</th>
+                <th>Order Status</th>
+                <th>Shipping &amp; Tracking</th>
+                <th style="text-align: right;">Customer Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(order => renderOrderRow(order)).join('')}
+            </tbody>
+          </table>
+        `}
       </div>
-
-      <div class="order-metric-card">
-        <div class="order-metric-icon icon-revenue">₹</div>
-        <div class="order-metric-meta">
-          <h4>Studio Revenue</h4>
-          <div class="order-metric-value">₹${totalRevenue.toLocaleString('en-IN')}</div>
-        </div>
+    `;
+  } catch (err) {
+    console.error("Orders rendering error:", err);
+    container.innerHTML = `
+      <div style="text-align: center; padding: 4rem 1.5rem; color: #78716C;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">⚠️</div>
+        <h3 style="color: #1C1917; margin-bottom: 0.5rem;">Could not load orders view</h3>
+        <p style="margin-bottom: 1.5rem; color: #DC2626;">${escapeHtml(err.message)}</p>
+        <button class="admin-btn admin-btn-primary" onclick="loadOrdersData(true)">🔄 Sync &amp; Reload from Cloud</button>
       </div>
-    </div>
-
-    <!-- Controls Bar -->
-    <div class="orders-control-bar">
-      <div class="orders-filters-left">
-        <div class="orders-search-box">
-          <span class="orders-search-icon">🔍</span>
-          <input type="text" placeholder="Search by customer, order #, phone, AWB..." value="${query}" oninput="handleOrderSearch(event)">
-        </div>
-
-        <div class="orders-status-pills">
-          <button class="status-pill-btn ${currentFilter === 'all' ? 'active' : ''}" onclick="setOrderFilter('all')">All (${totalCount})</button>
-          <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" onclick="setOrderFilter('pending')">Pending (${pendingCount})</button>
-          <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" onclick="setOrderFilter('ready')">Ready (${readyCount})</button>
-          <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" onclick="setOrderFilter('shipped')">Shipped (${shippedCount})</button>
-          <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" onclick="setOrderFilter('delivered')">Delivered (${deliveredCount})</button>
-        </div>
-      </div>
-
-      <div class="orders-actions-right">
-        <button class="admin-btn admin-btn-outline" onclick="loadOrdersData(true)" title="Fetch live orders from cloud database">
-          🔄 Refresh
-        </button>
-        <button class="admin-btn admin-btn-outline" onclick="exportOrdersToCSV()" title="Download Orders Spreadsheet">
-          📥 Export CSV
-        </button>
-        <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">
-          + Record New Order
-        </button>
-      </div>
-    </div>
-
-    <!-- Orders Table / List -->
-    <div class="orders-table-wrapper">
-      ${filtered.length === 0 ? `
-        <div class="orders-empty-state">
-          <div class="orders-empty-icon">👜</div>
-          <h3>No Orders Found</h3>
-          <p>No orders match your active filter or search criteria. Click below to log a new order received from WhatsApp, Instagram, or direct inquiry.</p>
-          <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
-        </div>
-      ` : `
-        <table class="orders-table">
-          <thead>
-            <tr>
-              <th>Order #</th>
-              <th>Date</th>
-              <th>Customer</th>
-              <th>Handcrafted Items</th>
-              <th>Total (₹)</th>
-              <th>Order Status</th>
-              <th>Shipping &amp; Tracking</th>
-              <th style="text-align: right;">Customer Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${filtered.map(order => renderOrderRow(order)).join('')}
-          </tbody>
-        </table>
-      `}
-    </div>
-  `;
+    `;
+  }
 }
 
 // Render Individual Order Row
@@ -790,7 +827,7 @@ function renderOrderRow(order) {
         <div class="order-id-cell">
           <span>${order.id}</span>
           <span class="order-source-tag">
-            ${order.source === 'WhatsApp' ? '💬 WhatsApp' : (order.source === 'Instagram DM' ? '📸 Instagram' : '🛍️ Store')}
+            ${order.source === 'WhatsApp' ? '💬 WhatsApp' : (order.source === 'Instagram' || order.source === 'Instagram DM' ? '📸 Instagram' : '🛍️ Store')}
           </span>
         </div>
       </td>
@@ -804,7 +841,7 @@ function renderOrderRow(order) {
       <td>
         <div class="order-customer-cell">
           <span class="order-customer-name">${escapeHtml(order.customerName || 'Customer')}</span>
-          <span class="order-customer-sub">📞 ${order.customerPhone || 'No Phone'}</span>
+          <span class="order-customer-sub">📞 ${order.customerPhone || 'Direct Inquiry'}</span>
           <span class="order-customer-sub">📍 ${order.city || ''} ${order.state ? ', ' + order.state : ''}</span>
         </div>
       </td>
@@ -812,7 +849,7 @@ function renderOrderRow(order) {
       <!-- Bag Item Details -->
       <td>
         <div class="order-items-cell">
-          <img src="${firstItem && firstItem.image ? resolveCdnUrl(firstItem.image) : 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="Bag" class="order-item-thumb">
+          <img src="${firstItem && firstItem.image ? safeResolveCdnUrl(firstItem.image) : 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="Bag" class="order-item-thumb">
           <div class="order-item-desc">
             <span class="order-item-title">${escapeHtml(firstItem ? firstItem.name : 'Handbag')}</span>
             <span class="order-item-tier">
