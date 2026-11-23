@@ -128,6 +128,69 @@ function closeMobileSidebar() {
 }
 
 /* ==========================================================================
+   Desktop Sidebar Collapsible Feature (Screen Real-Estate Maximizer)
+   ========================================================================== */
+const SIDEBAR_COLLAPSED_KEY = 'sambalke_sidebar_collapsed';
+
+function toggleSidebarCollapse(forceState) {
+  const app = document.querySelector('.admin-wp-app');
+  if (!app) return;
+
+  const isCurrentlyCollapsed = app.classList.contains('sidebar-collapsed');
+  const shouldCollapse = (typeof forceState === 'boolean') ? forceState : !isCurrentlyCollapsed;
+
+  if (shouldCollapse) {
+    app.classList.add('sidebar-collapsed');
+    try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'true'); } catch (e) {}
+  } else {
+    app.classList.remove('sidebar-collapsed');
+    try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false'); } catch (e) {}
+  }
+
+  updateSidebarCollapseUi(shouldCollapse);
+}
+
+function updateSidebarCollapseUi(isCollapsed) {
+  const edgeBtn = document.getElementById('sidebarEdgeToggle');
+  const brandBtn = document.getElementById('sidebarBrandArrowBtn');
+  const stageBtn = document.getElementById('stageSidebarToggle');
+
+  if (edgeBtn) {
+    edgeBtn.title = isCollapsed ? 'Expand side panel (Cmd+B)' : 'Hide side panel for more screen space (Cmd+B)';
+    edgeBtn.setAttribute('aria-label', edgeBtn.title);
+  }
+
+  if (brandBtn) {
+    brandBtn.title = isCollapsed ? 'Expand side panel' : 'Hide side panel (Cmd+B)';
+    brandBtn.setAttribute('aria-label', brandBtn.title);
+  }
+
+  if (stageBtn) {
+    stageBtn.title = isCollapsed ? 'Show side panel (Cmd+B)' : 'Hide side panel (Cmd+B)';
+    stageBtn.setAttribute('aria-label', stageBtn.title);
+    stageBtn.classList.toggle('active', isCollapsed);
+  }
+}
+
+function initSidebarCollapse() {
+  try {
+    const saved = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+    // If desktop screen and previously collapsed, restore collapsed state
+    if (saved === 'true' && window.innerWidth > 900) {
+      toggleSidebarCollapse(true);
+    } else {
+      updateSidebarCollapseUi(false);
+    }
+  } catch (e) {
+    updateSidebarCollapseUi(false);
+  }
+}
+
+window.toggleSidebarCollapse = toggleSidebarCollapse;
+window.updateSidebarCollapseUi = updateSidebarCollapseUi;
+window.initSidebarCollapse = initSidebarCollapse;
+
+/* ==========================================================================
    Interactive Live Storefront Preview Controller (Mobile & Desktop)
    ========================================================================== */
 let previewDeviceMode = 'mobile';

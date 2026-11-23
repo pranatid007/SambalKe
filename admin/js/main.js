@@ -15,6 +15,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     switchAdminTab('products');
   }
 
+  // Initialize Desktop Sidebar Collapse (Restores user preference)
+  if (typeof initSidebarCollapse === 'function') {
+    initSidebarCollapse();
+  }
+
   // 3. Load Catalogue Data from LocalStorage + Neon Postgres API
   await loadCatalogueData();
   if (typeof loadOrdersData === 'function') await loadOrdersData();
@@ -88,6 +93,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
       saveAllChanges(false);
+    }
+
+    // Cmd+B or Ctrl+B: Toggle Side Panel
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+      e.preventDefault();
+      if (typeof toggleSidebarCollapse === 'function') {
+        toggleSidebarCollapse();
+      }
     }
 
     // Escape: Close any open modal

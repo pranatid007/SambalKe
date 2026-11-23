@@ -25,7 +25,126 @@
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   user-select: none;
   z-index: 100;
+  transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Collapsed Desktop State (Hides side panel for maximum screen real estate) */
+.admin-wp-app.sidebar-collapsed .admin-wp-sidebar {
+  margin-left: -240px;
+}
+
+/* Sidebar Brand Header Collapse Arrow Button */
+.wp-sidebar-arrow-btn {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #D6D3D1;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.wp-sidebar-arrow-btn:hover {
+  background: var(--admin-primary, #8B1E2B);
+  color: #FFFFFF;
+  border-color: var(--admin-gold, #C59B27);
+  transform: translateX(-1px);
+}
+
+/* Floating Edge Arrow Toggle on the Black Side Panel Border */
+.wp-sidebar-edge-toggle {
+  position: absolute;
+  top: 76px;
+  right: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1C1917;
+  border: 1.5px solid #44403C;
+  color: #D6D3D1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 105;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0;
+}
+
+.wp-sidebar-edge-toggle:hover {
+  background: var(--admin-primary, #8B1E2B);
+  border-color: var(--admin-gold, #C59B27);
+  color: #FFFFFF;
+  transform: scale(1.12);
+  box-shadow: 0 4px 12px rgba(139, 30, 43, 0.4);
+}
+
+.edge-arrow-icon {
   transition: transform 0.25s ease;
+}
+
+/* When collapsed: the arrow flips to point right (▶) and rests as an expand tab at the left screen edge */
+.admin-wp-app.sidebar-collapsed .wp-sidebar-edge-toggle {
+  right: -32px;
+  width: 32px;
+  height: 42px;
+  border-radius: 0 8px 8px 0;
+  border-left: none;
+  background: #1C1917;
+  border-color: #57534E;
+  box-shadow: 3px 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.admin-wp-app.sidebar-collapsed .wp-sidebar-edge-toggle .edge-arrow-icon {
+  transform: rotate(180deg);
+}
+
+.admin-wp-app.sidebar-collapsed .wp-sidebar-edge-toggle:hover {
+  background: var(--admin-primary, #8B1E2B);
+  color: #FFFFFF;
+  border-color: var(--admin-gold, #C59B27);
+  right: -36px;
+  width: 36px;
+  transform: none;
+}
+
+/* Stage Header Sidebar Toggle Button */
+.wp-stage-sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: #FFFFFF;
+  border: 1px solid var(--admin-border, #E2D9CC);
+  color: #57534E;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.wp-stage-sidebar-toggle:hover {
+  background: #FAF8F5;
+  color: var(--admin-primary, #8B1E2B);
+  border-color: var(--admin-primary, #8B1E2B);
+}
+
+.admin-wp-app.sidebar-collapsed .wp-stage-sidebar-toggle {
+  background: #FDF4F5;
+  border-color: var(--admin-primary, #8B1E2B);
+  color: var(--admin-primary, #8B1E2B);
 }
 
 /* Sidebar Brand Header */
@@ -299,6 +418,12 @@
 }
 
 @media (max-width: 900px) {
+  .wp-sidebar-edge-toggle,
+  .wp-sidebar-arrow-btn,
+  .wp-stage-sidebar-toggle {
+    display: none !important;
+  }
+
   .admin-wp-sidebar {
     position: fixed;
     top: 0;
