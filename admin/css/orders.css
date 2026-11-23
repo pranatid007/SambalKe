@@ -246,6 +246,55 @@
   white-space: nowrap;
 }
 
+/* Interactive Sortable Headers */
+.orders-table th.th-sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.orders-table th.th-sortable:hover {
+  background-color: #F2ECE3 !important;
+  color: var(--admin-primary, #8B1E2B) !important;
+}
+
+.th-sort-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.th-sort-indicator {
+  font-size: 0.75rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.th-sort-indicator .sort-idle {
+  color: #C4BDB3;
+  opacity: 0.65;
+  font-size: 0.78rem;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.orders-table th.th-sortable:hover .sort-idle {
+  opacity: 1;
+  color: var(--admin-primary, #8B1E2B);
+}
+
+.orders-table th.th-sort-active {
+  color: var(--admin-primary, #8B1E2B) !important;
+  background-color: #F6F0E6 !important;
+  border-bottom-color: var(--admin-primary, #8B1E2B) !important;
+}
+
+.orders-table th.th-sort-active .th-sort-indicator {
+  color: var(--admin-primary, #8B1E2B);
+  font-weight: 800;
+}
+
 .orders-table td {
   padding: 0.95rem 1rem;
   border-bottom: 1px solid #F0EAE1;

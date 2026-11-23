@@ -567,9 +567,11 @@ const DEFAULT_INITIAL_ORDERS = [
 
 // Initialize State
 if (!window.AdminState) window.AdminState = {};
-window.AdminState.ordersList = [];
-window.AdminState.orderFilter = 'all';
-window.AdminState.orderSearch = '';
+if (!window.AdminState.ordersList) window.AdminState.ordersList = [];
+window.AdminState.orderFilter = window.AdminState.orderFilter || 'all';
+window.AdminState.orderSearch = window.AdminState.orderSearch || '';
+window.AdminState.orderSortCol = window.AdminState.orderSortCol || 'date';
+window.AdminState.orderSortDir = window.AdminState.orderSortDir || 'desc';
 
 // Load Orders Data
 async function loadOrdersData(isManual = false) {
@@ -668,7 +670,7 @@ function updateNavOrdersBadge() {
   }
 }
 
-// Filter Function
+// Filter & Search Functions
 function setOrderFilter(status) {
   window.AdminState.orderFilter = status;
   renderOrdersTab();
@@ -677,6 +679,38 @@ function setOrderFilter(status) {
 function handleOrderSearch(e) {
   window.AdminState.orderSearch = e.target.value.toLowerCase().trim();
   renderOrdersTab();
+}
+
+// Column Sorting Function
+function setOrderSort(col) {
+  if (window.AdminState.orderSortCol === col) {
+    // Toggle sort direction
+    window.AdminState.orderSortDir = window.AdminState.orderSortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    window.AdminState.orderSortCol = col;
+    // Default descending for date, id, total, tracking; ascending for customer, items, status
+    window.AdminState.orderSortDir = (col === 'date' || col === 'id' || col === 'total' || col === 'tracking') ? 'desc' : 'asc';
+  }
+  renderOrdersTab();
+}
+
+// Render Sortable Header Helper
+function renderSortTh(colKey, label, extraStyle = '') {
+  const currentCol = window.AdminState.orderSortCol || 'date';
+  const currentDir = window.AdminState.orderSortDir || 'desc';
+  const isActive = currentCol === colKey;
+  const icon = isActive ? (currentDir === 'asc' ? '▲' : '▼') : '<span class="sort-idle">↕</span>';
+  const activeClass = isActive ? 'th-sort-active' : '';
+  const dirLabel = isActive ? (currentDir === 'asc' ? 'Ascending (click for Descending)' : 'Descending (click for Ascending)') : 'Click to Sort';
+
+  return `
+    <th class="th-sortable ${activeClass}" style="${extraStyle}" onclick="setOrderSort('${colKey}')" title="${label}: ${dirLabel}">
+      <div class="th-sort-content">
+        <span>${label}</span>
+        <span class="th-sort-indicator">${icon}</span>
+      </div>
+    </th>
+  `;
 }
 
 // Render Orders Tab
@@ -707,6 +741,74 @@ function renderOrdersTab() {
       if (!query) return true;
       const searchTarget = `${o.id} ${o.customerName} ${o.customerPhone} ${o.customerEmail} ${o.courier} ${o.trackingNumber} ${(o.items || []).map(i => i.name).join(' ')}`.toLowerCase();
       return searchTarget.includes(query);
+    });
+
+    // Sort Filtered List
+    const sortCol = window.AdminState.orderSortCol || 'date';
+    const sortDir = window.AdminState.orderSortDir || 'desc';
+
+    filtered.sort((a, b) => {
+      switch (sortCol) {
+        case 'id': {
+          const numA = parseInt((a.id || '').replace(/\D/g, ''), 10) || 0;
+          const numB = parseInt((b.id || '').replace(/\D/g, ''), 10) || 0;
+          if (numA !== numB) return sortDir === 'asc' ? numA - numB : numB - numA;
+          return sortDir === 'asc' ? (a.id || '').localeCompare(b.id || '') : (b.id || '').localeCompare(a.id || '');
+        }
+
+        case 'date': {
+          const dateA = a.date || '';
+          const dateB = b.date || '';
+          const cmp = dateA.localeCompare(dateB);
+          if (cmp !== 0) return sortDir === 'asc' ? cmp : -cmp;
+          const numA = parseInt((a.id || '').replace(/\D/g, ''), 10) || 0;
+          const numB = parseInt((b.id || '').replace(/\D/g, ''), 10) || 0;
+          return numB - numA;
+        }
+
+        case 'customer': {
+          const nameA = (a.customerName || '').toLowerCase().trim();
+          const nameB = (b.customerName || '').toLowerCase().trim();
+          const cmp = nameA.localeCompare(nameB);
+          return sortDir === 'asc' ? cmp : -cmp;
+        }
+
+        case 'items': {
+          const itemA = ((a.items && a.items[0] && a.items[0].name) || '').toLowerCase().trim();
+          const itemB = ((b.items && b.items[0] && b.items[0].name) || '').toLowerCase().trim();
+          const cmp = itemA.localeCompare(itemB);
+          return sortDir === 'asc' ? cmp : -cmp;
+        }
+
+        case 'total': {
+          const valA = Number(a.totalAmount) || 0;
+          const valB = Number(b.totalAmount) || 0;
+          return sortDir === 'asc' ? valA - valB : valB - valA;
+        }
+
+        case 'status': {
+          const rank = { pending: 1, ready: 2, shipped: 3, delivered: 4, cancelled: 5 };
+          const rankA = rank[a.status] || 99;
+          const rankB = rank[b.status] || 99;
+          if (rankA !== rankB) return sortDir === 'asc' ? rankA - rankB : rankB - rankA;
+          return (a.status || '').localeCompare(b.status || '');
+        }
+
+        case 'tracking': {
+          const hasTrackingA = !!(a.trackingNumber || a.shippingDate);
+          const hasTrackingB = !!(b.trackingNumber || b.shippingDate);
+          if (hasTrackingA !== hasTrackingB) {
+            return sortDir === 'asc' ? (hasTrackingA ? 1 : -1) : (hasTrackingA ? -1 : 1);
+          }
+          const valA = `${a.shippingDate || ''} ${a.courier || ''} ${a.trackingNumber || ''}`.trim();
+          const valB = `${b.shippingDate || ''} ${b.courier || ''} ${b.trackingNumber || ''}`.trim();
+          const cmp = valA.localeCompare(valB);
+          return sortDir === 'asc' ? cmp : -cmp;
+        }
+
+        default:
+          return 0;
+      }
     });
 
     container.innerHTML = `
@@ -788,13 +890,13 @@ function renderOrdersTab() {
           <table class="orders-table">
             <thead>
               <tr>
-                <th>Order #</th>
-                <th>Date</th>
-                <th>Customer</th>
-                <th>Handcrafted Items</th>
-                <th>Total (₹)</th>
-                <th>Order Status</th>
-                <th>Shipping &amp; Tracking</th>
+                ${renderSortTh('id', 'Order #')}
+                ${renderSortTh('date', 'Date')}
+                ${renderSortTh('customer', 'Customer')}
+                ${renderSortTh('items', 'Handcrafted Items')}
+                ${renderSortTh('total', 'Total (₹)')}
+                ${renderSortTh('status', 'Order Status')}
+                ${renderSortTh('tracking', 'Shipping &amp; Tracking')}
                 <th style="text-align: center; width: 60px;">Actions</th>
               </tr>
             </thead>
@@ -1058,6 +1160,7 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof window !== 'undefined') {
+  window.setOrderSort = setOrderSort;
   window.toggleOrderActionMenu = toggleOrderActionMenu;
   window.closeOrderActionMenu = closeOrderActionMenu;
   window.copyOrderTrackingDetails = copyOrderTrackingDetails;
