@@ -569,6 +569,9 @@ const DEFAULT_INITIAL_ORDERS = [
 if (!window.AdminState) window.AdminState = {};
 if (!window.AdminState.ordersList) window.AdminState.ordersList = [];
 window.AdminState.orderFilter = window.AdminState.orderFilter || 'all';
+window.AdminState.orderCategoryFilter = window.AdminState.orderCategoryFilter || 'all';
+window.AdminState.orderEditionFilter = window.AdminState.orderEditionFilter || 'all';
+window.AdminState.orderPrintFilter = window.AdminState.orderPrintFilter || 'all';
 window.AdminState.orderSearch = window.AdminState.orderSearch || '';
 window.AdminState.orderSortCol = window.AdminState.orderSortCol || 'date';
 window.AdminState.orderSortDir = window.AdminState.orderSortDir || 'desc';
@@ -691,8 +694,117 @@ function clearOrderSearch() {
   renderOrdersTab();
 }
 
+// Product & Sub-Category Classification Helpers
+function extractCleanPrintName(itemName) {
+  return (itemName || '')
+    .replace(/\s*\((tote bag|bagpack|potli|backpack|sling bag|shoulder bag|crescent|hobo)\)\s*/ig, '')
+    .replace(/\s+print\s*/ig, ' ')
+    .replace(/\s+crescent\s*/ig, ' ')
+    .trim();
+}
+
+function getOrderCategoryInfo(order) {
+  const notes = (order.notes || '').toLowerCase();
+  const firstItem = (order.items && order.items[0]) ? order.items[0] : null;
+  const itemName = (firstItem ? firstItem.name : '').toLowerCase();
+
+  if (notes.includes('bag type: tote') || itemName.includes('tote')) {
+    return { key: 'tote', label: 'Tote Bag', icon: '🛍️' };
+  }
+  if (notes.includes('bag type: bagpack') || notes.includes('backpack') || itemName.includes('backpack') || itemName.includes('bagpack')) {
+    return { key: 'backpack', label: 'Backpack', icon: '🎒' };
+  }
+  if (notes.includes('potli') || notes.includes('putli') || itemName.includes('potli') || (itemName.includes('putli') && !itemName.includes('tote'))) {
+    return { key: 'potli', label: 'Festive Potli', icon: '🎀' };
+  }
+  if (notes.includes('sling') || itemName.includes('sling')) {
+    return { key: 'sling', label: 'Sling Bag', icon: '👝' };
+  }
+  if (notes.includes('shoulder') || itemName.includes('shoulder')) {
+    return { key: 'shoulder', label: 'Shoulder Bag', icon: '👜' };
+  }
+  if (notes.includes('pouch') || itemName.includes('pouch') || itemName.includes('utility')) {
+    return { key: 'pouch', label: 'Pouch & Utility', icon: '📱' };
+  }
+  if (notes.includes('bespoke') || itemName.includes('custom') || itemName.includes('bespoke')) {
+    return { key: 'bespoke', label: 'Bespoke Weave', icon: '✂️' };
+  }
+  return { key: 'crescent', label: 'Crescent Hobo', icon: '🌙' };
+}
+
+function getCategoryCounts(ordersList) {
+  const counts = { all: (ordersList || []).length, crescent: 0, potli: 0, tote: 0, backpack: 0, sling: 0, shoulder: 0, pouch: 0, bespoke: 0 };
+  (ordersList || []).forEach(o => {
+    const cat = getOrderCategoryInfo(o).key;
+    if (counts[cat] !== undefined) counts[cat]++;
+  });
+  return counts;
+}
+
+function getEditionCounts(ordersList) {
+  const counts = { all: (ordersList || []).length, luxe: 0, premium: 0, basic: 0 };
+  (ordersList || []).forEach(o => {
+    const eds = (o.items || []).map(i => (i.edition || '').toLowerCase());
+    if (eds.some(e => e.includes('luxe'))) counts.luxe++;
+    if (eds.some(e => e.includes('prem'))) counts.premium++;
+    if (eds.some(e => e.includes('basic') || e.includes('classic') || e.includes('bespoke'))) counts.basic++;
+  });
+  return counts;
+}
+
+function getAvailablePrintOptions(ordersList) {
+  const printsMap = new Map();
+  (ordersList || []).forEach(o => {
+    (o.items || []).forEach(item => {
+      const clean = extractCleanPrintName(item.name);
+      if (clean) printsMap.set(clean, (printsMap.get(clean) || 0) + 1);
+    });
+  });
+  const popular = ['Crimson Passapalli', 'Chilika Migration', 'Swarna Mayur', 'Tarini Fish', 'Khandua Red', 'Bargarh Forest'];
+  popular.forEach(p => {
+    if (!printsMap.has(p)) printsMap.set(p, 0);
+  });
+  return Array.from(printsMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+}
+
+function handleProductFilterChange(filterKey, value) {
+  if (filterKey === 'category') {
+    window.AdminState.orderCategoryFilter = value;
+  } else if (filterKey === 'edition') {
+    window.AdminState.orderEditionFilter = value;
+  } else if (filterKey === 'print') {
+    window.AdminState.orderPrintFilter = value;
+  }
+  renderOrdersTab();
+}
+
+function resetAllOrderFilters() {
+  window.AdminState.orderFilter = 'all';
+  window.AdminState.orderCategoryFilter = 'all';
+  window.AdminState.orderEditionFilter = 'all';
+  window.AdminState.orderPrintFilter = 'all';
+  window.AdminState.orderSearch = '';
+
+  const searchInput = document.getElementById('orderSearchInput');
+  if (searchInput) searchInput.value = '';
+
+  const selCat = document.getElementById('filterProductCategory');
+  if (selCat) selCat.value = 'all';
+
+  const selEd = document.getElementById('filterProductEdition');
+  if (selEd) selEd.value = 'all';
+
+  const selPrint = document.getElementById('filterProductPrint');
+  if (selPrint) selPrint.value = 'all';
+
+  renderOrdersTab();
+}
+
 window.clearOrderSearch = clearOrderSearch;
 window.handleOrderSearch = handleOrderSearch;
+window.handleProductFilterChange = handleProductFilterChange;
+window.resetAllOrderFilters = resetAllOrderFilters;
+window.getOrderCategoryInfo = getOrderCategoryInfo;
 
 // Column Sorting Function
 function setOrderSort(col) {
@@ -734,6 +846,9 @@ function renderOrdersTab(forceFullReset = false) {
   try {
     const orders = window.AdminState.ordersList || [];
     const currentFilter = window.AdminState.orderFilter || 'all';
+    const categoryFilter = window.AdminState.orderCategoryFilter || 'all';
+    const editionFilter = window.AdminState.orderEditionFilter || 'all';
+    const printFilter = window.AdminState.orderPrintFilter || 'all';
     const rawSearch = window.AdminState.orderSearch || '';
     const query = rawSearch.toLowerCase().trim();
 
@@ -747,13 +862,52 @@ function renderOrdersTab(forceFullReset = false) {
       .filter(o => o.status !== 'cancelled')
       .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
 
+    // Counts for Category & Edition dropdowns
+    const catCounts = getCategoryCounts(orders);
+    const editionCounts = getEditionCounts(orders);
+    const printOptions = getAvailablePrintOptions(orders);
+
+    // Active product filters status
+    const hasActiveFilters = currentFilter !== 'all' || categoryFilter !== 'all' || editionFilter !== 'all' || printFilter !== 'all' || !!query;
+
     // Filtered List
     const filtered = orders.filter(o => {
+      // 1. Order Status Filter
       const matchesStatus = currentFilter === 'all' ? true : o.status === currentFilter;
       if (!matchesStatus) return false;
 
+      // 2. Product Category Filter
+      if (categoryFilter !== 'all') {
+        const catInfo = getOrderCategoryInfo(o);
+        if (catInfo.key !== categoryFilter) return false;
+      }
+
+      // 3. Sub-Category / Edition Tier Filter
+      if (editionFilter !== 'all') {
+        const matchesEdition = (o.items || []).some(item => {
+          const ed = (item.edition || '').toLowerCase();
+          if (editionFilter === 'luxe') return ed.includes('luxe');
+          if (editionFilter === 'premium') return ed.includes('prem');
+          if (editionFilter === 'basic') return ed.includes('basic') || ed.includes('classic') || ed.includes('bespoke');
+          return true;
+        });
+        if (!matchesEdition) return false;
+      }
+
+      // 4. Weave Print / Color Filter
+      if (printFilter !== 'all') {
+        const pLower = printFilter.toLowerCase();
+        const matchesPrint = (o.items || []).some(item => {
+          const cleanName = extractCleanPrintName(item.name).toLowerCase();
+          const fullName = (item.name || '').toLowerCase();
+          return cleanName.includes(pLower) || fullName.includes(pLower);
+        });
+        if (!matchesPrint) return false;
+      }
+
+      // 5. Search Text Filter
       if (!query) return true;
-      const searchTarget = `${o.id || ''} ${o.customerName || ''} ${o.customerPhone || ''} ${o.customerEmail || ''} ${o.city || ''} ${o.state || ''} ${o.courier || ''} ${o.trackingNumber || ''} ${(o.items || []).map(i => i.name).join(' ')}`.toLowerCase();
+      const searchTarget = `${o.id || ''} ${o.customerName || ''} ${o.customerPhone || ''} ${o.customerEmail || ''} ${o.city || ''} ${o.state || ''} ${o.courier || ''} ${o.trackingNumber || ''} ${(o.items || []).map(i => `${i.name} ${i.edition || ''}`).join(' ')}`.toLowerCase();
       // Support multi-word search queries (e.g. "anita passapalli")
       const words = query.split(/\s+/).filter(Boolean);
       return words.every(word => searchTarget.includes(word));
@@ -831,9 +985,12 @@ function renderOrdersTab(forceFullReset = false) {
     const tableHtml = filtered.length === 0 ? `
       <div class="orders-empty-state">
         <div class="orders-empty-icon">👜</div>
-        <h3>No Orders Found</h3>
-        <p>${query ? `No orders match your search for "<strong>${escapeHtml(rawSearch)}</strong>".` : 'No orders match your active filter or search criteria.'} Click below to log a new order received from WhatsApp, Instagram, or direct inquiry.</p>
-        <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
+        <h3>No Matching Orders Found</h3>
+        <p>${hasActiveFilters ? `No orders match your active filter combination (${filtered.length} of ${totalCount} shown).` : 'No orders recorded yet.'} Click below to reset filters or record a new order.</p>
+        <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+          ${hasActiveFilters ? `<button class="admin-btn admin-btn-outline" onclick="resetAllOrderFilters()">🔄 Clear All Filters</button>` : ''}
+          <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">+ Record New Order</button>
+        </div>
       </div>
     ` : `
       <table class="orders-table">
@@ -857,12 +1014,13 @@ function renderOrdersTab(forceFullReset = false) {
 
     const existingTableWrapper = document.getElementById('ordersTableWrapper');
     const existingSearchInput = document.getElementById('orderSearchInput');
+    const existingCategorySelect = document.getElementById('filterProductCategory');
 
     // =========================================================================
     // IN-PLACE UPDATE: If the container shell already exists, update only the dynamic parts!
     // Never re-render the search input while typing so focus and cursor are 100% preserved.
     // =========================================================================
-    if (!forceFullReset && existingTableWrapper && existingSearchInput) {
+    if (!forceFullReset && existingTableWrapper && existingSearchInput && existingCategorySelect) {
       // 1. Update Table contents
       existingTableWrapper.innerHTML = tableHtml;
 
@@ -898,7 +1056,37 @@ function renderOrdersTab(forceFullReset = false) {
         clearBtn.style.display = rawSearch ? 'inline-flex' : 'none';
       }
 
-      // 5. Keep search input in sync only if called from elsewhere (never touch if user is actively focused in it)
+      // 5. Update Product Filter selects & highlighted classes
+      const selCat = document.getElementById('filterProductCategory');
+      const selEd = document.getElementById('filterProductEdition');
+      const selPrint = document.getElementById('filterProductPrint');
+      if (selCat) {
+        if (selCat.value !== categoryFilter) selCat.value = categoryFilter;
+        selCat.classList.toggle('has-value', categoryFilter !== 'all');
+      }
+      if (selEd) {
+        if (selEd.value !== editionFilter) selEd.value = editionFilter;
+        selEd.classList.toggle('has-value', editionFilter !== 'all');
+      }
+      if (selPrint) {
+        if (selPrint.value !== printFilter) selPrint.value = printFilter;
+        selPrint.classList.toggle('has-value', printFilter !== 'all');
+      }
+
+      // 6. Update Filter Summary badge & reset button
+      const summaryWrap = document.getElementById('ordersFilterSummaryWrap');
+      if (summaryWrap) {
+        summaryWrap.innerHTML = `
+          <span class="orders-filter-count-badge">Showing <strong>${filtered.length}</strong> of ${totalCount} orders</span>
+          ${hasActiveFilters ? `
+            <button type="button" class="btn-reset-filters" onclick="resetAllOrderFilters()" title="Reset all search &amp; category filters">
+              ✕ Reset Filters
+            </button>
+          ` : ''}
+        `;
+      }
+
+      // 7. Keep search input in sync only if called from elsewhere (never touch if user is actively focused in it)
       if (document.activeElement !== existingSearchInput) {
         if (existingSearchInput.value !== rawSearch) {
           existingSearchInput.value = rawSearch;
@@ -949,32 +1137,90 @@ function renderOrdersTab(forceFullReset = false) {
 
       <!-- Controls Bar -->
       <div class="orders-control-bar" id="ordersControlBar">
-        <div class="orders-filters-left">
-          <div class="orders-search-box">
-            <span class="orders-search-icon">🔍</span>
-            <input type="text" id="orderSearchInput" placeholder="Search by customer, order #, phone, AWB..." value="${escapeHtml(rawSearch)}" oninput="handleOrderSearch(event)">
-            <button type="button" class="orders-search-clear" id="orderSearchClearBtn" onclick="clearOrderSearch()" title="Clear search" style="${rawSearch ? 'display: inline-flex;' : 'display: none;'}">&times;</button>
+        <!-- Top Row: Search, Status Pills, Action Buttons -->
+        <div class="orders-control-row-top">
+          <div class="orders-filters-left">
+            <div class="orders-search-box">
+              <span class="orders-search-icon">🔍</span>
+              <input type="text" id="orderSearchInput" placeholder="Search by customer, order #, phone, AWB..." value="${escapeHtml(rawSearch)}" oninput="handleOrderSearch(event)">
+              <button type="button" class="orders-search-clear" id="orderSearchClearBtn" onclick="clearOrderSearch()" title="Clear search" style="${rawSearch ? 'display: inline-flex;' : 'display: none;'}">&times;</button>
+            </div>
+
+            <div class="orders-status-pills" id="ordersStatusPills">
+              <button class="status-pill-btn ${currentFilter === 'all' ? 'active' : ''}" data-filter="all" onclick="setOrderFilter('all')">All (<span id="pillCountAll">${totalCount}</span>)</button>
+              <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" data-filter="pending" onclick="setOrderFilter('pending')">Pending (<span id="pillCountPending">${pendingCount}</span>)</button>
+              <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" data-filter="ready" onclick="setOrderFilter('ready')">Ready (<span id="pillCountReady">${readyCount}</span>)</button>
+              <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" data-filter="shipped" onclick="setOrderFilter('shipped')">Shipped (<span id="pillCountShipped">${shippedCount}</span>)</button>
+              <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" data-filter="delivered" onclick="setOrderFilter('delivered')">Delivered (<span id="pillCountDelivered">${deliveredCount}</span>)</button>
+            </div>
           </div>
 
-          <div class="orders-status-pills" id="ordersStatusPills">
-            <button class="status-pill-btn ${currentFilter === 'all' ? 'active' : ''}" data-filter="all" onclick="setOrderFilter('all')">All (<span id="pillCountAll">${totalCount}</span>)</button>
-            <button class="status-pill-btn ${currentFilter === 'pending' ? 'active' : ''}" data-filter="pending" onclick="setOrderFilter('pending')">Pending (<span id="pillCountPending">${pendingCount}</span>)</button>
-            <button class="status-pill-btn ${currentFilter === 'ready' ? 'active' : ''}" data-filter="ready" onclick="setOrderFilter('ready')">Ready (<span id="pillCountReady">${readyCount}</span>)</button>
-            <button class="status-pill-btn ${currentFilter === 'shipped' ? 'active' : ''}" data-filter="shipped" onclick="setOrderFilter('shipped')">Shipped (<span id="pillCountShipped">${shippedCount}</span>)</button>
-            <button class="status-pill-btn ${currentFilter === 'delivered' ? 'active' : ''}" data-filter="delivered" onclick="setOrderFilter('delivered')">Delivered (<span id="pillCountDelivered">${deliveredCount}</span>)</button>
+          <div class="orders-actions-right">
+            <button class="admin-btn admin-btn-outline" onclick="loadOrdersData(true)" title="Fetch live orders from cloud database">
+              🔄 Refresh
+            </button>
+            <button class="admin-btn admin-btn-outline" onclick="exportOrdersToCSV()" title="Download Orders Spreadsheet">
+              📥 Export CSV
+            </button>
+            <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">
+              + Record New Order
+            </button>
           </div>
         </div>
 
-        <div class="orders-actions-right">
-          <button class="admin-btn admin-btn-outline" onclick="loadOrdersData(true)" title="Fetch live orders from cloud database">
-            🔄 Refresh
-          </button>
-          <button class="admin-btn admin-btn-outline" onclick="exportOrdersToCSV()" title="Download Orders Spreadsheet">
-            📥 Export CSV
-          </button>
-          <button class="admin-btn admin-btn-primary" onclick="openNewOrderModal()">
-            + Record New Order
-          </button>
+        <!-- Bottom Row: Product Form Factor, Edition Tier, Weave Print Filters & Summary -->
+        <div class="orders-control-row-bottom" id="ordersControlRowBottom">
+          <div class="orders-product-filters">
+            <!-- Product Category Filter -->
+            <div class="product-filter-group">
+              <label class="product-filter-label" for="filterProductCategory">Product:</label>
+              <select id="filterProductCategory" class="product-filter-select ${categoryFilter !== 'all' ? 'has-value' : ''}" onchange="handleProductFilterChange('category', this.value)">
+                <option value="all">All Products (${totalCount})</option>
+                <option value="crescent" ${categoryFilter === 'crescent' ? 'selected' : ''}>🌙 Crescent Hobo (${catCounts.crescent || 0})</option>
+                <option value="potli" ${categoryFilter === 'potli' ? 'selected' : ''}>🎀 Festive Potli (${catCounts.potli || 0})</option>
+                <option value="tote" ${categoryFilter === 'tote' ? 'selected' : ''}>🛍️ Tote Bag (${catCounts.tote || 0})</option>
+                <option value="backpack" ${categoryFilter === 'backpack' ? 'selected' : ''}>🎒 Backpack (${catCounts.backpack || 0})</option>
+                <option value="sling" ${categoryFilter === 'sling' ? 'selected' : ''}>👝 Sling & Crossbody (${catCounts.sling || 0})</option>
+                <option value="shoulder" ${categoryFilter === 'shoulder' ? 'selected' : ''}>👜 Shoulder Bag (${catCounts.shoulder || 0})</option>
+                <option value="pouch" ${categoryFilter === 'pouch' ? 'selected' : ''}>📱 Pouch & Utility (${catCounts.pouch || 0})</option>
+                <option value="bespoke" ${categoryFilter === 'bespoke' ? 'selected' : ''}>✂️ Bespoke Weave (${catCounts.bespoke || 0})</option>
+              </select>
+            </div>
+
+            <!-- Edition Tier Sub-Category Filter -->
+            <div class="product-filter-group">
+              <label class="product-filter-label" for="filterProductEdition">Edition:</label>
+              <select id="filterProductEdition" class="product-filter-select ${editionFilter !== 'all' ? 'has-value' : ''}" onchange="handleProductFilterChange('edition', this.value)">
+                <option value="all">All Editions (${totalCount})</option>
+                <option value="luxe" ${editionFilter === 'luxe' ? 'selected' : ''}>✨ Luxe Edition (${editionCounts.luxe || 0})</option>
+                <option value="premium" ${editionFilter === 'premium' ? 'selected' : ''}>🌟 Premium Edition (${editionCounts.premium || 0})</option>
+                <option value="basic" ${editionFilter === 'basic' ? 'selected' : ''}>🏷️ Basic / Bespoke (${editionCounts.basic || 0})</option>
+              </select>
+            </div>
+
+            <!-- Weave Print / Color Filter -->
+            <div class="product-filter-group">
+              <label class="product-filter-label" for="filterProductPrint">Weave / Print:</label>
+              <select id="filterProductPrint" class="product-filter-select ${printFilter !== 'all' ? 'has-value' : ''}" onchange="handleProductFilterChange('print', this.value)">
+                <option value="all">All Weave Prints (${printOptions.length})</option>
+                ${printOptions.map(([pName, pCount]) => `
+                  <option value="${escapeHtml(pName)}" ${printFilter === pName ? 'selected' : ''}>
+                    ${escapeHtml(pName)}${pCount > 0 ? ` (${pCount})` : ''}
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Active Filter Summary & Reset Button -->
+          <div class="orders-filter-summary-wrap" id="ordersFilterSummaryWrap">
+            <span class="orders-filter-count-badge">Showing <strong>${filtered.length}</strong> of ${totalCount} orders</span>
+            ${hasActiveFilters ? `
+              <button type="button" class="btn-reset-filters" onclick="resetAllOrderFilters()" title="Reset all search &amp; category filters">
+                ✕ Reset Filters
+              </button>
+            ` : ''}
+          </div>
         </div>
       </div>
 
@@ -1009,6 +1255,7 @@ function renderOrderRow(order) {
   const statusClass = `status-${order.status || 'pending'}`;
   const firstItem = (order.items && order.items.length > 0) ? order.items[0] : null;
   const itemCount = order.items ? order.items.length : 1;
+  const catInfo = getOrderCategoryInfo(order);
 
   return `
     <tr>
@@ -1041,7 +1288,10 @@ function renderOrderRow(order) {
         <div class="order-items-cell">
           <img src="${firstItem && firstItem.image ? safeResolveCdnUrl(firstItem.image) : 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'}" alt="Bag" class="order-item-thumb">
           <div class="order-item-desc">
-            <span class="order-item-title">${escapeHtml(firstItem ? firstItem.name : 'Handbag')}</span>
+            <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.15rem;">
+              <span class="order-item-title">${escapeHtml(firstItem ? firstItem.name : 'Handbag')}</span>
+              <span class="order-category-tag" title="Category: ${catInfo.label}">${catInfo.icon} ${catInfo.label}</span>
+            </div>
             <span class="order-item-tier">
               ${firstItem && firstItem.edition ? firstItem.edition + ' Edition • ' : ''}Qty: ${firstItem ? firstItem.qty : 1}
               ${itemCount > 1 ? ` (+${itemCount - 1} more)` : ''}
