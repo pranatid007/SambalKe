@@ -567,7 +567,14 @@ const DEFAULT_INITIAL_ORDERS = [
 
 // Initialize State
 if (!window.AdminState) window.AdminState = {};
-if (!window.AdminState.ordersList) window.AdminState.ordersList = [];
+if (!window.AdminState.ordersList || window.AdminState.ordersList.length === 0) {
+  try {
+    const cached = typeof localStorage !== 'undefined' ? localStorage.getItem('sambalke_orders') : null;
+    window.AdminState.ordersList = cached ? JSON.parse(cached) : [...DEFAULT_INITIAL_ORDERS];
+  } catch (e) {
+    window.AdminState.ordersList = [...DEFAULT_INITIAL_ORDERS];
+  }
+}
 window.AdminState.orderFilter = window.AdminState.orderFilter || 'all';
 window.AdminState.orderCategoryFilter = window.AdminState.orderCategoryFilter || 'all';
 window.AdminState.orderEditionFilter = window.AdminState.orderEditionFilter || 'all';
@@ -696,10 +703,14 @@ function clearOrderSearch() {
 
 // Product & Sub-Category Classification Helpers
 function extractCleanPrintName(itemName) {
-  return (itemName || '')
-    .replace(/\s*\((tote bag|bagpack|potli|backpack|sling bag|shoulder bag|crescent|hobo)\)\s*/ig, '')
+  if (!itemName) return '';
+  return itemName
+    .replace(/^(luxe|premium|basic)\s*[-–—:]\s*/i, '')
+    .replace(/\s*\((tote bag|bagpack|potli|backpack|sling bag|shoulder bag|crescent|hobo|luxe|premium|basic)\)\s*/ig, '')
     .replace(/\s+print\s*/ig, ' ')
     .replace(/\s+crescent\s*/ig, ' ')
+    .replace(/\s+hobo\s*/ig, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -760,11 +771,60 @@ function getAvailablePrintOptions(ordersList) {
       if (clean) printsMap.set(clean, (printsMap.get(clean) || 0) + 1);
     });
   });
-  const popular = ['Crimson Passapalli', 'Chilika Migration', 'Swarna Mayur', 'Tarini Fish', 'Khandua Red', 'Bargarh Forest'];
-  popular.forEach(p => {
-    if (!printsMap.has(p)) printsMap.set(p, 0);
+
+  // Preserve active selection even if not in the current slice
+  const cur = window.AdminState && window.AdminState.orderPrintFilter;
+  if (cur && cur !== 'all' && !printsMap.has(cur)) {
+    printsMap.set(cur, 0);
+  }
+
+  // Sort by count descending (most orders first), then alphabetically
+  return Array.from(printsMap.entries()).sort((a, b) => {
+    if (b[1] !== a[1]) return b[1] - a[1];
+    return a[0].localeCompare(b[0]);
   });
-  return Array.from(printsMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+}
+
+function renderCategoryOptionsHtml(orders, activeCategory) {
+  const catCounts = getCategoryCounts(orders);
+  const total = (orders || []).length;
+  const categories = [
+    { key: 'all', label: `All Products (${total})` },
+    { key: 'crescent', label: `🌙 Crescent Hobo (${catCounts.crescent || 0})` },
+    { key: 'tote', label: `🛍️ Tote Bag (${catCounts.tote || 0})` },
+    { key: 'backpack', label: `🎒 Backpack (${catCounts.backpack || 0})` },
+    { key: 'potli', label: `🎀 Festive Potli (${catCounts.potli || 0})` },
+    { key: 'sling', label: `👝 Sling & Crossbody (${catCounts.sling || 0})` },
+    { key: 'shoulder', label: `👜 Shoulder Bag (${catCounts.shoulder || 0})` },
+    { key: 'pouch', label: `📱 Pouch & Utility (${catCounts.pouch || 0})` },
+    { key: 'bespoke', label: `✂️ Bespoke Weave (${catCounts.bespoke || 0})` }
+  ];
+  return categories.map(c => `
+    <option value="${c.key}" ${activeCategory === c.key ? 'selected' : ''}>${c.label}</option>
+  `).join('');
+}
+
+function renderEditionOptionsHtml(orders, activeEdition) {
+  const edCounts = getEditionCounts(orders);
+  const total = (orders || []).length;
+  const editions = [
+    { key: 'all', label: `All Editions (${total})` },
+    { key: 'luxe', label: `✨ Luxe Edition (${edCounts.luxe || 0})` },
+    { key: 'premium', label: `🌟 Premium Edition (${edCounts.premium || 0})` },
+    { key: 'basic', label: `🏷️ Basic / Bespoke (${edCounts.basic || 0})` }
+  ];
+  return editions.map(e => `
+    <option value="${e.key}" ${activeEdition === e.key ? 'selected' : ''}>${e.label}</option>
+  `).join('');
+}
+
+function renderPrintOptionsHtml(orders, activePrint) {
+  const printOptions = getAvailablePrintOptions(orders);
+  let html = `<option value="all">All Weave Prints (${printOptions.length})</option>`;
+  printOptions.forEach(([pName, pCount]) => {
+    html += `<option value="${escapeHtml(pName)}" ${activePrint === pName ? 'selected' : ''}>${escapeHtml(pName)}${pCount > 0 ? ` (${pCount})` : ''}</option>`;
+  });
+  return html;
 }
 
 function handleProductFilterChange(filterKey, value) {
@@ -1056,20 +1116,23 @@ function renderOrdersTab(forceFullReset = false) {
         clearBtn.style.display = rawSearch ? 'inline-flex' : 'none';
       }
 
-      // 5. Update Product Filter selects & highlighted classes
+      // 5. Update Product Filter selects & options
       const selCat = document.getElementById('filterProductCategory');
       const selEd = document.getElementById('filterProductEdition');
       const selPrint = document.getElementById('filterProductPrint');
       if (selCat) {
-        if (selCat.value !== categoryFilter) selCat.value = categoryFilter;
+        selCat.innerHTML = renderCategoryOptionsHtml(orders, categoryFilter);
+        selCat.value = categoryFilter;
         selCat.classList.toggle('has-value', categoryFilter !== 'all');
       }
       if (selEd) {
-        if (selEd.value !== editionFilter) selEd.value = editionFilter;
+        selEd.innerHTML = renderEditionOptionsHtml(orders, editionFilter);
+        selEd.value = editionFilter;
         selEd.classList.toggle('has-value', editionFilter !== 'all');
       }
       if (selPrint) {
-        if (selPrint.value !== printFilter) selPrint.value = printFilter;
+        selPrint.innerHTML = renderPrintOptionsHtml(orders, printFilter);
+        selPrint.value = printFilter;
         selPrint.classList.toggle('has-value', printFilter !== 'all');
       }
 
@@ -1175,15 +1238,7 @@ function renderOrdersTab(forceFullReset = false) {
             <div class="product-filter-group">
               <label class="product-filter-label" for="filterProductCategory">Product:</label>
               <select id="filterProductCategory" class="product-filter-select ${categoryFilter !== 'all' ? 'has-value' : ''}" onchange="handleProductFilterChange('category', this.value)">
-                <option value="all">All Products (${totalCount})</option>
-                <option value="crescent" ${categoryFilter === 'crescent' ? 'selected' : ''}>🌙 Crescent Hobo (${catCounts.crescent || 0})</option>
-                <option value="potli" ${categoryFilter === 'potli' ? 'selected' : ''}>🎀 Festive Potli (${catCounts.potli || 0})</option>
-                <option value="tote" ${categoryFilter === 'tote' ? 'selected' : ''}>🛍️ Tote Bag (${catCounts.tote || 0})</option>
-                <option value="backpack" ${categoryFilter === 'backpack' ? 'selected' : ''}>🎒 Backpack (${catCounts.backpack || 0})</option>
-                <option value="sling" ${categoryFilter === 'sling' ? 'selected' : ''}>👝 Sling & Crossbody (${catCounts.sling || 0})</option>
-                <option value="shoulder" ${categoryFilter === 'shoulder' ? 'selected' : ''}>👜 Shoulder Bag (${catCounts.shoulder || 0})</option>
-                <option value="pouch" ${categoryFilter === 'pouch' ? 'selected' : ''}>📱 Pouch & Utility (${catCounts.pouch || 0})</option>
-                <option value="bespoke" ${categoryFilter === 'bespoke' ? 'selected' : ''}>✂️ Bespoke Weave (${catCounts.bespoke || 0})</option>
+                ${renderCategoryOptionsHtml(orders, categoryFilter)}
               </select>
             </div>
 
@@ -1191,10 +1246,7 @@ function renderOrdersTab(forceFullReset = false) {
             <div class="product-filter-group">
               <label class="product-filter-label" for="filterProductEdition">Edition:</label>
               <select id="filterProductEdition" class="product-filter-select ${editionFilter !== 'all' ? 'has-value' : ''}" onchange="handleProductFilterChange('edition', this.value)">
-                <option value="all">All Editions (${totalCount})</option>
-                <option value="luxe" ${editionFilter === 'luxe' ? 'selected' : ''}>✨ Luxe Edition (${editionCounts.luxe || 0})</option>
-                <option value="premium" ${editionFilter === 'premium' ? 'selected' : ''}>🌟 Premium Edition (${editionCounts.premium || 0})</option>
-                <option value="basic" ${editionFilter === 'basic' ? 'selected' : ''}>🏷️ Basic / Bespoke (${editionCounts.basic || 0})</option>
+                ${renderEditionOptionsHtml(orders, editionFilter)}
               </select>
             </div>
 
@@ -1202,12 +1254,7 @@ function renderOrdersTab(forceFullReset = false) {
             <div class="product-filter-group">
               <label class="product-filter-label" for="filterProductPrint">Weave / Print:</label>
               <select id="filterProductPrint" class="product-filter-select ${printFilter !== 'all' ? 'has-value' : ''}" onchange="handleProductFilterChange('print', this.value)">
-                <option value="all">All Weave Prints (${printOptions.length})</option>
-                ${printOptions.map(([pName, pCount]) => `
-                  <option value="${escapeHtml(pName)}" ${printFilter === pName ? 'selected' : ''}>
-                    ${escapeHtml(pName)}${pCount > 0 ? ` (${pCount})` : ''}
-                  </option>
-                `).join('')}
+                ${renderPrintOptionsHtml(orders, printFilter)}
               </select>
             </div>
           </div>
