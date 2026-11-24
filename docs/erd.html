@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SambalKe Studio Manager — Relational Database ERD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #1C1917;
+      color: #F5F5F4;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #292524;
+      border-bottom: 1px solid #44403C;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .brand-badge {
+      font-size: 0.72rem;
+      background: #8B1E2B;
+      color: #FFFBEB;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid #D4AF37;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .btn {
+      background: #3B3633;
+      color: #F5F5F4;
+      border: 1px solid #57534E;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: #44403C;
+      border-color: #78716C;
+    }
+    .btn-primary {
+      background: #8B1E2B;
+      border-color: #701520;
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: #A32433;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow: auto;
+    }
+    .svg-container {
+      background: #FAF8F5;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      padding: 1rem;
+      max-width: 100%;
+      width: 1280px;
+    }
+    .svg-container img, .svg-container object, .svg-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+    footer {
+      background: #292524;
+      border-top: 1px solid #44403C;
+      padding: 0.85rem 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #A8A29E;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-title">
+      <span>👜 SambalKe Studio Manager</span>
+      <span class="brand-badge">Neon PostgreSQL</span>
+    </div>
+    <div class="controls">
+      <a href="sambalke_erd_diagram.svg" download="sambalke_erd_diagram.svg" class="btn">📥 Download SVG</a>
+      <a href="../admin.html#orders" class="btn btn-primary">← Back to Orders Manager</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="svg-container">
+      <object data="sambalke_erd_diagram.svg" type="image/svg+xml" width="1280" height="840">
+        <img src="sambalke_erd_diagram.svg" alt="SambalKe ERD Diagram">
+      </object>
+    </div>
+  </main>
+
+  <footer>
+    SambalKe Studio Manager • Architecture v7.3 • Relational Schema (customers 1:N orders 1:N order_items)
+  </footer>
+</body>
+</html>
