@@ -212,7 +212,7 @@
               <span>Total Products:</span>
               <strong id="metricTotal">...</strong>
             </div>
-            <div class="metric-item" onclick="switchAdminTab('categories')" style="cursor: pointer;" title="Manage tier names, taglines &amp; pricing">
+            <div class="metric-item" onclick="switchAdminTab('categories')" style="cursor: pointer;" title="Manage tier names &amp; taglines">
               <span>Tiers &amp; Categories:</span>
               <strong id="metricCategories" style="color: #925C05; text-decoration: underline;">...</strong>
             </div>
@@ -324,17 +324,6 @@
                           <input type="number" id="editOriginalPrice" class="form-control" placeholder="3590">
                         </div>
                       </div>
-                    </div>
-
-                    <!-- Bag Price Override Status Indicator -->
-                    <div id="priceOverrideBox" style="background: #FDFBF7; border: 1px solid #E7DFC6; border-radius: 8px; padding: 0.55rem 0.85rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-                      <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <span id="priceOverrideBadge" style="font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 12px; background: #EBF4EC; color: #2E7D32;">✓ Standard Price</span>
-                        <span id="priceOverrideNote" style="font-size: 0.8rem; color: #57534E;">Matches global base price</span>
-                      </div>
-                      <button type="button" class="admin-btn admin-btn-outline" id="btnResetToStandard" style="font-size: 0.75rem; padding: 0.25rem 0.6rem; display: none;" onclick="resetCurrentBagToStandardPrice()">
-                        ↺ Reset to Standard Price
-                      </button>
                     </div>
 
                     <div class="form-group">
@@ -526,7 +515,7 @@
             <div class="categories-header-section">
               <div class="categories-intro">
                 <h2>Categories &amp; Collection Tiers</h2>
-                <p>Manage edition names, icons, base pricing, and taglines. Changes here apply globally across your collection.</p>
+                <p>Manage edition names, icons, and taglines. Each product uses its own individual price.</p>
               </div>
               <button class="admin-btn admin-btn-primary" onclick="saveGlobalEditionPricing()">
                 💾 Save Tier Settings
@@ -545,7 +534,7 @@
                   <span class="add-tier-badge-icon">➕</span>
                   <h3 class="add-tier-title">Add New Collection Tier</h3>
                 </div>
-                <p class="add-tier-subtitle">Create a custom edition line with its own icon, collection tagline, and base pricing structure.</p>
+                <p class="add-tier-subtitle">Create a custom edition line with its own icon and collection tagline.</p>
               </div>
 
               <div class="add-tier-card">
@@ -562,28 +551,6 @@
                     <div class="form-group">
                       <label for="newTierTagline">Collection Tagline</label>
                       <input type="text" id="newTierTagline" class="form-control" placeholder="e.g. Handcrafted Silk &amp; Zari Edition">
-                    </div>
-                  </div>
-
-                  <div class="form-grid-2">
-                    <div class="form-group" style="margin-bottom: 0;">
-                      <div style="display: flex; align-items: center; min-height: 1.35rem; margin-bottom: 0.25rem;">
-                        <label for="newTierBasePrice" style="margin-bottom: 0; white-space: nowrap;">Base Selling Price *</label>
-                      </div>
-                      <div class="price-input-addon-wrap">
-                        <span class="price-addon-symbol">₹</span>
-                        <input type="number" id="newTierBasePrice" class="tier-price-input" placeholder="2490" oninput="calculateNewTierOrigPrice(this.value)">
-                      </div>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 0;">
-                      <div style="display: flex; align-items: center; justify-content: space-between; min-height: 1.35rem; margin-bottom: 0.25rem;">
-                        <label for="newTierOrigPrice" style="margin-bottom: 0; white-space: nowrap;">Original Price</label>
-                        <span class="tier-discount-badge" id="newTierDiscountBadge" style="display: none;">20% OFF</span>
-                      </div>
-                      <div class="price-input-addon-wrap">
-                        <span class="price-addon-symbol">₹</span>
-                        <input type="number" id="newTierOrigPrice" class="tier-orig-price-input" placeholder="2990" oninput="updateNewTierDiscountBadge()">
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -1381,7 +1348,7 @@
           </div>
           <div class="form-group">
             <label for="newProdTier">Category / Line</label>
-            <select id="newProdTier" class="form-control" onchange="onNewProdTierChange(this.value)">
+            <select id="newProdTier" class="form-control">
               <!-- Rendered dynamically -->
             </select>
           </div>

@@ -107,7 +107,6 @@ function renderSidebarList() {
     const editionEmoji = tierInfo ? (tierInfo.emoji || '') : (item.tier === 'other' ? '👜' : '');
     const tierClass = item.tier === 'luxe' ? 'luxe' : (item.tier === 'premium' ? 'premium' : 'other');
     const thumbSrc = item.image || 'https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg';
-    const overrideIndicator = item.isPriceOverridden ? '<span title="Custom price override" style="color: #D97706; font-size: 0.72rem; margin-left: 0.2rem;">⚡</span>' : '';
 
     li.innerHTML = `
       <img src="${thumbSrc}" alt="${item.name}" class="item-thumb" onerror="this.src='https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/brand_logo.jpg'">
@@ -118,7 +117,7 @@ function renderSidebarList() {
           ${isInactive ? '<span class="inactive-tag">Hidden</span>' : ''}
         </div>
         <div class="item-meta">
-          <span class="item-price">₹${(item.price || 0).toLocaleString('en-IN')}${overrideIndicator}</span>
+          <span class="item-price">₹${(item.price || 0).toLocaleString('en-IN')}</span>
           <span class="tier-pill ${tierClass}">${editionEmoji ? editionEmoji + ' ' : ''}${editionName}</span>
         </div>
       </div>
@@ -195,70 +194,18 @@ function toggleActiveStatus(isActive) {
 }
 
 function updatePriceOverrideStatus(item) {
-  const box = document.getElementById('priceOverrideBox');
-  const badge = document.getElementById('priceOverrideBadge');
-  const note = document.getElementById('priceOverrideNote');
-  const btnReset = document.getElementById('btnResetToStandard');
-  if (!box || !badge || !note || !btnReset) return;
-
-  if (!item || item.tier === 'other') {
-    box.style.display = 'none';
-    return;
-  }
-
-  box.style.display = 'flex';
-  const stdPrice = window.AdminState.editionPricing[item.tier]?.price;
-
-  if (item.isPriceOverridden || (stdPrice && Number(item.price) !== Number(stdPrice))) {
-    badge.textContent = '⚙ Custom Overridden Price';
-    badge.style.background = '#FFFBEB';
-    badge.style.color = '#B45309';
-    badge.style.border = '1px solid #FCD34D';
-    note.textContent = `Standard base price for ${window.AdminState.editionPricing[item.tier]?.name || item.tier} is ₹${stdPrice?.toLocaleString('en-IN')}`;
-    btnReset.style.display = 'inline-flex';
-  } else {
-    badge.textContent = '✓ Standard Price';
-    badge.style.background = '#EBF4EC';
-    badge.style.color = '#2E7D32';
-    badge.style.border = '1px solid #86EFAC';
-    note.textContent = 'Matches global base price';
-    btnReset.style.display = 'none';
-  }
-
-  // Update Original Strikethrough Discount % Badge
   const editBadge = document.getElementById('editDiscountBadge');
-  if (editBadge) {
-    const p = parseFloat(item.price) || 0;
-    const orig = parseFloat(item.originalPrice) || 0;
-    if (orig > p && p > 0) {
-      const pct = Math.round(((orig - p) / orig) * 100);
-      editBadge.textContent = `${pct}% OFF`;
-      editBadge.style.display = 'inline-block';
-    } else {
-      editBadge.style.display = 'none';
-    }
+  if (!editBadge || !item) return;
+
+  const p = parseFloat(item.price) || 0;
+  const orig = parseFloat(item.originalPrice) || 0;
+  if (orig > p && p > 0) {
+    const pct = Math.round(((orig - p) / orig) * 100);
+    editBadge.textContent = `${pct}% OFF`;
+    editBadge.style.display = 'inline-block';
+  } else {
+    editBadge.style.display = 'none';
   }
-}
-
-function resetCurrentBagToStandardPrice() {
-  if (!window.AdminState.activeItem || window.AdminState.activeItem.tier === 'other') return;
-  const std = window.AdminState.editionPricing[window.AdminState.activeItem.tier];
-  if (!std) return;
-
-  window.AdminState.activeItem.price = std.price;
-  window.AdminState.activeItem.originalPrice = std.originalPrice;
-  delete window.AdminState.activeItem.isPriceOverridden;
-
-  const priceInput = document.getElementById('editPrice');
-  const origPriceInput = document.getElementById('editOriginalPrice');
-  if (priceInput) priceInput.value = std.price;
-  if (origPriceInput) origPriceInput.value = std.originalPrice;
-
-  updatePriceOverrideStatus(window.AdminState.activeItem);
-  updateLivePreview(window.AdminState.activeItem);
-  renderSidebarList();
-  showToast(`✓ Reset price to ₹${std.price.toLocaleString('en-IN')}`);
-  debouncedSaveAllChanges();
 }
 
 function onTierSelectChange(newEdition) {
@@ -267,14 +214,6 @@ function onTierSelectChange(newEdition) {
   const targetTier = window.AdminState.editionPricing[newEdition];
   if (targetTier) {
     window.AdminState.activeItem.badge = `${targetTier.emoji || ''} ${targetTier.name}`.trim();
-    if (!window.AdminState.activeItem.isPriceOverridden) {
-      window.AdminState.activeItem.price = targetTier.price;
-      window.AdminState.activeItem.originalPrice = targetTier.originalPrice;
-      const pIn = document.getElementById('editPrice');
-      const oIn = document.getElementById('editOriginalPrice');
-      if (pIn) pIn.value = targetTier.price;
-      if (oIn) oIn.value = targetTier.originalPrice;
-    }
   }
   handleFormChange();
 }
@@ -346,15 +285,6 @@ function handleFormChange() {
   item.origin = document.getElementById('editOrigin')?.value || item.origin;
   item.dimensions = document.getElementById('editDimensions')?.value || item.dimensions;
 
-  // Check price override
-  if (item.tier !== 'other') {
-    const stdPrice = window.AdminState.editionPricing[item.tier]?.price;
-    if (stdPrice && Number(item.price) !== Number(stdPrice)) {
-      item.isPriceOverridden = true;
-    } else if (stdPrice && Number(item.price) === Number(stdPrice)) {
-      delete item.isPriceOverridden;
-    }
-  }
   updatePriceOverrideStatus(item);
 
   const nameDisplay = document.getElementById('activeProductNameDisplay');
@@ -540,7 +470,7 @@ function renderNewProdTierOptions() {
 
   let html = '';
   Object.entries(tiers).forEach(([key, tier]) => {
-    html += `<option value="${key}">${tier.emoji || '🏷️'} ${tier.name} (₹${tier.price.toLocaleString('en-IN')})</option>`;
+    html += `<option value="${key}">${tier.emoji || '🏷️'} ${tier.name}</option>`;
   });
   html += `<option value="other">👜 Other Product Line</option>`;
   select.innerHTML = html;
@@ -560,7 +490,7 @@ function confirmAddNewProduct() {
   const tier = tierEl ? tierEl.value : 'luxe';
   const tierInfo = window.AdminState.editionPricing[tier];
   const price = priceEl ? parseFloat(priceEl.value) || 2990 : 2990;
-  const originalPrice = tierInfo ? tierInfo.originalPrice : Math.round(price * 1.2);
+  const originalPrice = Math.round(price * 1.2);
   const badge = tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : 'Catalogue Line';
 
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -631,7 +561,7 @@ function renderTierSelectOptions() {
 
   let html = '';
   Object.entries(tiers).forEach(([key, tier]) => {
-    html += `<option value="${key}">${tier.emoji || '🏷️'} ${tier.name} (₹${tier.price.toLocaleString('en-IN')})</option>`;
+    html += `<option value="${key}">${tier.emoji || '🏷️'} ${tier.name}</option>`;
   });
   html += `<option value="other">👜 Other Catalogue Category</option>`;
   select.innerHTML = html;
@@ -640,13 +570,4 @@ function renderTierSelectOptions() {
 function renderAllTierDropdownsAndButtons() {
   renderTierSelectOptions();
   renderNewProdTierOptions();
-}
-
-function onNewProdTierChange(tierKey) {
-  const priceInput = document.getElementById('newProdPrice');
-  if (!priceInput) return;
-  const tierInfo = window.AdminState.editionPricing[tierKey];
-  if (tierInfo && tierInfo.price) {
-    priceInput.value = tierInfo.price;
-  }
 }

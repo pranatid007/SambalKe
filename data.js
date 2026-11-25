@@ -109,14 +109,6 @@ const REELS_DATA = [
   }
 ];
 
-const PRICING_TIERS = {
-  "PREMIUM_BASE": 2490,
-  "PREMIUM_ORIGINAL": 2990,
-  "LUXE_BASE": 2990,
-  "LUXE_ORIGINAL": 3590,
-  "LUXE_MULTIPLIER": 1.2
-};
-
 // 36 Signature Crescent Hobo Handbags with Multi-Angle Views from Official Catalogues
 const PRINTS_DATA = [
   {

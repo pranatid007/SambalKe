@@ -13,8 +13,8 @@ window.AdminState = {
   activeCategoryFilter: 'all',
   searchQuery: '',
   editionPricing: {
-    luxe: { name: 'Luxe', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave', price: 2990, originalPrice: 3590 },
-    premium: { name: 'Premium', emoji: '🌿', tagline: 'Premium Handloom Collection', price: 2490, originalPrice: 2990 }
+    luxe: { name: 'Luxe', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave' },
+    premium: { name: 'Premium', emoji: '🌿', tagline: 'Premium Handloom Collection' }
   },
   storefrontSettings: {
     announcementEnabled: true,
@@ -211,8 +211,8 @@ function normalizeEditionPricing() {
   let ep = window.AdminState.editionPricing;
   if (!ep || typeof ep !== 'object' || Object.keys(ep).length === 0) {
     window.AdminState.editionPricing = {
-      luxe: { name: 'Luxe', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave', price: 2990, originalPrice: 3590 },
-      premium: { name: 'Premium', emoji: '🌿', tagline: 'Premium Handloom Collection', price: 2490, originalPrice: 2990 }
+      luxe: { name: 'Luxe', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave' },
+      premium: { name: 'Premium', emoji: '🌿', tagline: 'Premium Handloom Collection' }
     };
     ep = window.AdminState.editionPricing;
   }
@@ -221,7 +221,7 @@ function normalizeEditionPricing() {
     if (!t.name) t.name = k.charAt(0).toUpperCase() + k.slice(1);
     if (!t.emoji) t.emoji = '🏷️';
     if (!t.tagline) t.tagline = t.note || `${t.name} Handloom Collection`;
-    if (typeof t.price !== 'number') t.price = parseFloat(t.price) || 2990;
-    if (typeof t.originalPrice !== 'number') t.originalPrice = parseFloat(t.originalPrice) || Math.round(t.price * 1.2);
+    delete t.price;
+    delete t.originalPrice;
   });
 }

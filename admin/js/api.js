@@ -62,10 +62,6 @@ async function loadCatalogueData() {
       console.warn("Could not parse saved edition pricing", e);
     }
   } else if (typeof PRICING_TIERS !== 'undefined') {
-    window.AdminState.editionPricing.premium.price = PRICING_TIERS.PREMIUM_BASE || 2490;
-    window.AdminState.editionPricing.premium.originalPrice = PRICING_TIERS.PREMIUM_ORIGINAL || Math.round(window.AdminState.editionPricing.premium.price * 1.2);
-    window.AdminState.editionPricing.luxe.price = PRICING_TIERS.LUXE_BASE || 2990;
-    window.AdminState.editionPricing.luxe.originalPrice = PRICING_TIERS.LUXE_ORIGINAL || Math.round(window.AdminState.editionPricing.luxe.price * 1.2);
     if (PRICING_TIERS.ALL_TIERS && typeof PRICING_TIERS.ALL_TIERS === 'object') {
       window.AdminState.editionPricing = { ...window.AdminState.editionPricing, ...PRICING_TIERS.ALL_TIERS };
     }
@@ -414,10 +410,6 @@ async function uploadFileToBlob(file) {
 // Export updated data.js to download & commit to Git
 function exportDataJs() {
   const pricingData = {
-    PREMIUM_BASE: window.AdminState.editionPricing.premium?.price || 2490,
-    PREMIUM_ORIGINAL: window.AdminState.editionPricing.premium?.originalPrice || 2990,
-    LUXE_BASE: window.AdminState.editionPricing.luxe?.price || 2990,
-    LUXE_ORIGINAL: window.AdminState.editionPricing.luxe?.originalPrice || 3590,
     ALL_TIERS: window.AdminState.editionPricing
   };
 

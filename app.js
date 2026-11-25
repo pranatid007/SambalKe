@@ -25,8 +25,8 @@ function sanitizeProductItemImages(item) {
 }
 
 let appEditionPricing = {
-  luxe: { name: 'Luxe Edition', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave', price: 2990, originalPrice: 3590 },
-  premium: { name: 'Premium Edition', emoji: '🌿', tagline: 'Premium Handloom Collection', price: 2490, originalPrice: 2990 }
+  luxe: { name: 'Luxe Edition', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave' },
+  premium: { name: 'Premium Edition', emoji: '🌿', tagline: 'Premium Handloom Collection' }
 };
 
 // Check and apply custom admin overrides from localStorage if available
@@ -463,13 +463,8 @@ function loadAppEditionPricing() {
     try {
       appEditionPricing = JSON.parse(saved);
     } catch (e) {}
-  } else if (typeof PRICING_TIERS !== 'undefined') {
-    appEditionPricing.premium = appEditionPricing.premium || { name: 'Premium Edition', emoji: '🌿', tagline: 'Premium Handloom Collection' };
-    appEditionPricing.premium.price = PRICING_TIERS.PREMIUM_BASE || 2490;
-    appEditionPricing.premium.originalPrice = PRICING_TIERS.PREMIUM_ORIGINAL || 2990;
-    appEditionPricing.luxe = appEditionPricing.luxe || { name: 'Luxe Edition', emoji: '✨', tagline: 'Luxe • 20% Rich Ikat Weave' };
-    appEditionPricing.luxe.price = PRICING_TIERS.LUXE_BASE || 2990;
-    appEditionPricing.luxe.originalPrice = PRICING_TIERS.LUXE_ORIGINAL || 3590;
+  } else if (typeof PRICING_TIERS !== 'undefined' && PRICING_TIERS.ALL_TIERS && typeof PRICING_TIERS.ALL_TIERS === 'object') {
+    appEditionPricing = { ...appEditionPricing, ...PRICING_TIERS.ALL_TIERS };
   }
 }
 
@@ -1045,13 +1040,11 @@ function renderLuluTierFilterChips() {
 
     const emoji = tier.emoji || (key === 'luxe' ? '✨' : (key === 'premium' ? '🌿' : '🏷️'));
     const name = tier.name || (key.charAt(0).toUpperCase() + key.slice(1));
-    const priceVal = tier.price || 0;
-    const priceStr = formatPrice(priceVal);
     const isActive = activeLuluFilterTier === key ? 'active' : '';
 
     html += `
       <button class="lulu-chip ${isActive}" data-tier="${key}" id="luluChip_${key}">
-        ${emoji} ${name} (${count}) • <span class="chip-price">${priceStr}</span>
+        ${emoji} ${name} (${count})
       </button>
     `;
   });
