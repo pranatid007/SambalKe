@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 5. Setup Form Change Auto-Save Listeners
   const formFields = [
-    'editTitle', 'editPrice', 'editOriginalPrice', 'editTier', 'editShortDesc',
+    'editTitle', 'editOriginalPrice', 'editPrice', 'editDiscountPct', 'editTier', 'editShortDesc',
     'editDescription', 'editMotif', 'editFabric', 'editOrigin', 'editDimensions',
     'editImage', 'editSwatch'
   ];

@@ -193,13 +193,56 @@ function toggleActiveStatus(isActive) {
   debouncedSaveAllChanges();
 }
 
+function syncTriangularPricing(origId, priceId, discountId, source) {
+  const origEl = document.getElementById(origId);
+  const priceEl = document.getElementById(priceId);
+  const discEl = document.getElementById(discountId);
+  if (!origEl || !priceEl || !discEl) return;
+
+  const orig = parseFloat(origEl.value);
+  const price = parseFloat(priceEl.value);
+  const pct = parseFloat(discEl.value);
+
+  if (source === 'price') {
+    if (!isNaN(orig) && orig > 0 && !isNaN(price) && price >= 0) {
+      discEl.value = orig > price ? Math.round(((orig - price) / orig) * 100) : 0;
+    } else {
+      discEl.value = '';
+    }
+  } else if (source === 'discount') {
+    if (!isNaN(orig) && orig > 0 && !isNaN(pct)) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      priceEl.value = Math.round(orig * (1 - clamped / 100));
+    }
+  } else if (source === 'orig') {
+    if (!isNaN(orig) && orig > 0) {
+      if ((isNaN(price) || priceEl.value.trim() === '') && !isNaN(pct)) {
+        const clamped = Math.max(0, Math.min(100, pct));
+        priceEl.value = Math.round(orig * (1 - clamped / 100));
+      } else if (!isNaN(price) && price >= 0) {
+        discEl.value = orig > price ? Math.round(((orig - price) / orig) * 100) : 0;
+      }
+    } else {
+      discEl.value = '';
+    }
+  }
+}
+
+function onProductPricingInput(source) {
+  syncTriangularPricing('editOriginalPrice', 'editPrice', 'editDiscountPct', source);
+}
+
+function onNewProductPricingInput(source) {
+  syncTriangularPricing('newProdOriginalPrice', 'newProdPrice', 'newProdDiscountPct', source);
+}
+
 function updatePriceOverrideStatus(item) {
   const editBadge = document.getElementById('editDiscountBadge');
   if (!editBadge || !item) return;
 
   const p = parseFloat(item.price) || 0;
   const orig = parseFloat(item.originalPrice) || 0;
-  if (orig > p && p > 0) {
+  if (orig > p && p >= 0) {
     const pct = Math.round(((orig - p) / orig) * 100);
     editBadge.textContent = `${pct}% OFF`;
     editBadge.style.display = 'inline-block';
@@ -225,6 +268,7 @@ function populateForm(item) {
   const editTitle = document.getElementById('editTitle');
   const editPrice = document.getElementById('editPrice');
   const editOriginalPrice = document.getElementById('editOriginalPrice');
+  const editDiscountPct = document.getElementById('editDiscountPct');
   const editTier = document.getElementById('editTier');
   const editImage = document.getElementById('editImage');
   const editSwatch = document.getElementById('editSwatch');
@@ -237,8 +281,17 @@ function populateForm(item) {
 
   if (editId) editId.value = item.id || '';
   if (editTitle) editTitle.value = item.name || '';
-  if (editPrice) editPrice.value = item.price || '';
-  if (editOriginalPrice) editOriginalPrice.value = item.originalPrice || '';
+  if (editOriginalPrice) editOriginalPrice.value = item.originalPrice ?? '';
+  if (editPrice) editPrice.value = item.price ?? '';
+  if (editDiscountPct) {
+    const orig = parseFloat(item.originalPrice);
+    const p = parseFloat(item.price);
+    if (!isNaN(orig) && orig > 0 && !isNaN(p) && p >= 0) {
+      editDiscountPct.value = orig > p ? Math.round(((orig - p) / orig) * 100) : 0;
+    } else {
+      editDiscountPct.value = '';
+    }
+  }
   if (editTier) editTier.value = item.tier || 'luxe';
   if (editImage) editImage.value = item.image || '';
   if (editSwatch) editSwatch.value = item.swatch || '';
@@ -273,8 +326,10 @@ function handleFormChange() {
 
   const item = window.AdminState.activeItem;
   item.name = document.getElementById('editTitle')?.value || item.name;
-  item.price = parseFloat(document.getElementById('editPrice')?.value) || item.price;
-  item.originalPrice = parseFloat(document.getElementById('editOriginalPrice')?.value) || item.originalPrice;
+  const parsedPrice = parseFloat(document.getElementById('editPrice')?.value);
+  if (!isNaN(parsedPrice) && parsedPrice >= 0) item.price = parsedPrice;
+  const parsedOrig = parseFloat(document.getElementById('editOriginalPrice')?.value);
+  if (!isNaN(parsedOrig) && parsedOrig >= 0) item.originalPrice = parsedOrig;
   item.tier = document.getElementById('editTier')?.value || item.tier;
   item.image = document.getElementById('editImage')?.value || item.image;
   item.swatch = document.getElementById('editSwatch')?.value || item.swatch;
@@ -453,6 +508,12 @@ function openAddProductModal() {
     nameIn.value = '';
     nameIn.focus();
   }
+  const origIn = document.getElementById('newProdOriginalPrice');
+  const priceIn = document.getElementById('newProdPrice');
+  const discIn = document.getElementById('newProdDiscountPct');
+  if (origIn) origIn.value = '3590';
+  if (priceIn) priceIn.value = '2990';
+  if (discIn) discIn.value = '17';
   renderNewProdTierOptions();
 }
 
@@ -478,6 +539,7 @@ function renderNewProdTierOptions() {
 
 function confirmAddNewProduct() {
   const nameEl = document.getElementById('newProdName');
+  const origEl = document.getElementById('newProdOriginalPrice');
   const priceEl = document.getElementById('newProdPrice');
   const tierEl = document.getElementById('newProdTier');
 
@@ -489,8 +551,10 @@ function confirmAddNewProduct() {
 
   const tier = tierEl ? tierEl.value : 'luxe';
   const tierInfo = window.AdminState.editionPricing[tier];
-  const price = priceEl ? parseFloat(priceEl.value) || 2990 : 2990;
-  const originalPrice = Math.round(price * 1.2);
+  const parsedPrice = priceEl ? parseFloat(priceEl.value) : NaN;
+  const price = !isNaN(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 2990;
+  const parsedOrig = origEl ? parseFloat(origEl.value) : NaN;
+  const originalPrice = !isNaN(parsedOrig) && parsedOrig >= 0 ? parsedOrig : Math.round(price * 1.2);
   const badge = tierInfo ? `${tierInfo.emoji || ''} ${tierInfo.name}`.trim() : 'Catalogue Line';
 
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
