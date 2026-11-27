@@ -1252,8 +1252,8 @@ button {
 
 .heritage-grid {
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  gap: 4rem;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
   align-items: center;
 }
 

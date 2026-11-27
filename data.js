@@ -101,7 +101,7 @@ const REELS_DATA = [
     "tag": "Bestseller",
     "caption": "The Hirak Arc is an architectural ode to Odisha's heritage. Hand-tied Bandha threads woven on wooden looms, transformed into a chic ergonomic luxury bag.",
     "sound": "Artisan Looms of Bargarh • Ambient",
-    "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/product_6.jpg",
+    "image": "https://6hfax9z8veommp0v.public.blob.vercel-storage.com/images/products/prem_hirak_arc.jpg",
     "url": "https://www.instagram.com/reel/C8SambalKe6/",
     "views": "31.0K",
     "likes": "4.2K",
