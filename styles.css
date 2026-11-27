@@ -3474,7 +3474,7 @@ button {
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 0.85rem 1rem;
-  margin-top: 0.85rem;
+  margin-top: 0;
 }
 
 .craft-pillar {
@@ -3533,7 +3533,7 @@ button {
   border: 1px solid rgba(197, 155, 39, 0.28);
   border-radius: var(--radius-lg);
   padding: 1.15rem 1.35rem;
-  margin-top: 1rem;
+  margin-top: 0;
   transition: all 0.3s ease;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
 }
